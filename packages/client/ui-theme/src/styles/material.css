@@ -1,44 +1,65 @@
-/* XAFA material system. Prism gradient, the three glass thicknesses (G1–G3),
-   refraction level, glass elevation, the light-field level switch, and the
-   glass-folder parameters live here; component sheets reference these tokens
-   instead of hardcoding a blur radius or a fill. Light values are the base
-   declarations, dark ones override the same names, and the system
-   preference queries at the end degrade both. */
+/* XAFA material system: two techniques, not one scale (spec 8.1).
+   Liquid Glass carries the surfaces the eye rests on — the input shell and its
+   buttons, the session column, menus and overlays — with an uncoloured white
+   fill, a highlight ring inside the corner arc, an 8px background shift near
+   the edge, and grain. The uncoloured frost carries the read-heavy planes at
+   three thicknesses (F1–F3) with no shift and no colour. Both take their hue
+   from the backdrop, so no fill here may be tinted: a tinted dark fill is what
+   turned the v1.0 interface blue and dull. Light values are the base
+   declarations, dark ones override the same names, and the system preference
+   queries at the end degrade both. */
 body {
-  --dsw-prism-gradient: linear-gradient(135deg, #5ce1e6 0%, #2b8bc6 46%, #7b6cf6 100%);
+  --dsw-prism-gradient: linear-gradient(135deg, #84CFF1 0%, #5DB1F8 46%, #1D7EB7 100%);
   /* Each stop raised about 6% in lightness; a gradient cannot be lightened
      through color-mix, so the hover ramp is a second literal. */
-  --dsw-prism-gradient-hover: linear-gradient(135deg, #79e7eb 0%, #3e9ad3 46%, #9084f8 100%);
-  --dsw-brand-seal: #c1272f;
+  --dsw-prism-gradient-hover: linear-gradient(135deg, #96D9F8 0%, #74C1FB 46%, #2A8AC3 100%);
+  --dsw-brand-seal: #C1272F;
 
-  --dsw-material-blur-g1: 20px;
-  --dsw-material-blur-g2: 28px;
-  --dsw-material-blur-g3: 36px;
-  --dsw-material-fill-g1: rgb(255 255 255 / 0.6);
-  --dsw-material-fill-g2: rgb(255 255 255 / 0.7);
-  --dsw-material-fill-g3: rgb(255 255 255 / 0.8);
+  /* Frosted, uncoloured: F1 thin, F2 medium, F3 thick. */
+  --dsw-material-blur-f1: 20px;
+  --dsw-material-blur-f2: 28px;
+  --dsw-material-blur-f3: 36px;
+  /* F3 alone boosts saturation, and only to 120%: the v1.0 180% pushed the
+     glacier blue behind it towards cyan. */
+  --dsw-material-saturate: 120%;
+  --dsw-material-fill-f1: rgb(255 255 255 / 0.06);
+  --dsw-material-fill-f2: rgb(255 255 255 / 0.09);
+  --dsw-material-fill-f3: rgb(255 255 255 / 0.12);
   /* Inner top highlight drawn as an inset shadow; the strength rises with the
-     thickness so G3 reads as the heaviest sheet. */
-  --dsw-material-stroke-g1: rgb(255 255 255 / 0.6);
-  --dsw-material-stroke-g2: rgb(255 255 255 / 0.6);
-  --dsw-material-stroke-g3: rgb(255 255 255 / 0.72);
+     thickness so F3 reads as the heaviest sheet. */
+  --dsw-material-stroke-f1: rgb(255 255 255 / 0.55);
+  --dsw-material-stroke-f2: rgb(255 255 255 / 0.62);
+  --dsw-material-stroke-f3: rgb(255 255 255 / 0.70);
   --dsw-material-grain: 3%;
+
+  /* Liquid Glass: one neutral white wash (8–14% light, 4–8% dark), a highlight
+     ring that follows the corner arc rather than only the top edge, an 8px
+     displacement of the backdrop near the edge, and grain against banding. */
+  --dsw-liquid-blur: 40px;
+  --dsw-liquid-fill: rgb(255 255 255 / 0.10);
+  --dsw-liquid-edge: rgba(255, 255, 255, 0.85);
+  --dsw-liquid-shift: 8px;
+  --dsw-liquid-grain: 3%;
 
   --dsw-material-refract: lite;
   /* Edge dispersion offset of the lightweight refraction. */
   --dsw-refract-chroma: 0.6px;
   --dsw-elevation-glass: 0 0 0 0.5px var(--dsw-alias-border-l3), 0 18px 48px rgb(8 46 87 / 0.1);
 
+  --dsw-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dsw-motion-out: cubic-bezier(0.4, 0, 1, 1);
+
   --dsw-lightfield-level: standard;
   --dsw-lightfield-opacity: 0.22;
   --dsw-lightfield-blur: 120px;
   --dsw-lightfield-drift: 45s;
-  /* The four Aurora blooms behind the columns: academy deep blue, bright blue,
-     ice cyan, and aurora violet. */
+  /* The four blooms behind the columns when the animated backdrop stands down
+     (8.5): academy deep blue, glacier blue, academy light blue, and a deeper
+     glacier blue. No cyan and no violet — both read as a different brand. */
   --dsw-lightfield-bloom-1: rgb(11 74 114 / 0.55);
-  --dsw-lightfield-bloom-2: rgb(43 139 198 / 0.5);
-  --dsw-lightfield-bloom-3: rgb(92 225 230 / 0.45);
-  --dsw-lightfield-bloom-4: rgb(123 108 246 / 0.4);
+  --dsw-lightfield-bloom-2: rgb(93 177 248 / 0.5);
+  --dsw-lightfield-bloom-3: rgb(125 186 227 / 0.42);
+  --dsw-lightfield-bloom-4: rgb(29 126 183 / 0.34);
 
   --dsw-folder-back-opacity: 0.65;
   --dsw-folder-front-blur: 12px;
@@ -49,22 +70,26 @@ body {
 }
 
 body[data-ds-dark-theme] {
-  --dsw-material-fill-g1: rgb(14 22 38 / 0.52);
-  --dsw-material-fill-g2: rgb(14 22 38 / 0.6);
-  --dsw-material-fill-g3: rgb(14 22 38 / 0.68);
-  --dsw-material-stroke-g1: rgb(255 255 255 / 0.08);
-  --dsw-material-stroke-g2: rgb(255 255 255 / 0.1);
-  --dsw-material-stroke-g3: rgb(255 255 255 / 0.12);
+  --dsw-material-fill-f1: rgb(255 255 255 / 0.03);
+  --dsw-material-fill-f2: rgb(255 255 255 / 0.05);
+  --dsw-material-fill-f3: rgb(255 255 255 / 0.07);
+  --dsw-material-stroke-f1: rgb(255 255 255 / 0.08);
+  --dsw-material-stroke-f2: rgb(255 255 255 / 0.1);
+  --dsw-material-stroke-f3: rgb(255 255 255 / 0.12);
   --dsw-material-grain: 5%;
+
+  --dsw-liquid-fill: rgb(255 255 255 / 0.06);
+  --dsw-liquid-edge: rgba(255, 255, 255, 0.42);
+  --dsw-liquid-grain: 5%;
+
   --dsw-elevation-glass: 0 0 0 0.5px var(--dsw-alias-border-l3), 0 18px 48px rgb(0 0 0 / 0.48);
   /* The level opacity stays at the same four values in both modes, so the
-     blooms carry the dark-mode lift themselves: full-strength academy blue,
-     bright blue, ice cyan, and aurora violet. The light-mode alphas would sink
-     into #070B14; these keep every level, and the step between them, visible. */
+     blooms carry the dark-mode lift themselves. Full-strength alphas would sink
+     into #0B0C0E; these keep every level, and the step between them, visible. */
   --dsw-lightfield-bloom-1: rgb(43 139 198 / 1);
-  --dsw-lightfield-bloom-2: rgb(77 163 205 / 1);
-  --dsw-lightfield-bloom-3: rgb(92 225 230 / 0.85);
-  --dsw-lightfield-bloom-4: rgb(123 108 246 / 1);
+  --dsw-lightfield-bloom-2: rgb(93 177 248 / 1);
+  --dsw-lightfield-bloom-3: rgb(125 186 227 / 0.85);
+  --dsw-lightfield-bloom-4: rgb(29 126 183 / 0.9);
 
   --dsw-folder-back-opacity: 0.55;
   --dsw-folder-highlight: rgb(255 255 255 / 0.18);
@@ -107,8 +132,9 @@ body[data-lightfield='strong'] {
   }
 }
 
-/* Reduced transparency turns every glass sheet opaque and drops true
-   refraction, following the degradation order in the material spec. */
+/* Reduced transparency turns every glass sheet opaque and drops refraction.
+   Liquid Glass falls back to the frost it already resembles rather than to a
+   flat block, following the degradation order in the material spec. */
 @media (prefers-reduced-transparency: reduce) {
   body {
     --dsw-lightfield-level: off;
@@ -116,14 +142,17 @@ body[data-lightfield='strong'] {
     --dsw-lightfield-blur: 0px;
     --dsw-lightfield-drift: 0s;
     --dsw-material-refract: false;
-    --dsw-material-fill-g1: #f5f8fc;
-    --dsw-material-fill-g2: #f8fafd;
-    --dsw-material-fill-g3: #ffffff;
+    --dsw-material-fill-f1: #f5f8fc;
+    --dsw-material-fill-f2: #f8fafd;
+    --dsw-material-fill-f3: #ffffff;
+    --dsw-liquid-fill: var(--dsw-material-fill-f3);
+    --dsw-liquid-edge: var(--dsw-material-stroke-f3);
+    --dsw-liquid-shift: 0px;
   }
 
   body[data-ds-dark-theme] {
-    --dsw-material-fill-g1: #0e1626;
-    --dsw-material-fill-g2: #131c2b;
-    --dsw-material-fill-g3: #18202e;
+    --dsw-material-fill-f1: #14161a;
+    --dsw-material-fill-f2: #191b1f;
+    --dsw-material-fill-f3: #1e2126;
   }
 }

@@ -17,7 +17,7 @@ body {
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
   /* Blocking masks dim the page; menu backgrounds retain their blur. */
   --dsw-mask-blur: none;
-  --dsw-menu-backdrop-filter: blur(40px) saturate(150%);
+  --dsw-menu-backdrop-filter: blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate));
 }
 
 body[data-ds-dark-theme] [data-menu-material] {

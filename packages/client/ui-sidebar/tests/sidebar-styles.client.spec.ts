@@ -199,7 +199,7 @@ describe('SidebarRoot.module.css', () => {
     expect(panel?.get('box-shadow')).toBe('var(--dsw-elevation-glass)')
     const layer = declarations('.root:not(.collapsed)::before')
     expect(layer?.get('z-index')).toBe('-1')
-    expect(layer?.get('backdrop-filter')).toBe('blur(var(--dsw-material-blur-g3)) saturate(180%)')
+    expect(layer?.get('backdrop-filter')).toBe('blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate))')
     expect(layer?.get('background')).toMatch(/^linear-gradient\(var\(--dsh-sidebar-fullscreen-fill\), var\(--dsh-sidebar-fullscreen-fill\)\), .*var\(--dsw-specific-sidebar-fill\)$/u)
     expect(layer?.get('transition')).toBe('--dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out)')
   })

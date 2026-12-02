@@ -146,8 +146,15 @@ const SURFACE_PROPERTIES = ['background', 'background-color']
  * carries a radius, a shadow, and a fixed size, so shape cannot separate them.
  */
 const SURFACE_TOKEN_PATTERN = /^--dsw-(?:alias-bg-|specific-)/
-/** Translucent elevated surfaces whose colors do not resolve to a palette rung. */
-const TRANSLUCENT_ELEVATED_SURFACES = new Set(['--dsw-specific-menu', '--dsw-specific-input-major'])
+/**
+ * Elevated surfaces the exact-rung match cannot see. The menu fill carries an
+ * alpha, so no palette rung has its channels; the graphite palette also leaves
+ * the input and tip fills between rungs rather than on one, which an equality
+ * check reads as absent.
+ */
+const EXPLICIT_ELEVATED_SURFACES = new Set([
+  '--dsw-specific-menu', '--dsw-specific-input-major', '--dsw-specific-tip',
+])
 
 /**
  * The palette's own dark elevation ladder, resolved from `design-platform.css`:
@@ -192,7 +199,7 @@ function elevatedRungs(): Set<string> {
   return tokens
 }
 
-const elevatedSurfaces = new Set([...elevatedRungs(), ...TRANSLUCENT_ELEVATED_SURFACES])
+const elevatedSurfaces = new Set([...elevatedRungs(), ...EXPLICIT_ELEVATED_SURFACES])
 
 for (const file of packageStylesheets()) {
   const rules = parseRules(readFileSync(file, 'utf8'))
@@ -502,10 +509,10 @@ describe('elevated surface rebinds', () => {
     // remembered, and a surface nobody has rebound yet — the case the check
     // exists for — would define itself as unelevated. Anchoring it here means a
     // new palette token on an elevated rung is in scope the moment it is
-    // defined. `--dsw-specific-tip` is the regression that proved the point: it
-    // resolves to the same dark rung as the input surface, and the Todo panel
-    // scrolled on it unrebound while a rebind-derived set stayed green. The
-    // translucent menu remains explicit because its alpha color has no rung.
+    // defined. `--dsw-specific-tip` is the regression that proved the point: the
+    // Todo panel scrolled on it unrebound while a rebind-derived set stayed
+    // green. Its graphite value sits between the layer rungs rather than on one,
+    // so the explicit list below is what keeps it in scope.
     expect(elevatedSurfaces).toContain('--dsw-alias-bg-layer-2')
     expect(elevatedSurfaces).toContain('--dsw-alias-bg-layer-3')
     expect(elevatedSurfaces).toContain('--dsw-specific-menu')

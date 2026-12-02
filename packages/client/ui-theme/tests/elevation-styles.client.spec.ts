@@ -58,17 +58,18 @@ describe('elevation tokens', () => {
 
   it('defines the translucent menu material for both palettes', () => {
     expect(bodyOnly.get('--dsw-mask-blur')).toBe('none')
-    expect(bodyOnly.get('--dsw-menu-backdrop-filter')).toBe('blur(40px) saturate(150%)')
+    expect(bodyOnly.get('--dsw-menu-backdrop-filter')).toBe(
+      'blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate))')
     const platformRules = parseRules(platformCss)
     const value = (selector: string, token = '--dsw-menu-surface-fill'): string | undefined => platformRules
       .filter(rule => rule.selectors.includes(selector))
       .flatMap(rule => rule.declarations)
       .findLast(([property]) => property === token)?.[1]
     expect(value('body')).toBe('rgba(252, 253, 255, 0.62)')
-    expect(value('body[data-ds-dark-theme]')).toBe('rgba(14, 22, 38, 0.62)')
+    expect(value('body[data-ds-dark-theme]')).toBe('rgba(18, 20, 24, 0.62)')
     expect(value('body', '--dsw-specific-menu')).toBe('var(--dsw-menu-surface-fill)')
     expect(value("html[data-platform='darwin'] body", '--dsw-specific-menu')).toBe('rgba(248, 250, 253, 0.94)')
-    expect(value("html[data-platform='darwin'] body[data-ds-dark-theme]", '--dsw-specific-menu')).toBe('rgba(30, 38, 52, 0.94)')
+    expect(value("html[data-platform='darwin'] body[data-ds-dark-theme]", '--dsw-specific-menu')).toBe('rgba(26, 28, 32, 0.94)')
   })
 })
 
