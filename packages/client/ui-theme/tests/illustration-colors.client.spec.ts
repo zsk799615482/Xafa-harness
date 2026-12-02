@@ -29,6 +29,8 @@ function resolveColor(palette: Map<string, string>, name: string): Rgb {
       current = reference
       continue
     }
+    const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/iu.exec(value)
+    if (hex !== null) return [Number.parseInt(hex[1]!, 16), Number.parseInt(hex[2]!, 16), Number.parseInt(hex[3]!, 16)]
     const rgb = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(value)
     expect(rgb, `${name}: ${current} = ${value}`).not.toBeNull()
     return [Number(rgb![1]), Number(rgb![2]), Number(rgb![3])]
@@ -50,11 +52,11 @@ function luminance(rgb: Rgb): number {
 
 function expectDarkLayers(palette: Map<string, string>): void {
   const color = (role: string): Rgb => resolveColor(palette, `${PREFIX}${role}`)
-  expect(luminance(color('surface'))).toBeGreaterThan(luminance(color('backing')))
-  expect(luminance(color('backing'))).toBeGreaterThan(luminance(color('background')))
+  expect(luminance(color('backing'))).toBeGreaterThan(luminance(color('surface')))
+  expect(luminance(color('surface'))).toBeGreaterThan(luminance(color('background')))
   for (const role of ['surface', 'backing', 'background']) expect(color('detail')).not.toEqual(color(role))
-  expect(color('inset')).toEqual(color('backing'))
-  expect(color('shadow')).toEqual(color('backing'))
+  expect(color('inset')).toEqual(color('surface'))
+  expect(color('shadow')).toEqual(color('surface'))
 }
 
 function expectConsumerColors(source: string, palette: Map<string, string>): void {
@@ -66,37 +68,37 @@ function expectConsumerColors(source: string, palette: Map<string, string>): voi
 }
 
 const lightColors = {
-  background: [245, 247, 250],
-  backing: [202, 210, 219],
-  detail: [202, 210, 219],
-  inset: [237, 240, 244],
-  shadow: [237, 240, 244],
-  surface: [237, 240, 244],
+  background: [246, 248, 251],
+  backing: [184, 198, 217],
+  detail: [125, 186, 227],
+  inset: [255, 255, 255],
+  shadow: [255, 255, 255],
+  surface: [255, 255, 255],
 }
 
-it('preserves the original light artwork colors, including surface-colored insets and shadows', () => {
+it('resolves the light artwork colors, including surface-colored insets and shadows', () => {
   expect(illustrationColors(definitions(false))).toEqual(lightColors)
 })
 
 it.each([false, true])('defines the approved light static steps in the dark=%s palette', (dark) => {
   const palette = definitions(dark)
-  expect(resolveColor(palette, '--dsw-static-neutral-bluish-55')).toEqual([245, 247, 250])
-  expect(resolveColor(palette, '--dsw-static-neutral-bluish-90')).toEqual([237, 240, 244])
-  expect(resolveColor(palette, '--dsw-static-neutral-bluish-310')).toEqual([202, 210, 219])
+  expect(resolveColor(palette, '--dsw-static-neutral-bluish-55')).toEqual([246, 248, 251])
+  expect(resolveColor(palette, '--dsw-static-neutral-bluish-310')).toEqual([184, 198, 217])
+  expect(resolveColor(palette, '--dsw-static-deepseek-300')).toEqual([125, 186, 227])
 })
 
 it('resolves the dark artwork colors through the actual static palette', () => {
   expect(illustrationColors(definitions(true))).toEqual({
-    background: [44, 44, 46],
-    backing: [67, 69, 74],
-    detail: [129, 133, 140],
-    inset: [67, 69, 74],
-    shadow: [67, 69, 74],
-    surface: [97, 102, 107],
+    background: [35, 45, 60],
+    backing: [60, 71, 89],
+    detail: [77, 163, 205],
+    inset: [45, 56, 73],
+    shadow: [45, 56, 73],
+    surface: [45, 56, 73],
   })
 })
 
-it('keeps dark surfaces brighter than backing and background, with distinct details and backing-colored insets and shadows', () => {
+it('keeps dark backing brighter than surface and surface brighter than background, with distinct details and surface-colored insets and shadows', () => {
   expectDarkLayers(definitions(true))
 })
 
@@ -106,7 +108,7 @@ it.each([false, true])('resolves the illustration consumer names in the dark=%s 
 
 it('rejects light static-color drift even when alias names stay unchanged', () => {
   const palette = definitions(false)
-  palette.set('--dsw-static-neutral-bluish-90', 'rgb(235, 238, 242)')
+  palette.set('--dsw-static-neutral-bluish-310', 'rgb(186, 198, 217)')
   expect(() => { expect(illustrationColors(palette)).toEqual(lightColors) }).toThrow()
 })
 
@@ -115,8 +117,8 @@ it.each([
   ['backing', 'surface'],
   ['background', 'backing'],
   ['detail', 'surface'],
-  ['inset', 'surface'],
-  ['shadow', 'surface'],
+  ['inset', 'backing'],
+  ['shadow', 'backing'],
 ])('rejects a dark %s role changed to %s', (role, target) => {
   const palette = definitions(true)
   palette.set(`${PREFIX}${role}`, `var(${PREFIX}${target})`)

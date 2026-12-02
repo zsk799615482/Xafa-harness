@@ -63,7 +63,13 @@ export default defineConfig([
         plugins: [{
           name: 'desktop-shell-assets',
           async generateBundle() {
-            for (const name of ['design-platform.css', 'brand-font.css', 'montserrat-regular.woff2', 'montserrat-light.woff2', 'montserrat-medium.woff2', 'Montserrat-OFL.txt']) {
+            for (const name of [
+              'design-platform.css', 'brand-font.css',
+              'harmonyos-sans-sc-light.woff2', 'harmonyos-sans-sc-regular.woff2', 'harmonyos-sans-sc-medium.woff2',
+              'geist-light.woff2', 'geist-regular.woff2', 'geist-medium.woff2',
+              'jetbrains-mono-regular.woff2', 'jetbrains-mono-medium.woff2',
+              'HarmonyOS-Sans-LICENSE.txt', 'Geist-OFL.txt', 'JetBrains-Mono-OFL.txt',
+            ]) {
               this.emitFile({
                 type: 'asset',
                 fileName: name,

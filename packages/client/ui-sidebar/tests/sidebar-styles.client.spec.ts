@@ -191,6 +191,30 @@ describe('SidebarRoot.module.css', () => {
     expect(animated()).toEqual([[], [], [], [], []])
   })
 
+  it('draws the expanded and drawer sidebar as a G3 panel inset by the frame panel gap', () => {
+    const panel = declarations('.root:not(.collapsed)')
+    expect(panel?.get('margin')).toBe('var(--dsh-frame-panel-gap, 0px)')
+    expect(panel?.get('height')).toBe('calc(100% - 2 * var(--dsh-frame-panel-gap, 0px))')
+    expect(panel?.get('border-radius')).toBe('var(--dsw-radius-xl)')
+    expect(panel?.get('box-shadow')).toBe('var(--dsw-elevation-glass)')
+    const layer = declarations('.root:not(.collapsed)::before')
+    expect(layer?.get('z-index')).toBe('-1')
+    expect(layer?.get('backdrop-filter')).toBe('blur(var(--dsw-material-blur-g3)) saturate(180%)')
+    expect(layer?.get('background')).toMatch(/^linear-gradient\(var\(--dsh-sidebar-fullscreen-fill\), var\(--dsh-sidebar-fullscreen-fill\)\), .*var\(--dsw-specific-sidebar-fill\)$/u)
+    expect(layer?.get('transition')).toBe('--dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out)')
+  })
+
+  it('tints the docked macOS panel over window vibrancy and fades to the opaque fill in fullscreen', () => {
+    const docked = ":global([data-platform='darwin']) .root:not(.collapsed):not([role='dialog'])::before"
+    expect(declarations(docked)?.get('--dsh-sidebar-fullscreen-fill')).toBe('transparent')
+    expect(declarations(docked)?.get('background')).toMatch(/var\(--dsw-specific-sidebar-tint\)$/u)
+    expect(declarations(":global([data-platform='darwin'][data-fullscreen]) .root:not(.collapsed):not([role='dialog'])::before")?.get('--dsh-sidebar-fullscreen-fill'))
+      .toBe('var(--dsw-specific-sidebar-fill)')
+    const reduced = css.match(/@media \(prefers-reduced-transparency: reduce\) \{([\s\S]*?)\n\}/u)?.[1]?.replace(/\s+/g, ' ')
+    expect(reduced).toContain('color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent)')
+    expect(reducedMotion()).toContain('.root:not(.collapsed)::before,')
+  })
+
   it('gives shell rail controls the same base anchor for their shared translation', () => {
     expect(declarations('.collapsed .logoRow')?.get('justify-content')).toBe('flex-start')
     expect(declarations('.collapsed .newSessionRow')?.get('align-items')).toBe('flex-start')

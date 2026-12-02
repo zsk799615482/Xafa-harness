@@ -10,7 +10,7 @@ import { allowAllAccess, bindSnapshotSelector } from '@deepseek-ai/dsh-client-te
 import { AppearanceRow } from '../src/client/AppearanceRow.tsx'
 import type { AppearanceRowComponentProps } from '../src/client/AppearanceRow.tsx'
 import { createAppearanceRowStore } from '../src/client/settings-store.ts'
-import type { ThemePreference } from '../src/client/index.ts'
+import type { LightfieldLevel, ThemePreference } from '../src/client/index.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
 const useResource = (() => ({ status: 'none' as const, value: undefined, failure: undefined, reload: () => {} })) as GlobalStandardProps['useResource']
@@ -23,6 +23,11 @@ const COPY: Record<string, string> = {
   'appearance.light': 'Light',
   'appearance.dark': 'Dark',
   'appearance.system': 'System',
+  'lightfield.title': 'Light field',
+  'lightfield.off': 'Off',
+  'lightfield.soft': 'Soft',
+  'lightfield.standard': 'Standard',
+  'lightfield.strong': 'Strong',
 }
 
 function emptySessions() {
@@ -41,11 +46,12 @@ type AttentionSnapshot = Parameters<Parameters<AppearanceRowComponentProps['useS
 const noAttention: AttentionSnapshot = new Map()
 const useSessionStatus: AppearanceRowComponentProps['useSessionStatus'] = selector => selector(noAttention)
 
-function mount(preference: ThemePreference = 'system') {
+function mount(preference: ThemePreference = 'system', lightfield: LightfieldLevel = 'standard') {
   // Real store instance — the sanctioned zero-machinery path for tests.
   const store = createAppearanceRowStore().create()
-  store.actions.sync(preference, 0)
+  store.actions.sync(preference, lightfield, 0)
   const setTheme = vi.fn()
+  const setLightfield = vi.fn()
   const props: AppearanceRowComponentProps = {
     useSessions: emptySessions(),
     useSessionStatus,
@@ -57,10 +63,10 @@ function mount(preference: ThemePreference = 'system') {
     useStore: bindSnapshotSelector(store),
     actions: store.actions,
     t: (key: string) => COPY[key] ?? key,
-    setTheme,
+    setTheme, setLightfield,
   }
   render(<AppearanceRow {...props} />)
-  return { store, setTheme }
+  return { store, setTheme, setLightfield }
 }
 
 const pressed = (name: RegExp): string | null =>
@@ -81,8 +87,27 @@ describe('AppearanceRow', () => {
     expect(b.setTheme).toHaveBeenCalledWith('light')
     // No store write yet: selection is unchanged.
     expect(pressed(/Dark/)).toBe('true')
-    act(() => { b.store.actions.sync('light', 1) })
+    act(() => { b.store.actions.sync('light', 'standard', 1) })
     expect(pressed(/Light/)).toBe('true')
     expect(pressed(/Dark/)).toBe('false')
+  })
+
+  it('renders the four light-field chips with the persisted intensity selected', () => {
+    mount('system', 'soft')
+    expect(screen.getByText('Light field')).toBeDefined()
+    expect(pressed(/Off/)).toBe('false')
+    expect(pressed(/Soft/)).toBe('true')
+    expect(pressed(/Standard/)).toBe('false')
+    expect(pressed(/Strong/)).toBe('false')
+  })
+
+  it('chip click drives setLightfield and selection follows the store mirror', () => {
+    const b = mount('system', 'standard')
+    fireEvent.click(screen.getByRole('button', { name: /Strong/ }))
+    expect(b.setLightfield).toHaveBeenCalledWith('strong')
+    expect(pressed(/Standard/)).toBe('true')
+    act(() => { b.store.actions.sync('system', 'strong', 1) })
+    expect(pressed(/Strong/)).toBe('true')
+    expect(pressed(/Standard/)).toBe('false')
   })
 })

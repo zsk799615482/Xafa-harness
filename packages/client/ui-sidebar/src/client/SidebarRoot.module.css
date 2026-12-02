@@ -1,5 +1,6 @@
-/* Sidebar column: vertical stack, padding 8/6, sidebar
-   fill and desktop divider painted by the layout column. Collapse is a
+/* Sidebar column: vertical stack, padding 8/6. The expanded and drawer
+   sidebar is a floating G3 glass panel inset by the frame's
+   --dsh-frame-panel-gap; the collapsed Web rail keeps a flat fill. Collapse is a
    slide + crossfade, not a morph: the content holds its frozen expanded
    layout (inline width set by the component) and fades in place (.fading)
    while the sliding column (AppFrame grid tracks) clips it; the rail layout
@@ -25,10 +26,88 @@
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
-/* macOS desktop: the AppFrame column owns the translucent sidebar tint; an
-   opaque fill here would sit on top of it and block the window vibrancy. */
+/* The floating panel. The fill and backdrop blur sit on ::before so the root
+   creates no containing block for its fixed descendants (the Windows caption
+   toggle); `isolation` keeps the layer under the content without one. The
+   outer shadow rides on the root, the top inner highlight on the layer. */
+.root:not(.collapsed) {
+  position: relative;
+  isolation: isolate;
+  height: calc(100% - 2 * var(--dsh-frame-panel-gap, 0px));
+  margin: var(--dsh-frame-panel-gap, 0px);
+  border-radius: var(--dsw-radius-xl);
+  background: transparent;
+  box-shadow: var(--dsw-elevation-glass);
+}
+
+/* The opaque fullscreen fill. Registered as a color so it transitions as the
+   top background layer of the macOS panel. */
+@property --dsh-sidebar-fullscreen-fill {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* A blue wash over the top of the fill, gone by a third of the panel, and a
+   faint blue-grey-violet rising through the bottom third; ui-theme sets each
+   palette's wash strength. */
+.root:not(.collapsed)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--dsh-sidebar-fullscreen-fill), var(--dsh-sidebar-fullscreen-fill)),
+    linear-gradient(
+      to bottom,
+      var(--dsw-specific-sidebar-wash-top),
+      var(--dsw-specific-sidebar-wash-top-clear) 35%,
+      var(--dsw-specific-sidebar-wash-bottom-clear) 68%,
+      var(--dsw-specific-sidebar-wash-bottom)
+    ),
+    var(--dsw-specific-sidebar-fill);
+  box-shadow: inset 0 1px 0 var(--dsw-material-stroke-g3);
+  backdrop-filter: blur(var(--dsw-material-blur-g3)) saturate(180%);
+  pointer-events: none;
+  transition: --dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+/* macOS desktop: window vibrancy shows through the docked panel, which keeps
+   only a translucent tint under the washes; the drawer (role="dialog") covers
+   page content instead and keeps the Web fill. Window fullscreen fades the top
+   layer to the opaque Web sidebar fill. */
 :global([data-platform='darwin']) .root {
   background: transparent;
+}
+
+:global([data-platform='darwin']) .root:not(.collapsed):not([role='dialog'])::before {
+  --dsh-sidebar-fullscreen-fill: transparent;
+  background:
+    linear-gradient(var(--dsh-sidebar-fullscreen-fill), var(--dsh-sidebar-fullscreen-fill)),
+    linear-gradient(
+      to bottom,
+      var(--dsw-specific-sidebar-wash-top),
+      var(--dsw-specific-sidebar-wash-top-clear) 35%,
+      var(--dsw-specific-sidebar-wash-bottom-clear) 68%,
+      var(--dsw-specific-sidebar-wash-bottom)
+    ),
+    var(--dsw-specific-sidebar-tint);
+}
+
+:global([data-platform='darwin'][data-fullscreen]) .root:not(.collapsed):not([role='dialog'])::before {
+  --dsh-sidebar-fullscreen-fill: var(--dsw-specific-sidebar-fill);
+}
+
+/* macOS Reduce Transparency: the OS flattens the window's vibrancy layer to a
+   solid grey, so the thin tint and washes read washed-out over it. Replace
+   them with a 90%-opaque fill of the same token in both themes. */
+@media (prefers-reduced-transparency: reduce) {
+  :global([data-platform='darwin']) .root:not(.collapsed):not([role='dialog'])::before {
+    background:
+      linear-gradient(var(--dsh-sidebar-fullscreen-fill), var(--dsh-sidebar-fullscreen-fill)),
+      color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent);
+  }
 }
 
 /* Rail geometry (figma rail spec): 36x36 control boxes centered in the 56px
@@ -894,6 +973,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .root:not(.collapsed)::before,
   :global([data-platform='darwin']) :where(.root:not([role='dialog'])) .newSession,
   :global([data-platform='darwin']) .scrollFade,
   .root[data-sidebar-animating],

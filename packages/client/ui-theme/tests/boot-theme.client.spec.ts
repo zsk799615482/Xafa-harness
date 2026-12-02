@@ -22,6 +22,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   delete document.documentElement.dataset.dsThemeSource
   document.body.removeAttribute(DARK_ATTRIBUTE)
+  document.body.removeAttribute('data-lightfield')
   for (const name of ['--dsh-content-font-size', '--dsh-code-font-size', '--dsh-terminal-font-size']) document.body.style.removeProperty(name)
   for (const kind of ['text', 'code', 'terminal']) document.body.style.removeProperty(`--dsh-font-family-${kind}`)
 })
@@ -49,6 +50,17 @@ describe('theme bootstrap row', () => {
     expect(head.text).toBe(':root{color-scheme:light}body{background-color:#fff;--dsh-boot-bg:#fff}')
     executeBootstrap('light')
     expect(document.body.hasAttribute(DARK_ATTRIBUTE)).toBe(false)
+  })
+
+  it('installs the durable light field level before the shell mounts', () => {
+    mockSystemDark(false)
+    executeBootstrap('light')
+    expect(document.body.getAttribute('data-lightfield')).toBe('standard')
+    document.body.setAttribute('data-lightfield', 'soft')
+    for (const row of bootThemeInjections('light', undefined, undefined, 'off')) {
+      if (row.kind === 'script') runInNewContext(row.text, { document, matchMedia: globalThis.matchMedia })
+    }
+    expect(document.body.getAttribute('data-lightfield')).toBe('off')
   })
 
   it.each([

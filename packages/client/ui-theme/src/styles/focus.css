@@ -1,6 +1,8 @@
-/* Components own offsets; dense tables and toolbars may keep a 1px ring. */
+/* Components may rebind the offset; dense tables and toolbars keep a 1px ring. */
 :root {
   --dsw-focus-ring-width: 2px;
+  /* The 2px gap between the control and the ring. */
+  --dsw-focus-ring-offset: 2px;
 }
 
 /* The fallback names the colour and the standard width, never the style: a control that
@@ -10,6 +12,7 @@
 :focus-visible {
   outline-color: var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-width: var(--dsw-focus-ring-width);
+  outline-offset: var(--dsw-focus-ring-offset);
 }
 
 /* ui-primitives/input-modality publishes the attribute. Editable controls keep

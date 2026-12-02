@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { FontFamilies, ThemePreference, ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { FontFamilies, LightfieldLevel, ThemePreference, ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
 import { fontFamilyVariable } from '@deepseek-ai/dsh-client-ui-theme/src/theme-settings.ts'
-import { DARK_ATTRIBUTE, THEME_SOURCE_ATTRIBUTE, ThemePresenter } from '@deepseek-ai/dsh-client-ui-layout/src/client/theme-presenter.ts'
+import { DARK_ATTRIBUTE, LIGHTFIELD_ATTRIBUTE, THEME_SOURCE_ATTRIBUTE, ThemePresenter } from '@deepseek-ai/dsh-client-ui-layout/src/client/theme-presenter.ts'
 
 const LIGHT_THEME_COLOR = 'rgb(255, 255, 255)'
 const DARK_THEME_COLOR = 'rgb(21, 21, 23)'
@@ -14,10 +14,12 @@ function snapshot(
   fontSize = 14,
   preference: ThemePreference = colorScheme,
   fontFamilies: FontFamilies = { text: '', code: '', terminal: '' },
+  lightfield: LightfieldLevel = 'standard',
 ): ThemeSnapshot {
   // The presenter must key off colorScheme, not the id — keep them distinct.
   const active = { id: `${colorScheme}-test`, colorScheme, tokens }
-  return { preference, fontSizes: { text: fontSize, code: 11, terminal: 13 }, fontFamilies, active, themes: [active], revision: 1 }
+  const fontSizes = { text: fontSize, code: 11, terminal: 13 }
+  return { preference, fontSizes, fontFamilies, lightfield, active, themes: [active], revision: 1 }
 }
 
 function clearThemePresentation(): void {
@@ -33,6 +35,7 @@ beforeEach(() => {
   document.documentElement.style.removeProperty('color-scheme')
   document.documentElement.removeAttribute(THEME_SOURCE_ATTRIBUTE)
   document.body.removeAttribute(DARK_ATTRIBUTE)
+  document.body.removeAttribute(LIGHTFIELD_ATTRIBUTE)
   document.body.removeAttribute('style')
   const style = document.createElement('style')
   style.dataset.themePresenterTest = ''
@@ -52,6 +55,14 @@ describe('ThemePresenter', () => {
     expect(document.documentElement.style.colorScheme).toBe('light')
     expect(document.body.hasAttribute(DARK_ATTRIBUTE)).toBe(false)
     expect(themeColorMeta()?.content).toBe(LIGHT_THEME_COLOR)
+  })
+
+  it('publishes the light-field intensity on the body and follows later changes', () => {
+    const presenter = new ThemePresenter()
+    presenter.apply(snapshot('light', {}, 14, 'light', { text: '', code: '', terminal: '' }, 'off'))
+    expect(document.body.getAttribute(LIGHTFIELD_ATTRIBUTE)).toBe('off')
+    presenter.apply(snapshot('light', {}, 14, 'light', { text: '', code: '', terminal: '' }, 'strong'))
+    expect(document.body.getAttribute(LIGHTFIELD_ATTRIBUTE)).toBe('strong')
   })
 
   it('dark scheme sets root color-scheme, the attribute, and metadata; switching to light updates one node', () => {

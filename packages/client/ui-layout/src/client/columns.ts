@@ -23,6 +23,12 @@ export const SIDEBAR_DRAWER_BREAKPOINT = 768
  * LG breakpoint); a manual toggle below it re-expands over the squeezed center
  * (stores.ts narrowExpanded). */
 export const SIDEBAR_AUTO_COLLAPSE = 1024
+/**
+ * Gap between the floating sidebar and right panels and the frame edges, in px.
+ * The frame publishes it as `--dsh-frame-panel-gap`; the sidebar slot receives
+ * its track width minus both gaps so the panel fits inside its track.
+ */
+export const PANEL_GAP = 10
 /** Right column drag clamp floor. */
 export const RIGHTBAR_MIN = 300
 /** Maximum normal right panel width as a fraction of the frame. */

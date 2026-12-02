@@ -2,6 +2,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import '../styles/base.css'
 import '../styles/corner-shape.css'
+import '../styles/material.css'
 import '../styles/design-platform.css'
 import '../styles/focus.css'
 import '../styles/onboarding.css'

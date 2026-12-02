@@ -31,13 +31,16 @@
 body {
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l1);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l1);
-  --dsh-scrollbar-thumb-border: 0px;
+  --dsh-scrollbar-thumb-border: 2px;
+  --dsh-scrollbar-thumb-border-hover: 1px;
   --dsh-scrollbar-track-margin: 0px;
   /* The WebKit bar's layout width, mirrored by the ::-webkit-scrollbar rule
      below. A surface that must align itself beside a space-consuming bar
      (ConversationRoot's overlay composer seat) reads this instead of
-     hardcoding the number. */
-  --dsh-scrollbar-width: 5px;
+     hardcoding the number. The 2px transparent border insets the 6px thumb
+     inside the 10px track; the hover border narrows to 1px so the thumb grows
+     to 8px without moving the track. */
+  --dsh-scrollbar-width: 10px;
 }
 
 /* The two paths are mutually exclusive, and the gate is load-bearing rather
@@ -102,6 +105,7 @@ body {
 @media (hover: hover) {
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--dsh-scrollbar-thumb-hover);
+    border-width: var(--dsh-scrollbar-thumb-border-hover);
   }
 }
 

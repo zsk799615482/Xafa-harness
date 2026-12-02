@@ -7,6 +7,7 @@ import { packageStylesheets, parseRules, varReferences } from './stylesheet-scan
 const ACCENT = '--dsw-alias-state-business-primary'
 const COLOR = '--dsw-focus-ring-color'
 const WIDTH = '--dsw-focus-ring-width'
+const OFFSET = '--dsw-focus-ring-offset'
 const FALLBACK = `var(${COLOR}, var(${ACCENT}))`
 const css = readFileSync(new URL('../src/styles/focus.css', import.meta.url), 'utf8')
 const rules = parseRules(css)
@@ -35,12 +36,12 @@ function ringColorViolations(source: string): string[] {
 }
 
 describe('focus styles', () => {
-  it('defines standard geometry and a fallback that names colour and width but never style', () => {
-    expect(rules.find(rule => rule.selectors.includes(':root'))?.declarations).toEqual([[WIDTH, '2px']])
+  it('defines a 2px ring with a 2px gap and a fallback that names colour, width, and offset but never style', () => {
+    expect(rules.find(rule => rule.selectors.includes(':root'))?.declarations).toEqual([[WIDTH, '2px'], [OFFSET, '2px']])
     // Naming the width is what keeps an undeclared ring at the standard geometry instead of
     // Chromium's `auto 1px`; omitting the style is what keeps `outline: none` paintless.
     expect(rules.find(rule => rule.selectors.includes(':focus-visible'))?.declarations)
-      .toEqual([['outline-color', FALLBACK], ['outline-width', `var(${WIDTH})`]])
+      .toEqual([['outline-color', FALLBACK], ['outline-width', `var(${WIDTH})`], ['outline-offset', `var(${OFFSET})`]])
     expect(rules.flatMap(rule => rule.declarations).map(([property]) => property)).not.toContain('outline-style')
     expect(rules.flatMap(rule => rule.declarations).map(([property]) => property)).not.toContain('outline')
   })

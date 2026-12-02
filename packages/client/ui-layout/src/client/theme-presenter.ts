@@ -1,7 +1,8 @@
 /**
  * Global theme DOM applier: projects the resolved ThemeSnapshot onto the
  * document — `html { color-scheme }` for native UA chrome (scrollbars, form
- * controls), `body[data-ds-dark-theme]` for the token palette, the active
+ * controls), `body[data-ds-dark-theme]` for the token palette,
+ * `body[data-lightfield]` for the light-field intensity, the active
  * theme's alias-token overrides as inline CSS variables on body, the content
  * font-size axis (`--dsh-content-font-size`), the code and terminal sizes
  * (`--dsh-code-font-size`, `--dsh-terminal-font-size`), the user font lists
@@ -15,6 +16,14 @@ import type { FontRole, ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/c
 
 /** Body attribute selecting the dark base palette in the token stylesheets. */
 export const DARK_ATTRIBUTE = 'data-ds-dark-theme'
+
+/**
+ * Body attribute carrying the light-field intensity (`off`, `soft`, `standard`,
+ * `strong`). The material sheet resolves its four intensity blocks from it and
+ * design-platform.css switches `--dsw-alias-bg-base` between `transparent` and
+ * the opaque page colour from it.
+ */
+export const LIGHTFIELD_ATTRIBUTE = 'data-lightfield'
 
 /**
  * Root attribute publishing the theme source (`light`, `dark`, or `system`)
@@ -86,6 +95,7 @@ export class ThemePresenter {
     const body = document.body
     if (scheme === 'dark') body.setAttribute(DARK_ATTRIBUTE, '')
     else body.removeAttribute(DARK_ATTRIBUTE)
+    body.setAttribute(LIGHTFIELD_ATTRIBUTE, snapshot.lightfield)
     for (const [role, name] of Object.entries(FONT_SIZE_VARIABLES)) {
       body.style.setProperty(name, `${snapshot.fontSizes[role as FontRole]}px`)
     }
@@ -109,8 +119,9 @@ export class ThemePresenter {
   }
 
   /**
-   * Retract root color-scheme, the theme-source attribute, the palette
-   * attribute, token variables, the font sizes, font lists, and the owned metadata node.
+   * Retract root color-scheme, the theme-source attribute, the palette and
+   * light-field attributes, token variables, the font sizes, font lists, and
+   * the owned metadata node.
    */
   dispose(): void {
     this.styleObserver?.disconnect()
@@ -119,6 +130,7 @@ export class ThemePresenter {
     document.documentElement.removeAttribute(THEME_SOURCE_ATTRIBUTE)
     const body = document.body
     body.removeAttribute(DARK_ATTRIBUTE)
+    body.removeAttribute(LIGHTFIELD_ATTRIBUTE)
     for (const name of Object.values(FONT_SIZE_VARIABLES)) body.style.removeProperty(name)
     for (const name of Object.values(FONT_FAMILY_VARIABLES)) body.style.removeProperty(name)
     for (const name of this.appliedTokens) body.style.removeProperty(name)

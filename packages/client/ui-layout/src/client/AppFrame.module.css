@@ -1,11 +1,103 @@
 .frame {
-  position: relative; /* anchors the drag handles, which straddle column borders */
+  position: relative; /* anchors the drag handles and the light field */
+  isolation: isolate; /* keeps the light field's negative layer inside the frame */
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
   box-sizing: border-box;
   overflow: hidden;
   background: var(--dsw-alias-bg-base);
+}
+
+/* Light field: four oversize radial blooms behind every column. The frame owns
+   the stacking context, so `z-index: -1` paints them above the page canvas and
+   below each column without the column sheets managing layers. Intensity,
+   blur, drift, and the bloom colors come from the light-field tokens
+   (ui-theme material.css), so the four-level switch, the dark palette,
+   and the reduced-transparency and reduced-motion degradations need no branch
+   here. */
+.lightField {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--dsw-lightfield-opacity);
+  transition: opacity var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+}
+
+.lightField > span {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  corner-shape: round;
+  filter: blur(var(--dsw-lightfield-blur));
+  animation-duration: var(--dsw-lightfield-drift);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+.lightField > span:nth-child(1) {
+  top: -28%;
+  left: -16%;
+  width: 72%;
+  background: radial-gradient(circle, var(--dsw-lightfield-bloom-1) 0%, transparent 68%);
+  animation-name: lightDriftA;
+}
+
+.lightField > span:nth-child(2) {
+  top: -34%;
+  left: 42%;
+  width: 64%;
+  background: radial-gradient(circle, var(--dsw-lightfield-bloom-2) 0%, transparent 68%);
+  animation-name: lightDriftB;
+  animation-delay: -12s;
+}
+
+.lightField > span:nth-child(3) {
+  bottom: -38%;
+  left: 18%;
+  width: 78%;
+  background: radial-gradient(circle, var(--dsw-lightfield-bloom-3) 0%, transparent 68%);
+  animation-name: lightDriftC;
+  animation-delay: -24s;
+}
+
+.lightField > span:nth-child(4) {
+  right: -14%;
+  bottom: -32%;
+  width: 62%;
+  background: radial-gradient(circle, var(--dsw-lightfield-bloom-4) 0%, transparent 68%);
+  animation-name: lightDriftD;
+  animation-delay: -6s;
+}
+
+@keyframes lightDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6%, 5%, 0) scale(1.14); }
+}
+
+@keyframes lightDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1.08); }
+  to { transform: translate3d(-7%, 6%, 0) scale(1); }
+}
+
+@keyframes lightDriftC {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(5%, -6%, 0) scale(1.12); }
+}
+
+@keyframes lightDriftD {
+  from { transform: translate3d(0, 0, 0) scale(1.06); }
+  to { transform: translate3d(-6%, -5%, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightField > span {
+    animation: none;
+  }
 }
 
 /* Only discrete collapse/expand and fold changes ease the tracks (the TSX holds
@@ -23,18 +115,13 @@
   transition: none;
 }
 
-/* The Windows caption row remains outside every conversation and file panel. */
+/* The Windows caption row remains outside every conversation and file panel.
+   It paints nothing itself: the light field reaches the window top edge, and
+   the transparent row keeps only the window drag. */
 :global([data-windows-titlebar]) .frame {
   --dsh-windows-content-radius: 16px;
   box-sizing: border-box;
   padding-top: var(--dsh-windows-titlebar-height);
-  background: var(--dsw-specific-sidebar-fill);
-}
-
-:global([data-windows-titlebar]) .centerCol {
-  background: var(--dsw-alias-bg-base);
-  border-radius: var(--dsh-windows-content-radius) 0 0 0;
-  corner-shape: round;
 }
 
 :global([data-windows-titlebar]) .frame::before {
@@ -42,12 +129,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: var(--dsh-windows-titlebar-height);
-  background: var(--dsw-specific-sidebar-fill);
   -webkit-app-region: drag;
-}
-
-:global([data-windows-titlebar]) .sidebarCol {
-  border-right: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -61,8 +143,17 @@
   grid-row: 1;
   min-width: 0;
   overflow: hidden;
-  background: var(--dsw-specific-sidebar-fill);
-  border-right: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+/* The sidebar occupant draws a floating panel inset by --dsh-frame-panel-gap
+   (published inline from columns.ts PANEL_GAP) inside this track, so the
+   column paints nothing and draws no separator: the gap shows the light
+   field. At rest the clip extends past the track so the panel shadow is not
+   cut at the track edge; while the track eases or rests collapsed the column
+   clips to its box, which keeps the frozen-width content hidden. */
+.frame:not([data-animating]):not([data-sidebar-collapsed]) .sidebarCol {
+  overflow: clip;
+  overflow-clip-margin: 48px;
 }
 
 .centerCol {
@@ -83,10 +174,8 @@
 }
 
 /* macOS desktop: the frame goes transparent so window vibrancy reaches the
-   sidebar column, which keeps only a translucent tint; the centre paints the
-   base background itself to stay opaque. The sidebar/centre separator moves
-   to the opaque centre: on the translucent sidebar the alpha border mixes
-   with the wallpaper and reads as a dark seam. */
+   light field and the sidebar panel, which keeps only a translucent tint
+   (ui-sidebar SidebarRoot.module.css). */
 :global([data-platform='darwin']) .frame {
   background: transparent;
 }
@@ -120,78 +209,15 @@
   --dsh-frame-chrome-top: 0px;
 }
 
-:global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .sidebarCol {
-  border-right: none;
-}
-
-/* The opaque fullscreen fill. Registered as a color so it transitions as the
-   top background layer, without a positioned overlay or a stacking context
-   that would trap sidebar content below the centre column. */
-@property --dsh-sidebar-fullscreen-fill {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: transparent;
-}
-
-/* A blue wash over the top of the translucent tint, gone by a third of the
-   column, and a faint blue-grey-violet rising through the bottom third.
-   Every layer stays transparent so vibrancy shows; ui-theme sets each
-   palette's wash strength and tint. The top layer stays transparent outside
-   window fullscreen and fades to the opaque Web sidebar fill inside it. */
-:global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .sidebarCol {
-  --dsh-sidebar-fullscreen-fill: transparent;
-  background:
-    linear-gradient(var(--dsh-sidebar-fullscreen-fill), var(--dsh-sidebar-fullscreen-fill)),
-    linear-gradient(
-      to bottom,
-      var(--dsw-specific-sidebar-wash-top),
-      var(--dsw-specific-sidebar-wash-top-clear) 35%,
-      var(--dsw-specific-sidebar-wash-bottom-clear) 68%,
-      var(--dsw-specific-sidebar-wash-bottom)
-    ),
-    var(--dsw-specific-sidebar-tint);
-  transition: --dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out);
-}
-
-:global([data-platform='darwin'][data-fullscreen]) .frame:not([data-sidebar-drawer]) .sidebarCol {
-  --dsh-sidebar-fullscreen-fill: var(--dsw-specific-sidebar-fill);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .sidebarCol {
-    transition: none;
-  }
-}
-
-/* macOS Reduce Transparency: the OS flattens the window's vibrancy layer to a
-   solid grey, so the thin tint and washes read washed-out over it. Replace
-   them with a 90%-opaque fill of the same token in both themes. */
-@media (prefers-reduced-transparency: reduce) {
-  :global([data-platform='darwin']) .frame:not([data-sidebar-drawer]) .sidebarCol {
-    background:
-      linear-gradient(var(--dsh-sidebar-fullscreen-fill), var(--dsh-sidebar-fullscreen-fill)),
-      color-mix(in srgb, var(--dsw-specific-sidebar-fill) 90%, transparent);
-  }
-}
-
-:global([data-platform='darwin']) .centerCol {
-  background: var(--dsw-alias-bg-base);
-  border-left: 0.5px solid var(--dsw-alias-border-l3);
-}
-
 /* The right track paints the base ground on the transparent frame: while the
    track and the occupant's translateX slide ride the same curve, the grid
    eases in layout and the transform on the compositor, so frames where they
    diverge would otherwise show vibrancy glass between the centre's right edge
-   and the incoming panel. The occupant's opaque panel covers this at rest. */
+   and the incoming panel. With the light field on the base is transparent,
+   and the light field fills that sliver instead. */
+:global([data-platform='darwin']) .centerCol,
 :global([data-platform='darwin']) .rightbarCol {
   background: var(--dsw-alias-bg-base);
-}
-
-/* The darwin closed sidebar has no rail: the centre reaches the window edge,
-   where a separator would draw a seam against nothing. */
-:global([data-platform='darwin']) [data-sidebar-collapsed] .centerCol {
-  border-left: none;
 }
 
 /* Published while the shell.leading seat is mounted (same condition as the
@@ -240,7 +266,7 @@
 }
 
 /* Drag handles are frame children (columns clip overflow): an 8px hit strip
-   centered on the column border via inline left, above column content. No
+   centered on the track edge (inside the panel gap) via inline left, above column content. No
    handle draws a visible pill: the details column was the only one that did,
    and the right column never had one. The right handle sits above the right
    panel (which states z-index 10) so it stays grabbable when the panel hangs
@@ -287,7 +313,7 @@
  * column's right edge (the frame's edge, which never moves) and lets the track
  * decide whether the centre makes room. With no track the panel hangs over the
  * centre from a zero-width column, and while the track animates the panel stays
- * where it is. The occupant draws its own left border.
+ * where it is. The occupant draws its own floating panel.
  */
 .rightbarCol {
   grid-column: 3;
@@ -317,7 +343,6 @@
   inset: 0 auto 0 0;
   z-index: 71;
   box-sizing: border-box;
-  border-right: none;
   transform: translateX(0);
   visibility: visible;
   transition: transform var(--ds-transition-duration-slow) var(--ds-ease-in-out);

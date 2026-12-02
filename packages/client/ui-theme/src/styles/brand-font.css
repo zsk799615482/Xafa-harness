@@ -1,24 +1,72 @@
-/* Montserrat; SIL Open Font License in Montserrat-OFL.txt. */
+/* Embedded faces. HarmonyOS Sans SC is bundled under the HarmonyOS Sans Fonts
+ * License Agreement (HarmonyOS-Sans-LICENSE.txt); Geist and JetBrains Mono are
+ * SIL Open Font License 1.1 (Geist-OFL.txt, JetBrains-Mono-OFL.txt).
+ *
+ * HarmonyOS Sans SC carries the Latin glyphs of body and UI text; Geist is the
+ * decorative Latin face for display headings and the uppercase eyebrow labels.
+ * Only the weights the type scale uses are embedded: 300 display, 400 body,
+ * 500 emphasis. Heavier weights would render as synthetic bold, which the type
+ * scale forbids above 500 anyway. */
 @font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(./montserrat-regular.woff2) format('woff2');
-}
-
-@font-face {
-  font-family: 'Montserrat';
+  font-family: 'HarmonyOS Sans SC';
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url(./montserrat-light.woff2) format('woff2');
+  src: url(./harmonyos-sans-sc-light.woff2) format('woff2');
 }
 
 @font-face {
-  font-family: 'Montserrat';
+  font-family: 'HarmonyOS Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./harmonyos-sans-sc-regular.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(./montserrat-medium.woff2) format('woff2');
+  src: url(./harmonyos-sans-sc-medium.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(./geist-light.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./geist-regular.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./geist-medium.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./jetbrains-mono-regular.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./jetbrains-mono-medium.woff2) format('woff2');
 }

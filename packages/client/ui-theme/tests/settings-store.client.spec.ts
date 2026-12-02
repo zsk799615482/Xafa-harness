@@ -3,26 +3,28 @@ import { describe, expect, it } from 'vitest'
 import { createAppearanceRowStore, createFontRowStore } from '../src/client/settings-store.ts'
 
 describe('createAppearanceRowStore', () => {
-  it('init shape: system preference with revision at -1', () => {
+  it('init shape: system preference and standard light field with revision at -1', () => {
     const store = createAppearanceRowStore().create()
-    expect(store.getSnapshot()).toEqual({ preference: 'system', revision: -1 })
+    expect(store.getSnapshot()).toEqual({ preference: 'system', lightfield: 'standard', revision: -1 })
   })
 
-  it('sync mirrors the preference and advances the revision', () => {
+  it('sync mirrors the preference and light field and advances the revision', () => {
     const store = createAppearanceRowStore().create()
-    store.actions.sync('dark', 0)
-    expect(store.getSnapshot()).toEqual({ preference: 'dark', revision: 0 })
-    store.actions.sync('light', 2)
+    store.actions.sync('dark', 'soft', 0)
+    expect(store.getSnapshot()).toEqual({ preference: 'dark', lightfield: 'soft', revision: 0 })
+    store.actions.sync('light', 'off', 2)
     expect(store.getSnapshot().preference).toBe('light')
+    expect(store.getSnapshot().lightfield).toBe('off')
     expect(store.getSnapshot().revision).toBe(2)
   })
 
   it('revision guard drops stale and duplicate writes', () => {
     const store = createAppearanceRowStore().create()
-    store.actions.sync('dark', 3)
-    store.actions.sync('system', 2)
-    store.actions.sync('system', 3)
+    store.actions.sync('dark', 'strong', 3)
+    store.actions.sync('system', 'off', 2)
+    store.actions.sync('system', 'off', 3)
     expect(store.getSnapshot().preference).toBe('dark')
+    expect(store.getSnapshot().lightfield).toBe('strong')
     expect(store.getSnapshot().revision).toBe(3)
   })
 })

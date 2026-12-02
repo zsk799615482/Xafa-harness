@@ -704,6 +704,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface LanguageRegistration {\n    id: LocaleId;\n    label: string;\n    fallback: LocaleId;\n}',
   },
   {
+    name: 'LightfieldLevel',
+    declaration: 'export type LightfieldLevel = typeof LIGHTFIELD_LEVELS[number];',
+  },
+  {
     name: 'LiveCompositionNode',
     declaration: 'export type LiveCompositionNode = LiveSlotNode | LiveFactoryNode;',
   },
@@ -1117,7 +1121,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ThemeSnapshot',
-    declaration: 'export interface ThemeSnapshot {\n    preference: ThemePreference;\n    fontSizes: FontSizes;\n    fontFamilies: FontFamilies;\n    active: ThemeDefinition;\n    themes: readonly ThemeDefinition[];\n    revision: number;\n}',
+    declaration: 'export interface ThemeSnapshot {\n    preference: ThemePreference;\n    lightfield: LightfieldLevel;\n    fontSizes: FontSizes;\n    fontFamilies: FontFamilies;\n    active: ThemeDefinition;\n    themes: readonly ThemeDefinition[];\n    revision: number;\n}',
   },
   {
     name: 'ThemeTokenModes',

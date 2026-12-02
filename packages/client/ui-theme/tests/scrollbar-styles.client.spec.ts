@@ -147,7 +147,7 @@ const SURFACE_PROPERTIES = ['background', 'background-color']
  */
 const SURFACE_TOKEN_PATTERN = /^--dsw-(?:alias-bg-|specific-)/
 /** Translucent elevated surfaces whose colors do not resolve to a palette rung. */
-const TRANSLUCENT_ELEVATED_SURFACES = new Set(['--dsw-specific-menu'])
+const TRANSLUCENT_ELEVATED_SURFACES = new Set(['--dsw-specific-menu', '--dsw-specific-input-major'])
 
 /**
  * The palette's own dark elevation ladder, resolved from `design-platform.css`:
@@ -176,10 +176,18 @@ function elevatedRungs(): Set<string> {
     }
     return current
   }
-  const rungs = new Set([resolve('--dsw-alias-bg-layer-2'), resolve('--dsw-alias-bg-layer-3')])
+  // The glass rungs carry an alpha; an opaque token on the same colour is on
+  // the same rung, so the comparison reads only the RGB channels.
+  const channels = (value: string): string => {
+    const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/iu.exec(value)
+    if (hex !== null) return hex.slice(1).map(part => Number.parseInt(part, 16)).join(',')
+    const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/u.exec(value)
+    return rgb === null ? value : rgb.slice(1).join(',')
+  }
+  const rungs = new Set([channels(resolve('--dsw-alias-bg-layer-2')), channels(resolve('--dsw-alias-bg-layer-3'))])
   const tokens = new Set<string>()
   for (const name of definitions.keys()) {
-    if (SURFACE_TOKEN_PATTERN.test(name) && rungs.has(resolve(name))) tokens.add(name)
+    if (SURFACE_TOKEN_PATTERN.test(name) && rungs.has(channels(resolve(name)))) tokens.add(name)
   }
   return tokens
 }

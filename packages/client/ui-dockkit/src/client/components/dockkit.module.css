@@ -167,13 +167,16 @@
   pointer-events: auto;
 }
 
+/* An embedder that draws its own surface under the docked grid rebinds
+   `--dsh-dockkit-pane-fill` (docked and empty pane fill) and
+   `--dsh-dockkit-dock-edge-color` (the first column's leading hairline). */
 .tabHost:not(.float),
 .emptyTabHost {
-  background: var(--dsw-alias-bg-base);
+  background: var(--dsh-dockkit-pane-fill, var(--dsw-alias-bg-base));
 }
 
 .tabCell[data-dockkit-host='dock'][data-dockkit-column='0'] > .tabHost {
-  border-left: 0.5px solid var(--dsw-alias-border-l4);
+  border-left: 0.5px solid var(--dsh-dockkit-dock-edge-color, var(--dsw-alias-border-l4));
 }
 
 .tabHostHeader {

@@ -29,6 +29,18 @@ export const FONT_SIZE_MAX = 22
 /** Content font size when the user-settings document has no override (px). */
 export const DEFAULT_FONT_SIZE = 14
 
+/** Light-field intensities accepted at the settings boundary, weakest first. */
+export const LIGHTFIELD_LEVELS = ['off', 'soft', 'standard', 'strong'] as const
+
+/** Light-field intensity persisted by the product Appearance row. */
+export type LightfieldLevel = typeof LIGHTFIELD_LEVELS[number]
+
+/** Field carrying the light-field intensity. */
+export const LIGHTFIELD_FIELD = 'lightfield'
+
+/** Light-field intensity when the user-settings document has no override. */
+export const DEFAULT_LIGHTFIELD: LightfieldLevel = 'standard'
+
 /** Independently configurable font roles. */
 export const FONT_ROLES = ['text', 'code', 'terminal'] as const
 
@@ -92,6 +104,8 @@ export type FontFamilies = Readonly<Record<FontRole, string>>
 export interface ThemeSettings {
   /** Selected built-in preference. */
   preference: ThemePreference
+  /** Light-field intensity behind the application frame. */
+  lightfield: LightfieldLevel
   /** Conversation content font size in px (integer within {@link FONT_SIZE_MIN}..{@link FONT_SIZE_MAX}). */
   fontSize: number
   /** Code-block font size in px (integer within the {@link FONT_SIZE_SPECS} `code` range). */
@@ -138,6 +152,7 @@ export function isFontSize(role: FontRole, px: number): boolean {
 /** Durable theme schema; also the wire envelope the browser scope validates against. */
 export const ThemeSettingsSchema: z<ThemeSettings> = z.object({
   [THEME_PREFERENCE_FIELD]: z.union([...THEME_PREFERENCES]).default(DEFAULT_PREFERENCE),
+  [LIGHTFIELD_FIELD]: z.union([...LIGHTFIELD_LEVELS]).default(DEFAULT_LIGHTFIELD),
   [FONT_SIZE_FIELD]: fontSizeSchema(FONT_SIZE_SPECS.text),
   [FONT_SIZE_SPECS.code.field]: fontSizeSchema(FONT_SIZE_SPECS.code),
   [FONT_SIZE_SPECS.terminal.field]: fontSizeSchema(FONT_SIZE_SPECS.terminal),
@@ -175,4 +190,13 @@ export function normalizeFontFamily(value: string): string {
  */
 export function isThemePreference(value: unknown): value is ThemePreference {
   return THEME_PREFERENCES.some(preference => preference === value)
+}
+
+/**
+ * Narrow one wire or registry value to a persistable light-field level.
+ * @param value - value crossing the settings boundary.
+ * @returns whether the value is a light-field level.
+ */
+export function isLightfieldLevel(value: unknown): value is LightfieldLevel {
+  return LIGHTFIELD_LEVELS.some(level => level === value)
 }
