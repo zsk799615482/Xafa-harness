@@ -1,9 +1,7 @@
 /**
- * Settings shell root: the sidebar-foot trigger row plus the centered modal
- * panel with the section nav rail. In browsers below 768px the panel fills
- * the viewport and the rail turns into a horizontal strip; Windows and macOS
- * desktop windows retain the rail
- * (SettingsRoot.module.css). The shell is a pure composition face —
+ * Settings shell root: the sidebar-foot trigger and right-hand settings drawer.
+ * Below 768px the navigation becomes a horizontal strip.
+ * The shell is a pure composition face —
  * slot-owned text (trigger label, panel title, close label, sections) arrives
  * from registrants through slots; accessible names resolve from localized
  * content (trigger: shell locale; dialog: aria-labelledby the title node;
@@ -52,7 +50,7 @@ type PanelProps = {
 
 /**
  * Modal layer the root places in the application document's body: full-viewport
- * mask + centered panel. Close paths: the header button, a mask click, and
+ * mask and right-hand drawer. Close paths: the header button, a mask click, and
  * document-level Escape (mounted only while open, so the listener lifetime is
  * the panel's).
  */
@@ -63,21 +61,34 @@ function SettingsPanel({ rows, renderSlot, renderFactorySlot, activeId, onSelect
   const titleId = useId()
 
   const panel = useRef<HTMLDivElement>(null)
-  useModalLayer(panel, true, onClose)
+  const [closing, setClosing] = useState(false)
+  const dismiss = (): void => { setClosing(true) }
+  useEffect(() => {
+    const element = panel.current
+    if (!closing || !element) return
+    const animations = element.getAnimations?.() ?? []
+    if (!animations.length) { onClose(); return }
+    let current = true
+    void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+      if (current) onClose()
+    })
+    return () => { current = false }
+  }, [closing, onClose])
+  useModalLayer(panel, true, dismiss)
 
   // Portalled beside #root like the Modal primitive: a covering surface mounted
   // inside the root would precede the columns' chrome in document order, so a
   // chrome row that declares window drag after it would override its subtraction.
   return (
-    <div className={css.overlay} role="presentation">
-      <div className={css.mask} aria-hidden="true" onClick={onClose} />
+    <div className={css.overlay} role="presentation" data-closing={closing ? '' : undefined}>
+      <div className={css.mask} aria-hidden="true" onClick={dismiss} />
       <div ref={panel} tabIndex={-1} data-shortcut-modal="settings" className={css.panel} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         {/* The four seats stay direct children of the panel and take their
             places from its grid: title and header share the first row, the
             navigation and the active section the second. */}
         <div className={css.navTitle} id={titleId} tabIndex={-1}
           data-modal-autofocus={active === undefined ? '' : undefined}>{renderSlot('settings.header', {})}</div>
-        <nav className={css.nav}>
+        <nav className={css.nav} aria-labelledby={titleId}>
           <div className={css.navList}>
             {rows.map(row => (
               <button
@@ -101,7 +112,7 @@ function SettingsPanel({ rows, renderSlot, renderFactorySlot, activeId, onSelect
         </nav>
         <div className={css.header}>
           <div className={css.actions}>{renderSlot('settings.action', {})}</div>
-          <button type="button" className={css.close} onClick={onClose}>
+          <button type="button" className={css.close} onClick={dismiss}>
             <IconCloseOutlineRegular size={14} />
             <span className={css.hiddenLabel}>{renderSlot('settings.close', {})}</span>
           </button>

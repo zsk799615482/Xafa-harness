@@ -823,21 +823,16 @@ describe('Task manager catalog', () => {
     expect(within(statuses).getByRole('button', { name: en['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('renders a decorative document-and-clock illustration in an empty catalog', () => {
+  it('shows a theme-colored folded calendar without announcing it as a task', () => {
     mount({ records: [], status: 'ready' })
     const illustration = screen.getByRole('status').querySelector('svg')
     expect(illustration?.getAttribute('aria-hidden')).toBe('true')
     expect(illustration?.getAttribute('focusable')).toBe('false')
     expect(illustration?.getAttribute('viewBox')).toBe('0 0 170 170')
-    const paths = illustration?.querySelectorAll('path')
-    expect(paths).toHaveLength(20)
-    // Roles follow the approved artwork's paint order, including overlapping paper and clock layers.
-    expect(paths?.[0]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-background)')
-    expect(paths?.[2]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-backing)')
-    expect(paths?.[3]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-surface)')
-    expect(paths?.[10]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-shadow)')
-    expect(paths?.[17]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-detail)')
-    expect(paths?.[18]?.getAttribute('fill')).toBe('var(--dsw-alias-illustration-inset)')
+    const gradient = illustration?.querySelector('radialGradient')
+    expect(gradient).toBeTruthy()
+    expect(illustration?.querySelector('ellipse')?.getAttribute('fill')).toBe(`url(#${gradient?.id})`)
+    expect(illustration?.querySelector('path[fill="var(--dsw-alias-illustration-detail)"]')).toBeTruthy()
     expect(emptyNewTaskButton().textContent).toBe(en['empty.action'])
   })
 

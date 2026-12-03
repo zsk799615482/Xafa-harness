@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 Choose an installed shell from the right sidebar's Start page to run commands in the Session's current working directory. Rename terminals in their tabs and recover retained processes after reloading the page. Collapse the sidebar to keep commands running; close a terminal tab to request process termination. Tab completion follows the shell configuration. Commands use the execution environment’s system-user permissions independently of Agent permissions; see [user-terminal execution](../../api/terminal-controller/README.md#use-this-package).
 
+The terminal uses an opaque code background in both themes. Programs can still override their own foreground, background, cursor, and ANSI colors.
+
 ## Table of Contents
 
 - [Use this package](#use-this-package)

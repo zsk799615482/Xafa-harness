@@ -1575,7 +1575,7 @@ function ConfirmDialog({ name, t, onConfirm, onCancel }: {
       footer={(
         <>
           <Button variant="outline" onClick={onCancel}>{t('cancel')}</Button>
-          <Button variant="primary" className={css.dangerButton} onClick={onConfirm}>
+          <Button variant="danger" onClick={onConfirm}>
             {t('confirmUninstall')}
           </Button>
         </>

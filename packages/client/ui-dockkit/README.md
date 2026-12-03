@@ -77,6 +77,8 @@ Floating panels stay inside the viewport. Each draws at its stored rectangle pro
 <a id="interaction-rules-worth-keeping"></a>
 ## Interaction rules worth keeping
 
+Multiple tabs share a segmented strip; the selected tab stays distinct from the pane's split, float, and close controls.
+
 The split control accepts localized tooltip text, separate effective keys through `splitPaneKeys`, and an ARIA combination from its embedder. Close controls receive their keys through `closeTabKeys`. A disabled control has a keyboard-focusable wrapper that explains the pane-budget or width restriction. Docked and floating pane containers can receive programmatic focus without entering the normal tab sequence or drawing a focus outline; their controls retain their own keyboard focus indicators. Tab navigation and selection use unmodified keys and leave composition input to its owner.
 
 These are not stylistic; each one fixes a defect found in a real browser.

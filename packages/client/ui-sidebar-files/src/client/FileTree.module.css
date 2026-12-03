@@ -31,6 +31,7 @@
   min-width: 0;
   /* Rows abut, so the hover fill is the whole row; the tree's air is this
      inset, not a gap between rows. */
+  min-height: 34px;
   padding: 5px 10px;
   color: inherit;
   font: inherit;
@@ -66,7 +67,8 @@
 
 /* The caller's current file; hovering keeps its fill. */
 .current {
-  background: var(--dsw-alias-interactive-bg-active);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent);
+  box-shadow: inset 3px 0 var(--dsw-alias-state-business-primary);
 }
 
 /* The folder glyph rides the tertiary ink, as the workspace tree's does (ui-workspace Rows `.slot`). */

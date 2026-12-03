@@ -156,7 +156,7 @@ describe('BrowserBody', () => {
     const protectedMark = disableSandbox.querySelector('svg path:last-child')?.getAttribute('d')
     fireEvent.click(disableSandbox)
     await waitFor(() => { expect(mounted.view.container.querySelector('iframe')?.getAttribute('sandbox')).toBeNull() })
-    expect(mounted.view.getByRole('status').textContent).toBe(zh['sandbox.warning'])
+    expect(mounted.view.getByText(zh['sandbox.warning']).getAttribute('role')).toBe('status')
     const enableSandbox = mounted.view.getByRole('button', { name: zh['sandbox.enable'] })
     expect(enableSandbox.querySelector('svg path:last-child')?.getAttribute('d')).not.toBe(protectedMark)
     fireEvent.click(enableSandbox)

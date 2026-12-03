@@ -37,6 +37,11 @@
 .illustration {
   width: 115px;
   height: 84px;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.illustration[data-blocked] {
+  color: var(--dsw-alias-label-secondary);
 }
 
 .title {

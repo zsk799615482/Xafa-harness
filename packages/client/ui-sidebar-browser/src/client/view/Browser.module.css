@@ -205,6 +205,8 @@
 
 .start {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
   flex: 1 1 auto;
   align-items: center;
   justify-content: center;
@@ -220,7 +222,9 @@
   padding: 6px 12px;
   color: var(--dsw-alias-state-error-primary);
   font: var(--dsw-font-xxxs-11);
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent);
+  background: var(--dsw-material-fill-f3);
+  border-inline-start: 3px solid var(--dsw-alias-state-error-primary);
+  backdrop-filter: blur(var(--dsw-material-blur-f3));
 }
 
 .sandboxWarning {

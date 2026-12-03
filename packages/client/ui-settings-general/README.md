@@ -22,9 +22,9 @@ Use this package to give the dsh web client a Settings panel, connection-recover
 
 -----
 
-The Settings panel uses a shared 824 × 800 layout, bounded by the viewport, with a 212px navigation column that fits the built-in English section names. Longer sections scroll inside the content column; the Account entry uses the account icon. The panel portals beside `#root` rather than inside it, so a macOS window drag region a chrome row declares later in document order cannot swallow its controls.
+Settings slides in from the right over the current page. The glass drawer is up to 840px wide, with a 212px navigation column and independently scrolling settings cards. Reduced motion removes the slide and uses a short fade on dismissal; reduced transparency makes the drawer opaque. The panel portals beside `#root` so macOS window dragging does not intercept its controls.
 
-In browsers below 768px viewport width, the panel fills the viewport and navigation becomes a horizontal strip: the title shares the first row with the header's action and close seats, the registered section cells scroll sideways on the second, and the active section fills the rest. Cells grow into spare width and hold a minimum width, and the strip scrolls instead of truncating, so a registrant's label length or a longer section roster cannot wrap or clip a name; the selected cell carries initial focus, which brings it into the strip's view. Section content keeps a 16px inline padding at that width, and the 48px gutter separating a preference label from its control narrows with it.
+Below 768px the drawer fills the available window and the navigation scrolls horizontally under the title, header actions and Close button. Section names stay on one line without truncation and the selected section receives initial focus. Content keeps 16px inline padding.
 
 <a id="use-this-package"></a>
 ## Use this package
@@ -33,7 +33,7 @@ Users reach the shell through the sidebar's bottom Settings control; feature plu
 
 In a browser below 768px, the body-portaled panel fills the CSS layout viewport without additional safe-area padding and covers the mask. It keeps a fixed layout height rather than measuring the software keyboard; focused controls rely on the browser’s native viewport panning.
 
-Windows and macOS desktop windows at every width, and wider browser windows, use the [frame’s shared overlay inset](../ui-layout/README.md#window-chrome-seat) and keep at least 24px of viewport margin. The mask leaves the Windows caption unpainted; the full-viewport layer still blocks background clicks. Linux windows follow the browser layout.
+Wider windows keep 12px around the drawer and use the larger [frame overlay inset](../ui-layout/README.md#window-chrome-seat) at the top where applicable. Narrow desktop windows leave the native titlebar clear. The mask leaves the Windows caption unpainted; the modal layer blocks background clicks.
 
 When the page reconnects to a Host running another release, a **Service version changed** dialog draws two lines: **Service** from the Host's previous release (gray) to its current release, joined by a thin solid green arrow because the Host already switched, and **Page** from the release this page booted from to the Host's release (gray), joined by an equally thin dashed gray arrow because only a reload completes it. A line shows versions when its two versions differ and commits otherwise. The page applies no plugin update from that release. **Reload to load the new version** loads it; **Not now**, the close control, a mask click, and Escape keep the page at its own release and stop asking about that Host release. When the Host returns to the page's release, the dialog closes and live updates resume.
 

@@ -79,7 +79,7 @@ describe('CodeBody', () => {
   it.each([
     [sessionFileAddress(SESSION, 'src/space # question?.TS'), 'typescript'],
     [absoluteFileAddress('C:/project/module.MJS'), 'javascript'],
-  ])('selects language from the decoded file address %s', (resourceAddress, language) => {
+  ])('selects language from the decoded file address %s', async (resourceAddress, language) => {
     const view = render(<CodeBody {...props(contents(['const answer = 42'], true), { resourceAddress })} />)
     expect(view.getByText(language, { exact: true })).toBeTruthy()
     expect(element(view.container, '.shiki').textContent).toBe('const answer = 42')
@@ -88,7 +88,7 @@ describe('CodeBody', () => {
     expect(copy.textContent).toBe('')
     expect(view.getAllByRole('button')).toHaveLength(1)
     fireEvent.pointerEnter(copy)
-    expect(view.getByRole('tooltip').textContent).toBe('Copy')
+    expect((await view.findByRole('tooltip')).textContent).toBe('Copy')
   })
 
   it('carries multiline grammar state across pages and preserves completed lines through settlement', () => {

@@ -330,6 +330,20 @@ describe('SettingsPanel chrome seats', () => {
 })
 
 describe('SettingsPanel close paths', () => {
+  it('keeps focus in the drawer until its exit finishes, then returns it to the opener', async () => {
+    mount()
+    const trigger = openPanel()
+    const dialog = screen.getByRole('dialog')
+    const exit = Promise.withResolvers<undefined>()
+    Object.defineProperty(dialog, 'getAnimations', { value: () => [{ finished: exit.promise }] })
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(dialog.parentElement?.hasAttribute('data-closing')).toBe(true)
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    await act(async () => { exit.resolve(undefined); await exit.promise })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('closes via the header button and restores trigger focus', async () => {
     mount()
     const trigger = openPanel()

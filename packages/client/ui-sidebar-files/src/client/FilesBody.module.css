@@ -545,3 +545,16 @@
     font-size: 16px;
   }
 }
+.loadingList { display: grid; gap: 12px; margin: 14px 10px; }
+.loadingList > span {
+  width: 72%;
+  height: 14px;
+  border-radius: 8px;
+  background: var(--dsw-skeleton-shimmer) 100% 0 / 240% 100%, var(--dsw-alias-bg-skeleton);
+}
+.loadingList > span:nth-child(2) { width: 52%; }
+.loadingList > span:nth-child(3) { width: 62%; }
+@media (prefers-reduced-motion: no-preference) {
+  .loadingList > span { animation: file-sweep 1.4s ease-in-out infinite; }
+}
+@keyframes file-sweep { to { background-position-x: -80%; } }

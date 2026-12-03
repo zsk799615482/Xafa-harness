@@ -894,7 +894,7 @@ describe('web e2e: shipped right Sidebar', () => {
 
     it('opens content once, splits, and floats it outside the column', async () => {
       onTestFailed(() => saveFailureShot(page, 'web-e2e-sidebar-right-content'))
-      const column = page.locator('[data-rightbar-col]')
+      const column = await resetSidebar(page)
       const panes = column.locator('[data-dockkit-pane]')
       const floats = page.locator('[data-sidebar-right-session]:not([hidden]) [data-dockkit-float]')
 

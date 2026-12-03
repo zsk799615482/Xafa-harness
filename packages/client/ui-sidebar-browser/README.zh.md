@@ -11,6 +11,8 @@ kind: "package-reference"
 
 在独立的右侧 Sidebar tab 中浏览 HTTP(S) 页面，包括 loopback 服务。Web 使用 iframe 和应用维护的 history；Desktop 使用 Electron `<webview>`、原生导航 history 和保活页面。本包不会向被访问内容注入 Electron 或 Node 能力。
 
+新建的浏览器标签提示输入地址。导航开始后，加载图形与加载提示一同显示，直到页面就绪。
+
 ## 目录
 
 - [使用本包](#use-this-package)

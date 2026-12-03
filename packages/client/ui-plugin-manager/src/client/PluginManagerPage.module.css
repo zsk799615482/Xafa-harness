@@ -12,10 +12,8 @@
   --plugin-page-top-inset: 28px;
   --bundle-progress-size: 14px;
   --bundle-toggle-gap: 8px;
-  /* A card head's inset, icon size, and gap after the icon; a card's reason lines align under its title from these. */
-  --card-head-inset: 8px;
+  --card-head-inset: 16px;
   --card-icon-size: 48px;
-  --card-head-gap: 14px;
 
   display: flex;
   flex-direction: column;
@@ -27,6 +25,11 @@
      so an inset above that box leaves a top strip no drag region covers. */
   padding: 0 var(--plugin-page-inset);
   color: var(--dsw-alias-label-primary);
+  backdrop-filter: blur(var(--dsw-material-blur-f2));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .page { backdrop-filter: none; }
 }
 
 @media (max-width: 767px) {
@@ -365,8 +368,6 @@
 .groupMore {
   flex: none;
   gap: 4px;
-  /* Like .card, the hover surface reaches 8px past the trailing content edge. */
-  margin-inline-end: -8px;
   padding: 0 8px;
   font-size: 14px;
   line-height: 22px;
@@ -432,23 +433,19 @@
 }
 
 .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cards {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .card {
   min-width: 0;
-  /* The hover surface reaches 8px past the content on both sides while the
-     row's content stays aligned with the page header. */
-  margin: 0 -8px;
   border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-material-fill-f2);
+  box-shadow: inset 0 1px 0 var(--dsw-material-stroke-f2), var(--dsw-elevation-soft);
   /* The page itself scrolls on the base surface. Anything that scrolls inside
      a card draws the l2 thumb (ui-theme styles/scrollbar.css rebinding contract). */
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
@@ -456,10 +453,20 @@
 }
 
 .cardHead {
-  display: flex;
-  align-items: center;
-  gap: var(--card-head-gap);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'icon action' 'text text';
+  align-items: start;
+  gap: 12px;
   padding: var(--card-head-inset);
+}
+
+.cardHead > .cardIcon { grid-area: icon; }
+.cardHead > .cardMain { grid-area: text; }
+.cardHead > .cardEnd { grid-area: action; justify-self: end; }
+
+@media (prefers-contrast: more) {
+  .card { outline: 1px solid var(--dsw-alias-label-secondary); }
 }
 
 .cardIcon {
@@ -469,15 +476,14 @@
   justify-content: center;
   width: var(--card-icon-size);
   height: var(--card-icon-size);
-  /* The same hairline frame as the component rows below. */
   border: 0.5px solid var(--dsw-alias-border-l3);
   border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-material-fill-f2);
   color: var(--dsw-alias-label-secondary);
 }
 
-/* A card's reason lines start under its title. */
 .card > .reason {
-  padding: 0 var(--card-head-inset) var(--card-head-inset) calc(var(--card-head-inset) + var(--card-icon-size) + var(--card-head-gap));
+  padding: 0 var(--card-head-inset) var(--card-head-inset);
 }
 
 .packageImage {
@@ -506,7 +512,7 @@
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -567,14 +573,13 @@
   color: var(--dsw-alias-label-tertiary);
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   overflow: hidden;
 }
 
-/* Match Session search's pulse without coupling the two feature packages. */
 .skeletonFill {
-  background: var(--dsw-alias-bg-skeleton);
-  animation: dsh-plugin-skeleton 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
+  background: var(--dsw-skeleton-shimmer) 150% 50% / 240% 100% no-repeat, var(--dsw-alias-bg-skeleton);
+  animation: dsh-plugin-skeleton 1.4s ease-in-out infinite;
 }
 
 /* Keep each real text line's height; center the shorter painted bar within it. */
@@ -602,9 +607,7 @@
 }
 
 @keyframes dsh-plugin-skeleton {
-  0% { opacity: 1; }
-  40% { opacity: 0.6; }
-  80%, 100% { opacity: 1; }
+  to { background-position: -50% 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1467,11 +1470,6 @@ label.registryOption {
   font-size: 13px;
   line-height: 20px;
   color: var(--dsw-alias-label-secondary);
-}
-
-.dangerButton {
-  --dsw-alias-button-primary-fill: var(--dsw-alias-state-error-primary);
-  --dsw-alias-button-primary-hover: var(--dsw-alias-state-error-primary);
 }
 
 .detail {

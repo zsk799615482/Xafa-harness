@@ -11,6 +11,8 @@ kind: "package-reference"
 
 从右侧栏开始页选择已安装的 shell，在 Session 当前工作目录运行命令。在标签页上重命名终端，并在刷新页面后恢复保留的进程。折叠侧栏让命令继续运行，关闭终端标签页则请求结束进程。Tab 补全使用 shell 的配置。命令使用执行环境中系统用户的权限，独立于 Agent 权限；详见[用户终端执行](../../api/terminal-controller/README.zh.md#use-this-package)。
 
+终端在浅色和深色主题下都使用不透明的代码底色。终端中的程序仍可自行指定前景、背景、光标和 ANSI 颜色。
+
 ## 目录
 
 - [使用此包](#use-this-package)

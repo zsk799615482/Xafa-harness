@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 Browse HTTP(S) pages, including loopback services, inside independent right-Sidebar tabs. Web uses an iframe with application-managed history; Desktop uses Electron `<webview>` with native navigation history and retained pages. The package never injects Electron or Node access into visited content.
 
+A new browser tab shows an address prompt. After navigation, a separate loading indicator accompanies the loading message until the page is ready.
+
 ## Table of Contents
 
 - [Use this package](#use-this-package)

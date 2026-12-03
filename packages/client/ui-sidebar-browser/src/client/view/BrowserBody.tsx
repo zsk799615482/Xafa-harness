@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { SyntheticEvent, ReactNode } from 'react'
 import {
   Button,
+  GuideArtworkBrowser, StateDot,
   IconChevronLeftOutlineRegular,
   IconChevronRightOutlineRegular,
   IconLinkOutlineRegular,
@@ -124,7 +125,10 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
           </Button>
         </section>}
         {restoreTarget === undefined && (target === undefined || frame.loading) && error === undefined && <div className={css.placeholder}>
-          <div className={css.start}>{t(target === undefined ? 'start' : 'loading')}</div>
+          <div className={css.start} role={target === undefined ? undefined : 'status'}>
+            {target === undefined ? <GuideArtworkBrowser size={54} /> : <StateDot state="ongoing" size={28} />}
+            {t(target === undefined ? 'start' : 'loading')}
+          </div>
         </div>}
       </div>
       {unknown && <p className={css.limit}>{t('address.unknown')}</p>}

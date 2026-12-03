@@ -904,6 +904,12 @@
   justify-content: center;
 }
 
+.panelEntryActive .panelGlyph {
+  border-radius: 5px;
+  background: var(--dsw-icon-selected-surface);
+  box-shadow: var(--dsw-icon-selected-rim);
+}
+
 .panelTitle {
   min-width: 0;
   overflow: hidden;

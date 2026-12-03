@@ -404,7 +404,9 @@ export function FileNavigator({
         onScroll={(event) => { scrolled(paneId, event.currentTarget.scrollTop) }}
       >
         {view === undefined || entries === undefined || directories === undefined
-          ? <p className={css.note} data-files-row="loading">{t('loading')}</p>
+          ? <div className={css.loadingList} role="status" aria-label={t('loading')} data-files-row="loading">
+            <span /><span /><span />
+          </div>
           : search !== undefined
             ? result?.kind === 'failed'
               ? <SearchFailure failure={result.failure} onRetry={() => { retrySearch(paneId) }} t={t} />

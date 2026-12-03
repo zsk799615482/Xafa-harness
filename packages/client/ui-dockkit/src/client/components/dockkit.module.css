@@ -98,7 +98,7 @@
   bottom: -4px;
 }
 
-/* Hover: a 1px grip fades in over the hairline, its caption ink deepest at
+/* Hover: a 3px grip fades in over the hairline, its accent deepest at
    its middle and fading toward both ends. The grip is painted on the `::after`
    hit target, centred on the seam, and crossfaded through opacity, because a
    gradient cannot transition from the hairline's solid colour. */
@@ -114,12 +114,14 @@
 }
 
 .splitRow > .divider::after {
-  background: linear-gradient(to bottom, transparent, var(--dsw-alias-label-caption) 50%, transparent) center / 1px 100% no-repeat;
+  background: linear-gradient(to bottom, transparent, var(--dsw-alias-state-business-primary) 50%, transparent) center / 3px 100% no-repeat;
 }
 
 .splitColumn > .divider::after {
-  background: linear-gradient(to right, transparent, var(--dsw-alias-label-caption) 50%, transparent) center / 100% 1px no-repeat;
+  background: linear-gradient(to right, transparent, var(--dsw-alias-state-business-primary) 50%, transparent) center / 100% 3px no-repeat;
 }
+
+.divider:active::after { opacity: 1; }
 
 /* Both floors: a flex item's minimum is its content's, and a body's longest
    unwrapped line would widen the surface past the embedder's box, carrying the
@@ -207,7 +209,7 @@
   bottom: 0;
   left: -4px;
   right: -4px;
-  background: linear-gradient(to bottom, transparent, var(--dsw-alias-label-caption) 50%, transparent) center / 1px 100% no-repeat;
+  background: linear-gradient(to bottom, transparent, var(--dsw-alias-state-business-primary) 50%, transparent) center / 3px 100% no-repeat;
 }
 
 /* A body that overflows scrolls inside its pane; nothing escapes the pane. */
@@ -275,6 +277,12 @@
 
 .stripTabs::-webkit-scrollbar {
   display: none;
+}
+
+.segmentTrack {
+  padding: 2px;
+  background: var(--dsw-specific-selector);
+  border-radius: var(--dsw-radius-sm);
 }
 
 .stripTabs[data-dockkit-strip-scroll='end'] {
@@ -480,10 +488,10 @@
   }
 }
 
-/* The active chip is the filled tab, in the tag fill; the rest are bare text. */
 .tabActive {
   color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-markdown-tag);
+  background: var(--dsw-alias-illustration-surface);
+  box-shadow: var(--dsw-elevation-panel);
 }
 
 /* A pane's lone unclosable chip is a label, not a choice: no tab, no
@@ -492,6 +500,7 @@
 .tab.tabQuiet {
   color: var(--dsw-alias-label-primary);
   background: transparent;
+  box-shadow: none;
   cursor: default;
 }
 

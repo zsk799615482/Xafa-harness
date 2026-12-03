@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 The Automation tasks page and right Sidebar task tab use the same editor for task rules, saved delivery records, deletion, and conversation navigation. Manual creation and target selection use the Host Schedule service; conversation cards, header clocks, and Session row marks retain their existing locations.
 
+An empty task list shows a folded calendar. Recommendation cards use distinct illustrations so templates are distinguishable without relying on color.
+
 ## Table of Contents
 
 - [Use this package](#use-this-package)
