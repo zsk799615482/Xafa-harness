@@ -15,8 +15,7 @@
   transition:
     opacity var(--ds-transition-duration-slow) var(--ds-ease-in-out),
     transform 900ms var(--ds-ease-in-out);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.35) 12%, #000 38%);
-  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.35) 12%, #000 38%);
+  opacity: var(--dsw-backdrop-level, 0.8);
 }
 
 /* While the launch gate is visible the shard backdrop pulls back slightly,
@@ -24,6 +23,7 @@
 :global(html[data-xafa-launch='splash']) .backdrop,
 :global(html[data-xafa-launch='login']) .backdrop {
   transform: scale(0.98);
+  opacity: 0;
 }
 
 /* The canvas paints above the static light field and fades out while the

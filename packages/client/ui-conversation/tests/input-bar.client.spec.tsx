@@ -900,6 +900,14 @@ describe('image draft rail', () => {
   })
 })
 
+describe('Generation edge', () => {
+  it('marks the composer card while the Session runs and clears the mark when idle', () => {
+    const card = (over: BenchOptions) => bench(over).view.container.querySelector('[data-composer-card]')!
+    expect(card({ running: true }).hasAttribute('data-running')).toBe(true)
+    expect(card({}).hasAttribute('data-running')).toBe(false)
+  })
+})
+
 describe('Enter semantics', () => {
   it('advertises the empty-draft whole-queue steering gesture when it is available', () => {
     const { placeholder } = bench({ running: true, queue: [row('q-1')], steerQueue: vi.fn() })

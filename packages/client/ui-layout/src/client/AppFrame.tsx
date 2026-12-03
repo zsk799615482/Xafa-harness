@@ -20,6 +20,7 @@ import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { Backdrop } from './Backdrop.tsx'
+import { LiquidEdge } from './LiquidEdge.tsx'
 import { CENTER_MIN, clampWidth, computeColumns, PANEL_GAP, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT } from './columns.ts'
 import { DocumentTitle } from './DocumentTitle.tsx'
 import type { createLayoutStore } from './stores.ts'
@@ -330,6 +331,7 @@ export function AppFrame({
         <span /><span /><span /><span />
       </div>
       <Backdrop onStatus={setBackdropStatus} />
+      <LiquidEdge />
       <DocumentTitle
         productTitle={productTitle}
         useSessions={useSessions}

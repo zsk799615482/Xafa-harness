@@ -31,6 +31,9 @@ body {
   --dsw-material-stroke-f2: rgb(255 255 255 / 0.62);
   --dsw-material-stroke-f3: rgb(255 255 255 / 0.70);
   --dsw-material-grain: 3%;
+  /* Tileable grain whose alpha equals --dsw-material-grain; frosted surfaces
+     lay it over their fill as a background image. */
+  --dsw-material-grain-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   /* Liquid Glass: one neutral white wash (8–14% light, 4–8% dark), a highlight
      ring that follows the corner arc rather than only the top edge, an 8px
@@ -40,6 +43,8 @@ body {
   --dsw-liquid-edge: rgba(255, 255, 255, 0.85);
   --dsw-liquid-shift: 8px;
   --dsw-liquid-grain: 3%;
+  /* Tileable grain whose alpha equals --dsw-liquid-grain. */
+  --dsw-liquid-grain-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   --dsw-material-refract: lite;
   /* Edge dispersion offset of the lightweight refraction. */
@@ -82,10 +87,12 @@ body[data-ds-dark-theme] {
   --dsw-material-stroke-f2: rgb(255 255 255 / 0.1);
   --dsw-material-stroke-f3: rgb(255 255 255 / 0.12);
   --dsw-material-grain: 5%;
+  --dsw-material-grain-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   --dsw-liquid-fill: rgb(255 255 255 / 0.06);
   --dsw-liquid-edge: rgba(255, 255, 255, 0.42);
   --dsw-liquid-grain: 5%;
+  --dsw-liquid-grain-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   --dsw-elevation-glass: 0 0 0 0.5px var(--dsw-alias-border-l3), 0 18px 48px rgb(0 0 0 / 0.48);
   /* The level opacity stays at the same four values in both modes, so the
@@ -166,5 +173,14 @@ body[data-lightfield='strong'] {
     --dsw-material-fill-f1: #14161a;
     --dsw-material-fill-f2: #191b1f;
     --dsw-material-fill-f3: #1e2126;
+  }
+}
+
+/* Opaque surfaces under reduced transparency carry no grain. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  body[data-ds-dark-theme] {
+    --dsw-material-grain-texture: none;
+    --dsw-liquid-grain-texture: none;
   }
 }

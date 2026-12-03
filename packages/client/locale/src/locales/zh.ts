@@ -1,3 +1,5 @@
+import { xafaFullName } from './xafa.ts'
+
 /** zh base dictionary for the common namespace: cross-feature standard words. */
 export const zh = {
   'ok': '确定',
@@ -32,6 +34,7 @@ export const zh = {
   'expand': '展开',
   'back': '返回',
   'brand.localBuild': 'DSH 本地构建',
+  'brand.xafaFullName': xafaFullName,
   'workspace.defaultName': '默认工作区',
   'unknown': '未知',
   'none': '无',

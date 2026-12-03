@@ -1,0 +1,13 @@
+{
+  "name": "@xafa/react-bits-backgrounds",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "exports": {
+    "./shards": { "types": "./shards.d.ts", "default": "./AeroShards.jsx" },
+    "./ascii": { "types": "./ascii.d.ts", "default": "./GradientASCII.jsx" }
+  },
+  "dependencies": { "vgpu": "0.3.1" },
+  "peerDependencies": { "react": ">=19" }
+}

@@ -8,7 +8,10 @@
   overflow-y: auto;
   border: 0.5px solid var(--dsw-alias-border-l1);
   border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-base);
+  /* F2 fill and inner highlight without a backdrop filter: the card scrolls
+     with the chat list, which must not recompute blur per frame (design 8.1). */
+  background: var(--dsw-material-fill-f2, var(--dsw-alias-bg-base));
+  box-shadow: inset 0 1px 0 var(--dsw-material-stroke-f2, transparent);
 }
 
 .item {

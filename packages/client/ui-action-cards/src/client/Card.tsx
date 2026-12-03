@@ -1,6 +1,6 @@
 /** The card frame below a completed answer (title, folded brief, the kind's body or a dismiss-only fallback) and the hidden card block. */
 import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, GlassFolder } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {
@@ -102,7 +102,7 @@ export function ActionCardTail({ turn, useProjection, ...props }: TailProps) {
 }
 
 /**
- * Render the frame around one card.
+ * Render the frame around one card: a glass folder (XAFA design 9.4) whose front plate carries the body.
  * @param props - the card, its state, registered bodies and actions.
  * @returns the card section.
  */
@@ -122,7 +122,7 @@ export function ActionCard({ proposal, decision, sessionId, act, bind, useBodies
     ? fallback
     : body.render({ proposal, decision, sessionId, summary, fallback, Folded: FoldedText, act: send }, bind(body.locale))
   return <section className={css.card} aria-label={proposal.title} data-action-card={proposal.cardId} data-action={proposal.action}>
-    {content}
+    <GlassFolder variant="card">{content}</GlassFolder>
   </section>
 }
 

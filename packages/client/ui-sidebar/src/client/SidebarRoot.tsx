@@ -307,7 +307,7 @@ export function SidebarRoot({
             Mouse clicks on the local-build fallbacks copy the version instead. */}
         {wide && (() => {
           const identity = (
-            <span className={css.brandIdentity} aria-hidden="true">
+            <span className={css.brandIdentity} aria-hidden={!darwinDesktop && canStartSession || undefined}>
               <span className={css.brandMark}>
                 {renderSlot('sidebar.brand.mark', { size: 24 }, {
                   fallback: buildVersion === undefined

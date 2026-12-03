@@ -27,6 +27,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+XAFA Web 配置将 `previewNotice` 与 `credentialOnboarding` 均设为 `false`，上游的预览说明和密钥引导不会打断学院登录。模型设置页面仍可使用。
+
 分区标题与说明在提供商列表上方组成一组。模型展开字段的组间距大于标签与控件间距，模型列表操作沿用统一的控件圆角尺度。
 
 保存凭据或自定义提供方时保留已选模型。用户可在 composer 中选择可用模型。

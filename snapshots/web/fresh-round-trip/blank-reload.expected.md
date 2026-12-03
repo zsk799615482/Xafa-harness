@@ -1,10 +1,10 @@
 - banner:
   - button "Open right sidebar"
-- text: Into the Unknown Preview
-- button "Choose workspace": workspace
-- button "Standard mode"
+- heading "XAFA设计艺术学院AI教学教务系统" [level=1]
 - textbox "Describe what you want to build, / commands, @ files or sessions"
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
 - button "Send message" [disabled]
+- button "Choose workspace": workspace
+- button "Standard mode"

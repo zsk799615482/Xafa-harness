@@ -1,3 +1,5 @@
+const licenses = 'Aero Shards / Gradient ASCII — React Bits © 2026 David Haz (MIT + Commons Clause v1.0). vgpu © 2025 Vercel, Inc. (MIT). React (MIT).'
+
 /** Launch gate copy shown between process start and the first authenticated screen. */
 export const zh = {
   'splash': '正在载入',
@@ -22,7 +24,7 @@ export const zh = {
   'unavailable': '认证服务暂时不可用，请稍后重试',
   'forgotBody': '密码重置由学院信息中心办理，请携带学生证或工作证前往。',
   'firstUseBody': '首次登录使用学号或工号，初始密码由学院信息中心统一发放。',
-  'noticesBody': '界面使用 React（MIT 许可）。Aero Shards 与 Gradient ASCII 两处背景为本项目自行实现，未引入第三方运行时。',
+  'noticesBody': licenses,
 }
 
 /** Locale namespace the launch gate registers its copy under. */
@@ -55,7 +57,7 @@ export const en: Record<keyof typeof zh, string> = {
   'unavailable': 'The sign-in service is unavailable. Try again shortly',
   'forgotBody': 'Password resets are handled by the academy IT desk. Bring your student or staff card in person.',
   'firstUseBody': 'Sign in the first time with your student or staff number; the academy IT desk issues the initial password.',
-  'noticesBody': 'The interface uses React (MIT licence). The Aero Shards and Gradient ASCII backgrounds are implemented in this project; no third-party runtime is bundled.',
+  'noticesBody': licenses,
 }
 
 /** Japanese copy, checked against the English keys. */
@@ -82,7 +84,7 @@ export const ja = {
   'unavailable': '認証サービスを利用できません。しばらくしてから再試行してください',
   'forgotBody': 'パスワードの再設定は学院の情報センターで行います。学生証または職員証をお持ちください。',
   'firstUseBody': '初回ログインは学籍番号または職員番号を使用します。初期パスワードは学院の情報センターが一括発行します。',
-  'noticesBody': 'この画面は React（MIT ライセンス）を使用しています。Aero Shards と Gradient ASCII の背景は本プロジェクトの独自実装で、サードパーティのランタイムは組み込んでいません。',
+  'noticesBody': licenses,
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -109,7 +111,7 @@ export const es = {
   'unavailable': 'El servicio de acceso no está disponible. Inténtalo de nuevo en un momento',
   'forgotBody': 'El servicio informático de la academia gestiona los restablecimientos de contraseña. Acude en persona con tu carné de estudiante o de personal.',
   'firstUseBody': 'Inicia sesión por primera vez con tu número de estudiante o de personal; el servicio informático emite la contraseña inicial.',
-  'noticesBody': 'La interfaz usa React (licencia MIT). Los fondos Aero Shards y Gradient ASCII están implementados en este proyecto; no se incluye ningún entorno de ejecución de terceros.',
+  'noticesBody': licenses,
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -136,7 +138,7 @@ export const fr = {
   'unavailable': 'Le service de connexion est indisponible. Réessayez dans un instant',
   'forgotBody': 'Les réinitialisations de mot de passe sont traitées par l’assistance informatique de l’académie. Présentez-vous avec votre carte d’étudiant ou de personnel.',
   'firstUseBody': 'Lors de la première connexion, utilisez votre numéro d’étudiant ou de personnel ; l’assistance informatique remet le mot de passe initial.',
-  'noticesBody': 'L’interface utilise React (licence MIT). Les fonds Aero Shards et Gradient ASCII sont implémentés dans ce projet ; aucun environnement d’exécution tiers n’est intégré.',
+  'noticesBody': licenses,
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -163,7 +165,7 @@ export const de = {
   'unavailable': 'Der Anmeldedienst ist nicht erreichbar. Versuchen Sie es gleich erneut',
   'forgotBody': 'Passwort-Zurücksetzungen bearbeitet der IT-Support der Akademie. Bringen Sie Ihren Studierenden- oder Dienstausweis mit.',
   'firstUseBody': 'Bei der ersten Anmeldung verwenden Sie Ihre Matrikel- oder Personalnummer; das Anfangspasswort stellt der IT-Support aus.',
-  'noticesBody': 'Die Oberfläche verwendet React (MIT-Lizenz). Die Hintergründe Aero Shards und Gradient ASCII sind in diesem Projekt umgesetzt; es ist keine Laufzeitumgebung Dritter eingebunden.',
+  'noticesBody': licenses,
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -190,7 +192,7 @@ export const ru = {
   'unavailable': 'Служба входа недоступна. Повторите попытку позже',
   'forgotBody': 'Сброс пароля выполняет служба поддержки академии. Придите лично со студенческим билетом или служебным удостоверением.',
   'firstUseBody': 'При первом входе используйте номер студента или сотрудника; начальный пароль выдаёт служба поддержки академии.',
-  'noticesBody': 'Интерфейс использует React (лицензия MIT). Фоны Aero Shards и Gradient ASCII реализованы в этом проекте; сторонняя среда выполнения не включена.',
+  'noticesBody': licenses,
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -217,5 +219,5 @@ export const pt = {
   'unavailable': 'O serviço de início de sessão está indisponível. Tente novamente daqui a pouco',
   'forgotBody': 'A reposição de palavra-passe é tratada pelo apoio informático da academia. Dirija-se presencialmente com o seu cartão de estudante ou de funcionário.',
   'firstUseBody': 'No primeiro acesso, use o seu número de estudante ou de funcionário; a palavra-passe inicial é emitida pelo apoio informático da academia.',
-  'noticesBody': 'A interface usa React (licença MIT). Os fundos Aero Shards e Gradient ASCII são implementados neste projeto; não está incluído qualquer ambiente de execução de terceiros.',
+  'noticesBody': licenses,
 } satisfies Record<keyof typeof en, string>

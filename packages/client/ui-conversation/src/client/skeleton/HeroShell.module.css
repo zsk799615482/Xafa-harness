@@ -44,6 +44,14 @@
   color: var(--dsw-alias-label-primary);
 }
 
+.headline:has([data-xafa-hero-brand]) {
+  flex-direction: column;
+  gap: 16px;
+  font-weight: 400;
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* Title text + badge as one wrap unit so the title never breaks mid-text with
    the badge stranded beside a fragment. When the badge no longer fits beside
    the title it wraps to its own centered line below; while both fit, the group

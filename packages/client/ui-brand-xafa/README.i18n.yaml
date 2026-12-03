@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-brand-xafa/README.md
+/:
+  en: d5ba50a943d2573d
+  zh: d76fe3b85a8ee304
+/deepseek-ai-dsh-client-ui-brand-xafa:
+  en: 53214f62d10e4b71
+  zh: 5f61029a6dc47b47
+/deepseek-ai-dsh-client-ui-brand-xafa/summary:
+  en: fa55f89347e625d2
+  zh: 7a02403b5c00fa16
+/deepseek-ai-dsh-client-ui-brand-xafa/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 01e3cf191d4bd47d
+/deepseek-ai-dsh-client-ui-brand-xafa/use-this-package:
+  en: 6b31f32d9fd197ba
+  zh: f73ddb866c3e2206
+/deepseek-ai-dsh-client-ui-brand-xafa/use-this-package/sidebar-brand:
+  en: 68423a2bcf513df4
+  zh: 9a23821cf67f2ed1
+/deepseek-ai-dsh-client-ui-brand-xafa/use-this-package/home-brand:
+  en: f23467ac4d5af56e
+  zh: a2216865835eaeeb
+/deepseek-ai-dsh-client-ui-brand-xafa/use-this-package/replacing-the-brand:
+  en: 0915538b12498103
+  zh: 496d72ccc3e4962e
+/deepseek-ai-dsh-client-ui-brand-xafa/understand-the-implementation:
+  en: 99b6240236878c65
+  zh: 9e8608c577bb016a
+/deepseek-ai-dsh-client-ui-brand-xafa/further-exploration:
+  en: 539ff9d45d28e978
+  zh: 6b06b29a0b8f4d45
+/deepseek-ai-dsh-client-ui-brand-xafa/model-experience:
+  en: 618008c7641070e7
+  zh: ee49900bb55bf052
+/deepseek-ai-dsh-client-ui-brand-xafa/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: 2064958b0754647e
+/deepseek-ai-dsh-client-ui-brand-xafa/known-limitations-and-deferred-work:
+  en: 89e2b4bd095a0265
+  zh: 4e39363ea3af6b0e
+/deepseek-ai-dsh-client-ui-brand-xafa/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

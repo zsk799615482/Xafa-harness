@@ -70,7 +70,7 @@
     ),
     var(--dsw-specific-sidebar-fill);
   box-shadow: inset 0 0 0 1px var(--dsw-liquid-edge);
-  backdrop-filter: blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate));
+  backdrop-filter: var(--dsh-liquid-optics, blur(var(--dsw-liquid-blur)));
   pointer-events: none;
   transition: --dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out);
 }
@@ -385,7 +385,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
+  min-height: 24px;
   min-width: 0;
 }
 
@@ -493,6 +493,7 @@
 }
 
 .railMark {
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -2,6 +2,7 @@
 /** Launch gate phases: splash, sign-in card states, exit, and the stored-session shortcuts. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import { LaunchGate } from '../src/client/LaunchGate.tsx'
 import type { LaunchGateProps } from '../src/client/LaunchGate.tsx'
 import { DEMO_CREDENTIALS, writeSession } from '../src/client/demo-auth.ts'
@@ -9,7 +10,7 @@ import { zh } from '../src/client/launch-locales.ts'
 
 const NOW = 1_700_000_000_000
 const HOUR = 60 * 60 * 1000
-const lookup: Record<string, string> = zh
+const lookup: Record<string, string> = { ...commonZh, ...zh }
 const t: LaunchGateProps['t'] = (key: string) => lookup[key] ?? key
 const props = { t } as LaunchGateProps
 const root = document.documentElement
@@ -47,7 +48,8 @@ describe('LaunchGate', () => {
     expect(root.dataset.xafaLaunch).toBe('splash')
 
     advance(1200)
-    expect(screen.getByRole('heading', { name: zh.title })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: commonZh['brand.xafaFullName'] })).toBeTruthy()
+    expect(screen.getByRole('form', { name: zh.title })).toBeTruthy()
     expect(root.dataset.xafaLaunch).toBe('login')
 
     submit()

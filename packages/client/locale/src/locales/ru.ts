@@ -1,8 +1,10 @@
 /** Russian common-namespace dictionary. */
 import type { en } from './en.ts'
+import { xafaFullName } from './xafa.ts'
 
 /** Complete Russian copy for the common namespace. */
 export const ru = {
+  'brand.xafaFullName': xafaFullName,
   'ok': 'OK',
   'cancel': 'Отмена',
   'close': 'Закрыть',

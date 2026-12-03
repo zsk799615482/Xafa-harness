@@ -10,9 +10,9 @@
  * session inside its lifetime skips the gate before it paints.
  */
 import { useEffect, useId, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent, ReactNode, SubmitEvent } from 'react'
+import type { ReactNode, SubmitEvent } from 'react'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { ASCII_FIELD_OPTIONS, AsciiField } from './ascii-field.ts'
+import GradientASCII from '@xafa/react-bits-backgrounds/ascii'
 import { demoAuth, readSessionState, writeSession } from './demo-auth.ts'
 import type { SignInFailure, SignInResult } from './demo-auth.ts'
 import type { NS } from './launch-locales.ts'
@@ -60,8 +60,6 @@ function readDark(): boolean {
 
 /** Props for {@link AsciiSurface}. */
 interface AsciiSurfaceProps {
-  /** Receives the live renderer so the gate can route pointer ripples to it. */
-  field: { current: AsciiField | null }
   /** Run the field a step calmer, as the card page does. */
   quiet: boolean
   /** Play the center-out exit scatter. */
@@ -75,46 +73,14 @@ interface AsciiSurfaceProps {
  * @param props - renderer handle and run mode.
  * @returns the field canvas.
  */
-function AsciiSurface({ field, quiet, scatter, reducedMotion }: AsciiSurfaceProps): ReactNode {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-
+function AsciiSurface({ quiet, scatter, reducedMotion }: AsciiSurfaceProps): ReactNode {
+  const [dark, setDark] = useState(readDark)
   useEffect(() => {
-    const canvas = canvasRef.current
-    /* v8 ignore next -- the ref is attached by effect time: the canvas renders unconditionally. */
-    if (canvas === null) return undefined
-    let renderer: AsciiField
-    try {
-      renderer = new AsciiField(canvas, { ...ASCII_FIELD_OPTIONS, lightMode: !readDark() })
-    } catch (error) {
-      // No 2D context: the gate keeps its flat base colour under the card.
-      console.warn('[xafa] ASCII field unavailable, keeping the flat launch ground', error)
-      return undefined
-    }
-    field.current = renderer
-    renderer.resize()
-    // Reduced motion keeps the static first frame that resize() painted.
-    if (!reducedMotion) renderer.start()
-    const checker = new ResizeObserver(() => { renderer.resize() })
-    checker.observe(canvas)
-    const themeObserver = new MutationObserver(() => { renderer.configure({ lightMode: !readDark() }) })
-    themeObserver.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] })
-    return () => {
-      checker.disconnect()
-      themeObserver.disconnect()
-      renderer.destroy()
-      field.current = null
-    }
-  }, [field, reducedMotion])
-
-  useEffect(() => {
-    if (quiet) field.current?.configure({ speed: 0.6, density: 0.55 })
-  }, [field, quiet])
-
-  useEffect(() => {
-    if (scatter && !reducedMotion) field.current?.scatter()
-  }, [field, scatter, reducedMotion])
-
-  return <canvas ref={canvasRef} className={css.field} aria-hidden="true" />
+    const observer = new MutationObserver(() => setDark(readDark()))
+    observer.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] })
+    return () => observer.disconnect()
+  }, [])
+  return <div className={css.field} aria-hidden="true"><GradientASCII lightMode={!dark} density={quiet ? 0.55 : 0.8} speed={quiet ? 0.6 : 1} exiting={scatter && !reducedMotion} dpr={Math.min(window.devicePixelRatio || 1, 2)} /></div>
 }
 
 /**
@@ -150,7 +116,6 @@ export function LaunchGate({ t }: LaunchGateProps): ReactNode {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<CardError | null>(null)
   const [panel, setPanel] = useState<HelpPanel | null>(null)
-  const fieldRef = useRef<AsciiField | null>(null)
   const accountRef = useRef<HTMLInputElement | null>(null)
   const passwordRef = useRef<HTMLInputElement | null>(null)
   const alive = useRef(true)
@@ -235,12 +200,6 @@ export function LaunchGate({ t }: LaunchGateProps): ReactNode {
     void submit(id, password)
   }
 
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    if (reducedMotion) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    fieldRef.current?.ripple(event.clientX - rect.left, event.clientY - rect.top)
-  }
-
   const togglePanel = (next: HelpPanel): void => {
     setPanel(current => current === next ? null : next)
   }
@@ -249,8 +208,8 @@ export function LaunchGate({ t }: LaunchGateProps): ReactNode {
   const passwordError = error === 'emptyPassword' || error === 'invalid'
 
   return (
-    <div className={css.gate} data-phase={phase} onPointerDown={onPointerDown}>
-      <AsciiSurface field={fieldRef} quiet={phase !== 'splash'} scatter={phase === 'exit'} reducedMotion={reducedMotion} />
+    <div className={css.gate} data-phase={phase}>
+      <AsciiSurface quiet={phase !== 'splash'} scatter={phase === 'exit'} reducedMotion={reducedMotion} />
       {phase === 'splash'
         ? (
           <div className={css.splash} role="status" aria-live="polite">
@@ -265,16 +224,13 @@ export function LaunchGate({ t }: LaunchGateProps): ReactNode {
         )
         : (
           <div className={css.login}>
-            <section className={css.brand} aria-hidden="true">
+            <header className={css.brand}>
               <Logos className={css.brandLogos} />
-              <div className={css.orb}>
-                <span className={css.ring} />
-                <span className={css.ringInner} />
-              </div>
-            </section>
+              <h1 className={css.productName}>{t('brand.xafaFullName')}</h1>
+            </header>
             <form className={css.card} onSubmit={onSubmit} noValidate aria-labelledby={titleId}>
               <header className={css.cardHeader}>
-                <h1 id={titleId} className={css.title}>{t('title')}</h1>
+                <h2 id={titleId} className={css.title}>{t('title')}</h2>
                 <p className={css.hint}>{t('hint')}</p>
               </header>
               {expired && <p className={css.expired} role="status">{t('expired')}</p>}

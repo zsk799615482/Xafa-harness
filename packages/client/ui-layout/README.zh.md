@@ -51,9 +51,11 @@ Windows Electron 的 `data-windows-titlebar` 标记在所有列上方预留顶�
 <a id="launch-gate"></a>
 ### 启动门与背景
 
-框架把 root 作用域的单一 `shell.launch` 座声明为最后一个子节点，本包以启动门占据它。启动门以 z-index 90 覆盖整个框架，高于抽屉及其遮罩，挂载期间拦截对壳层的指针输入。它先显示品牌启动画面 1200ms（减少动态效果时为 620ms），再显示登录卡片，两者共用同一块 Gradient ASCII 画布；卡片页以更低的速度与密度运行该画布，而不替换它。登录成功后，令牌存入 `localStorage['xafa.session']`，画布播放自中心向外的散开效果，启动门在 640ms（减少动态效果时为 220ms）内淡出后卸载。存储的令牌不足 12 小时时，启动门在绘制前即卸载；超过 12 小时则打开卡片并显示过期提示行。学院公布身份认证协议之前，登录提供方是 `demo-auth.ts` 中的本地演示实现；替换 `demoAuth` 不需要改动卡片代码。挂载期间启动门写入 `html[data-xafa-launch]`（`splash`、`login`、`exit`），退场时写入 `html[data-xafa-enter]` 并保留 1200ms，使各列以 40ms 间隔错峰进场；卸载时移除这两个属性。
+登录页在表单上方居中展示学校与学院的原版标志，标志下方显示产品全称。窄窗口仍展示品牌；高度不足时可滚动表单。
 
-框架在各列之后绘制 Aero Shards 背景：一块 Canvas 2D 碎片场，其密度按每个 `body[data-lightfield]` 档位读取 ui-theme 材质表中的 `--dsw-backdrop-level`。画布向框架报告 `live` 或 `fallback`；处于 `fallback`（Canvas 2D 不可用、档位为 `off` 或 `prefers-reduced-transparency`）时画布透明，显示静态光场。减少动态效果时只绘制一帧静态画面。`html[data-xafa-launch]` 为 `splash` 或 `login` 时背景缩放到 0.98，退场过程中恢复原尺寸。两个背景渲染器均在本包内实现，不打包任何第三方运行时。
+框架把 root 作用域的单一 `shell.launch` 座声明为最后一个子节点，本包以启动门占据它。启动门以 z-index 90 覆盖整个框架，高于抽屉及其遮罩，挂载期间拦截对壳层的指针输入。它先显示品牌启动画面 1200ms（减少动态效果时为 620ms），再显示登录卡片，两者共用同一块 Gradient ASCII 画布；卡片页以更低的速度与密度运行该画布，而不替换它。登录成功后，令牌存入 `localStorage['xafa.session']`，画布播放自中心向外的散开效果，启动门在 640ms（减少动态效果时为 220ms）内淡出后卸载。存储的令牌不足 12 小时时，启动门在绘制前即卸载；超过 12 小时则打开卡片并显示过期提示行。学院公布身份认证协议之前，登录提供方是 `demo-auth.ts` 中的本地演示实现；替换 `demoAuth` 不需要改动卡片代码。挂载期间启动门写入 `html[data-xafa-launch]`（`splash`、`login`、`exit`），退场时写入 `html[data-xafa-enter]` 并保留 1200ms，使各列以 40ms 间隔错峰进场；卸载时移除这两个属性。volatile Config 字段 `launchGate`（默认 `true`）在插件激活时决定启动门是否占据该座；设为 `false` 时外壳不带启动画面与登录卡片直接组合，Web e2e 脚手架以此让浏览器场景直接从外壳开始。
+
+外壳先显示静态光场，直到 React Bits Aero Shards 提交首个 WebGPU 画面。缺少适配器或渲染失败时保留静态光场；关闭背景或降低透明度时停用实时画布。主题通过不透明度调整强度，不重建场景。减少动态效果时停止移动与鼠标交互。启动和登录共用 React Bits Gradient ASCII 的 WebGL 画布，不透明的主题底色遮住尚未开放的首页。登录页底部署名，许可全文随包放在 `third-party/react-bits/`。
 
 ### 主题呈现
 

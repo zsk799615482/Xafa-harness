@@ -1,0 +1,21 @@
+.mark {
+  display: inline-flex;
+  width: 112px;
+  max-width: 100%;
+}
+
+.mark img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.mark .dark,
+:global(body[data-ds-dark-theme]) .mark .light {
+  display: none;
+}
+
+:global(body[data-ds-dark-theme]) .mark .dark {
+  display: block;
+}

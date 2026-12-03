@@ -1,8 +1,10 @@
 /** Spanish common-namespace dictionary. */
 import type { en } from './en.ts'
+import { xafaFullName } from './xafa.ts'
 
 /** Complete Spanish copy for the common namespace. */
 export const es = {
+  'brand.xafaFullName': xafaFullName,
   'ok': 'OK',
   'cancel': 'Cancelar',
   'close': 'Cerrar',

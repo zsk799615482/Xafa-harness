@@ -8,7 +8,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--dsw-alias-bg-base);
+  background: var(--dsw-alias-bg-canvas);
   color: var(--dsw-alias-label-primary);
   font-family: var(--dsw-font-family);
   pointer-events: auto;
@@ -61,7 +61,7 @@
 }
 
 .divider {
-  width: 1px;
+  width: 0.5px;
   align-self: stretch;
   background: var(--dsw-alias-border-l2);
 }
@@ -71,7 +71,7 @@
 }
 
 .brandLogos .logo {
-  height: 48px;
+  height: clamp(25px, 6.6vw, 40px);
 }
 
 /* Splash */
@@ -112,66 +112,51 @@
 
 /* Sign-in page */
 .login {
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
-  align-items: center;
-  gap: 64px;
-  width: min(1080px, 100% - 64px);
+  grid-template: minmax(0, 3fr) auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: max(24px, var(--dsh-frame-top-clearance, 0px)) 16px 24px;
+  overflow-y: auto;
   animation: gateRise 520ms var(--ds-ease-in-out) both;
 }
 
 .brand {
+  grid-row: 2;
   display: grid;
-  justify-items: start;
-  gap: 48px;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
 }
 
-.orb {
-  position: relative;
-  width: 220px;
-  aspect-ratio: 1;
-  margin-left: 24px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75), transparent 46%),
-    var(--dsw-prism-gradient);
-  box-shadow: 0 30px 80px rgb(29 126 183 / 0.32);
-  opacity: 0.9;
-}
-
-.ring,
-.ringInner {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid var(--dsw-liquid-edge);
-}
-
-.ring {
-  inset: -22px;
-  border-top-color: transparent;
-  border-left-color: transparent;
-  animation: gateSpin 24s linear infinite;
-}
-
-.ringInner {
-  inset: -44px;
-  opacity: 0.45;
-  border-bottom-color: transparent;
-  animation: gateSpin 36s linear infinite reverse;
+.productName {
+  margin: 0;
+  font-family: var(--dsw-font-family-brand, var(--dsw-font-family));
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 400;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 /* Liquid Glass card: the neutral wash over a thick frost so the text holds
    against the moving glyphs, with the highlight ring inside the corner arc. */
 .card {
+  grid-row: 3;
+  box-sizing: border-box;
+  width: min(100%, 400px);
+  margin-block-start: clamp(20px, 3.5vh, 36px);
   display: grid;
   gap: 16px;
   padding: 32px;
-  border-radius: 24px;
+  border-radius: var(--dsw-radius-xl);
   background:
     linear-gradient(var(--dsw-liquid-fill), var(--dsw-liquid-fill)),
     var(--dsw-material-fill-f3);
   -webkit-backdrop-filter: blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate));
-  backdrop-filter: blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate));
+  backdrop-filter: var(--dsh-liquid-optics, blur(var(--dsw-liquid-blur))) blur(12px);
   box-shadow:
     inset 0 1px 0 var(--dsw-liquid-edge),
     inset 0 0 0 0.5px var(--dsw-liquid-edge),
@@ -188,7 +173,7 @@
   margin: 0;
   font-family: var(--dsw-font-family-brand, var(--dsw-font-family));
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   color: var(--dsw-alias-label-primary);
 }
@@ -203,7 +188,7 @@
 .expired {
   margin: 0;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--dsw-radius-sm);
   font-size: 13px;
   color: var(--dsw-alias-state-warn-label);
   background: var(--dsw-alias-state-warn-tertiary);
@@ -223,8 +208,8 @@
 .input {
   height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
   font: inherit;
   font-size: 15px;
   color: var(--dsw-alias-label-primary);
@@ -241,7 +226,7 @@
 
 .input:focus-visible {
   border-color: var(--dsw-alias-state-business-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)) 22%, transparent);
 }
 
 .input[aria-invalid='true'] {
@@ -262,7 +247,7 @@
   height: 44px;
   margin-top: 4px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--dsw-radius-md);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -273,17 +258,14 @@
   transition: transform 180ms var(--dsw-motion-spring);
 }
 
-.submit:hover:not(:disabled) {
-  background: var(--dsw-prism-gradient-hover);
+@media (hover: hover) {
+  .submit:hover:not(:disabled) {
+    background: var(--dsw-prism-gradient-hover);
+  }
 }
 
 .submit:active:not(:disabled) {
   transform: scale(0.985);
-}
-
-.submit:focus-visible {
-  outline: 2px solid var(--dsw-alias-state-business-primary);
-  outline-offset: 2px;
 }
 
 .submit:disabled {
@@ -307,21 +289,25 @@
   cursor: pointer;
 }
 
-.link:hover,
 .link[aria-expanded='true'] {
   color: var(--dsw-alias-state-business-primary);
 }
 
+@media (hover: hover) {
+  .link:hover {
+    color: var(--dsw-alias-state-business-primary);
+  }
+}
+
+/* The shared ring (ui-theme focus.css) draws the outline; the link only rounds it. */
 .link:focus-visible {
-  outline: 2px solid var(--dsw-alias-state-business-primary);
-  outline-offset: 2px;
   border-radius: 4px;
 }
 
 .panel {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--dsw-radius-sm);
   font-size: 13px;
   line-height: 1.55;
   color: var(--dsw-alias-label-secondary);
@@ -367,8 +353,10 @@
   display: none;
 }
 
-.noticesSummary:hover {
-  color: var(--dsw-alias-label-secondary);
+@media (hover: hover) {
+  .noticesSummary:hover {
+    color: var(--dsw-alias-label-secondary);
+  }
 }
 
 .noticesBody {
@@ -378,15 +366,13 @@
   color: var(--dsw-alias-label-tertiary);
 }
 
-@media (max-width: 900px) {
-  .login {
-    grid-template-columns: minmax(0, 400px);
-    justify-content: center;
-    width: min(400px, 100% - 32px);
+@media (max-width: 480px) {
+  .brandLogos {
+    gap: 12px;
   }
 
-  .brand {
-    display: none;
+  .card {
+    padding: 24px;
   }
 }
 
@@ -397,9 +383,7 @@
 
   .splash,
   .login,
-  .progress > span,
-  .ring,
-  .ringInner {
+  .progress > span {
     animation: none;
   }
 }
@@ -424,11 +408,5 @@
 
   50% {
     opacity: 1;
-  }
-}
-
-@keyframes gateSpin {
-  to {
-    transform: rotate(360deg);
   }
 }

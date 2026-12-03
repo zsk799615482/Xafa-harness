@@ -595,6 +595,9 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     ...options.profile?.hmr === false ? [{ id: 'hmr', disabled: true }] : [],
     { id: 'session-log-deepseek', config: { enabled: false } },
     { id: 'ui-plugin-manager', config: { registryProbeEnabled: false } },
+    // Browser scenarios start inside the shell; the launch gate's own behavior is covered by ui-layout specs.
+    { id: 'ui-layout', config: { launchGate: false } },
+    { id: 'ui-settings-models', config: { previewNotice: true, credentialOnboarding: true } },
     ...mode === 'record' || options.deepSeekMissingCredential === true
       ? []
       : [{ id: 'agent-default-model', config: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } }],

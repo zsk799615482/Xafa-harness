@@ -5,14 +5,20 @@
   padding: 8px calc(var(--dsh-composer-side-clearance) + 16px) 12px;
 }
 
+/* F2 frosted card (design 8.1): neutral fill, inner top highlight, soft
+   elevation. It rides the sticky composer seat rather than the scrolling
+   list, so its blur is computed once per layout, not per scroll frame. The
+   warning hairline keeps the pending decision distinguishable from chat. */
 .card {
   overflow: hidden;
   width: 100%;
   max-width: var(--dsh-chat-content-width);
   border: 1px solid var(--dsw-alias-state-warn-secondary);
   border-radius: var(--dsw-radius-xl);
-  background: var(--dsw-specific-input-major);
-  box-shadow: var(--dsw-shadow-lv2);
+  background: var(--dsw-material-fill-f2, var(--dsw-specific-input-major));
+  -webkit-backdrop-filter: blur(var(--dsw-material-blur-f2, 28px)) saturate(var(--dsw-material-saturate, 120%));
+  backdrop-filter: blur(var(--dsw-material-blur-f2, 28px)) saturate(var(--dsw-material-saturate, 120%));
+  box-shadow: inset 0 1px 0 var(--dsw-material-stroke-f2, transparent), var(--dsw-elevation-soft, var(--dsw-shadow-lv2));
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }

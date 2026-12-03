@@ -8,6 +8,11 @@ import type { Browser, Locator, Page, Request } from 'playwright'
 import { expect, vi, type MockInstance } from 'vitest'
 import type { RegionRect } from '@deepseek-ai/dsh-client-web/src/window-drag/regions.ts'
 
+/** @param page - Shipped workspace page. @returns The accessible XAFA home heading. */
+export function homeHeading(page: Page): Locator {
+  return page.getByRole('heading', { level: 1, name: 'XAFA设计艺术学院AI教学教务系统', exact: true })
+}
+
 /** The built page under test; `pnpm run test:web` rebuilds it before running. */
 export const DIST_INDEX = fileURLToPath(new URL('../dist/index.html', import.meta.url))
 

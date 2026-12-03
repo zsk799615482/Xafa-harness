@@ -379,6 +379,9 @@
 
     - id: ui-settings-models
       name: '@deepseek-ai/dsh-client-ui-settings-models'
+      config:
+        previewNotice: false
+        credentialOnboarding: false
 
     # Plugin management: the sidebar Plugins page installs, enables, disables,
     # and removes the profile's bundles through the `pluginManager` Remote.
@@ -403,9 +406,9 @@
     - id: ui-chat
       name: '@deepseek-ai/dsh-client-ui-chat'
 
-    # Official occupants for the sidebar brand slots and the home whale frame layer.
-    - id: ui-brand-official
-      name: '@deepseek-ai/dsh-client-ui-brand-official'
+    # XAFA occupants for the sidebar brand slots, the home brand mark, and the home glass frame layer.
+    - id: ui-brand-xafa
+      name: '@deepseek-ai/dsh-client-ui-brand-xafa'
 
     - id: ui-attachment
       name: '@deepseek-ai/dsh-client-ui-attachment'

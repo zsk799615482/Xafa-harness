@@ -1,8 +1,10 @@
 /** Japanese common vocabulary. */
 import type { en } from './en.ts'
+import { xafaFullName } from './xafa.ts'
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  'brand.xafaFullName': xafaFullName,
   'ok': 'OK',
   'cancel': 'キャンセル',
   'close': '閉じる',

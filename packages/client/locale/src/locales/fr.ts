@@ -1,8 +1,10 @@
 /** French common-namespace dictionary. */
 import type { en } from './en.ts'
+import { xafaFullName } from './xafa.ts'
 
 /** Complete French copy for the common namespace. */
 export const fr = {
+  'brand.xafaFullName': xafaFullName,
   'ok': 'OK',
   'cancel': 'Annuler',
   'close': 'Fermer',

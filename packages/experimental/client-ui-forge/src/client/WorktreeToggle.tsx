@@ -3,8 +3,8 @@
 import { useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  IconBranchOutlineRegular, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconEditOutlineRegular, IconPlusOutlineRegular,
-  Menu, MenuItemButton, Tooltip,
+  GlassFolder, IconBranchOutlineRegular, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconEditOutlineRegular,
+  IconPlusOutlineRegular, Menu, MenuItemButton, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
@@ -160,43 +160,45 @@ function WorktreeMenu({ from, name, held, bases, choose, nameBranch, t }: {
   const baseText = baseTextOf(from, t)
   const label = name === null ? baseText : namedTipOf(name, from, t)
   return (
-    <Menu
-      open={open}
-      side="bottom"
-      align="end"
-      portal
-      dense
-      className={css.anchor}
-      listClassName={css.menu}
-      onClose={close}
-      search={{ label: t('diff.base.search'), value: query, onChange: setQuery, skipAutoFocusOnTouch: true }}
-      footer={[{
-        id: NAME_ENTRY,
-        icon: name === null ? <IconPlusOutlineRegular size={14} /> : <IconEditOutlineRegular size={14} />,
-        label: (
-          <span className={css.option} data-forge-worktree-name-entry="">
-            <span className={css.footerLabel}>{t(name === null ? 'worktree.name.add' : 'worktree.name.label')}</span>
-            <span className={clsx(css.footerValue, name !== null && css.footerName)}>{name ?? t('worktree.name.auto')}</span>
-          </span>
-        ),
-      }]}
-      onSelect={() => { close(); nameBranch() }}
-      anchor={
-        <Tooltip label={label} side="bottom" portal delayMs={500}>
-          <button type="button" className={clsx(css.base, name !== null && css.named)} aria-haspopup="menu" aria-expanded={open} aria-label={label}
-            data-forge-base-branch="" disabled={held} onClick={() => { if (open) close(); else setOpen(true) }}>
-            {name === null
-              ? <span className={css.baseLabel}>{baseText}</span>
-              : <><span className={css.nameLabel}>{name}</span><span className={css.fromLabel}>{` · ${baseText}`}</span></>}
-            <IconChevronDownOutlineRegular size={12} className={clsx(css.chevron, open && css.chevronOpen)} />
-          </button>
-        </Tooltip>
-      }
-    >
-      <div className={css.menuRoot} data-forge-worktree-menu="">
-        <div className={css.rows}>{body}</div>
-      </div>
-    </Menu>
+    <GlassFolder>
+      <Menu
+        open={open}
+        side="bottom"
+        align="end"
+        portal
+        dense
+        className={css.anchor}
+        listClassName={css.menu}
+        onClose={close}
+        search={{ label: t('diff.base.search'), value: query, onChange: setQuery, skipAutoFocusOnTouch: true }}
+        footer={[{
+          id: NAME_ENTRY,
+          icon: name === null ? <IconPlusOutlineRegular size={14} /> : <IconEditOutlineRegular size={14} />,
+          label: (
+            <span className={css.option} data-forge-worktree-name-entry="">
+              <span className={css.footerLabel}>{t(name === null ? 'worktree.name.add' : 'worktree.name.label')}</span>
+              <span className={clsx(css.footerValue, name !== null && css.footerName)}>{name ?? t('worktree.name.auto')}</span>
+            </span>
+          ),
+        }]}
+        onSelect={() => { close(); nameBranch() }}
+        anchor={
+          <Tooltip label={label} side="bottom" portal delayMs={500}>
+            <button type="button" className={clsx(css.base, name !== null && css.named)} aria-haspopup="menu" aria-expanded={open} aria-label={label}
+              data-forge-base-branch="" disabled={held} onClick={() => { if (open) close(); else setOpen(true) }}>
+              {name === null
+                ? <span className={css.baseLabel}>{baseText}</span>
+                : <><span className={css.nameLabel}>{name}</span><span className={css.fromLabel}>{` · ${baseText}`}</span></>}
+              <IconChevronDownOutlineRegular size={12} className={clsx(css.chevron, open && css.chevronOpen)} />
+            </button>
+          </Tooltip>
+        }
+      >
+        <div className={css.menuRoot} data-forge-worktree-menu="">
+          <div className={css.rows}>{body}</div>
+        </div>
+      </Menu>
+    </GlassFolder>
   )
 }
 

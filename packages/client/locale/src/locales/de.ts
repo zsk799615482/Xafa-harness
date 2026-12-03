@@ -1,8 +1,10 @@
 /** German common-namespace dictionary. */
 import type { en } from './en.ts'
+import { xafaFullName } from './xafa.ts'
 
 /** Complete German copy for the common namespace. */
 export const de = {
+  'brand.xafaFullName': xafaFullName,
   'ok': 'OK',
   'cancel': 'Abbrechen',
   'close': 'Schließen',

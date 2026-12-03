@@ -1,8 +1,10 @@
 /** Portuguese common-namespace dictionary. */
 import type { en } from './en.ts'
+import { xafaFullName } from './xafa.ts'
 
 /** Complete Portuguese copy for the common namespace. */
 export const pt = {
+  'brand.xafaFullName': xafaFullName,
   'ok': 'OK',
   'cancel': 'Cancelar',
   'close': 'Fechar',

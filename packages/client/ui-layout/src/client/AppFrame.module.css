@@ -1,4 +1,5 @@
 .frame {
+  --dsh-liquid-optics: url('#xafa-glass-edge') blur(3px) saturate(1.08);
   position: relative; /* anchors the drag handles and the light field */
   isolation: isolate; /* keeps the light field's negative layer inside the frame */
   display: grid;
@@ -31,6 +32,12 @@
    and come back when the renderer stands down. */
 .frame[data-backdrop='live'] .lightField {
   opacity: 0;
+}
+
+.frame[data-backdrop='fallback'] .lightField > span { animation-play-state: paused; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .frame { --dsh-liquid-optics: none; }
 }
 
 .lightField > span {

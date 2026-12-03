@@ -1,0 +1,290 @@
+/* Glass folder (XAFA design 9.4), from back to front: a Prism back plate with
+   its tab, paper sheets that show their top edges, and a frosted front plate
+   whose blur steps from 2px at the top edge to 20px at the bottom. Every
+   transform lives in the no-preference block; reduced motion keeps only the
+   brighter open fill. */
+
+.folder {
+  --dsh-folder-px: 0;
+  --dsh-folder-py: 0;
+  --dsh-folder-open: var(--dsw-folder-open-angle);
+  --dsh-folder-tilt: var(--dsw-folder-tilt-max);
+  --dsh-folder-launch: calc(var(--dsw-folder-open-angle) * 3);
+  --dsh-folder-flight: -56px;
+  --dsh-folder-peek: 14px;
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+  max-width: 100%;
+  perspective: var(--dsw-folder-perspective);
+}
+
+/* A card keeps its body readable: the plate opens a quarter as far and stays
+   there on a click, and the tilt is a third of the tab's. */
+.card {
+  --dsh-folder-open: calc(var(--dsw-folder-open-angle) / 4);
+  --dsh-folder-tilt: calc(var(--dsw-folder-tilt-max) / 3);
+  --dsh-folder-launch: var(--dsh-folder-open);
+  --dsh-folder-flight: -40px;
+  --dsh-folder-peek: 18px;
+  display: grid;
+  width: 100%;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding-top: var(--dsh-folder-peek);
+  transform-style: preserve-3d;
+}
+
+.back {
+  position: absolute;
+  inset: 6px 0 0;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-prism-gradient);
+  opacity: var(--dsw-folder-back-opacity);
+  pointer-events: none;
+}
+
+/* The folder tab rises from the back plate's top-left edge. */
+.back::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 14px;
+  width: min(40%, 96px);
+  height: 14px;
+  border-radius: var(--dsw-radius-xs) var(--dsw-radius-xs) 0 0;
+  background: inherit;
+}
+
+.sheets {
+  position: absolute;
+  inset: 0 14px auto;
+  height: calc(var(--dsh-folder-peek) + 40px);
+  pointer-events: none;
+}
+
+/* Paper follows the layer-1 surface, so dark mode draws darker sheets. */
+.sheet {
+  position: absolute;
+  top: 2px;
+  left: 16%;
+  right: 16%;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding-top: 3px;
+  border-radius: var(--dsw-radius-xs);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 94%, transparent);
+  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l2), 0 -2px 6px rgb(8 46 87 / 0.08);
+  color: var(--dsw-alias-label-secondary);
+  transform-origin: 50% 100%;
+}
+
+.sheet:nth-child(2) {
+  top: 4px;
+  left: 24%;
+  right: 8%;
+}
+
+.sheet:nth-child(3) {
+  top: 6px;
+  left: 8%;
+  right: 24%;
+}
+
+/* Thumbnail lines for a sheet without its own icon. */
+.lines {
+  width: 46%;
+  height: 2px;
+  margin-top: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.4;
+  box-shadow: 0 4px 0 currentColor, 0 8px 0 currentColor;
+}
+
+.front {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border-radius: var(--dsw-radius-lg);
+  background-color: var(--dsw-material-fill-f2);
+  background-image: var(--dsw-material-grain-texture, none);
+  box-shadow:
+    inset 0 1px 0 var(--dsw-folder-highlight),
+    inset 0 0 0 0.5px var(--dsw-material-stroke-f2),
+    var(--dsw-elevation-glass);
+  transform-origin: 50% 100%;
+  transition: background-color 300ms ease-in-out;
+}
+
+.folder[data-open] .front {
+  background-color: var(--dsw-material-fill-f3);
+}
+
+.blur {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--dsh-folder-blur));
+  backdrop-filter: blur(var(--dsh-folder-blur));
+}
+
+.blur[data-step='0'] {
+  --dsh-folder-blur: 2px;
+  -webkit-mask: linear-gradient(to bottom, #000 0% 25%, transparent 50%);
+  mask: linear-gradient(to bottom, #000 0% 25%, transparent 50%);
+}
+
+.blur[data-step='1'] {
+  --dsh-folder-blur: 6px;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 25% 50%, transparent 75%);
+  mask: linear-gradient(to bottom, transparent 0%, #000 25% 50%, transparent 75%);
+}
+
+.blur[data-step='2'] {
+  --dsh-folder-blur: 12px;
+  -webkit-mask: linear-gradient(to bottom, transparent 25%, #000 50% 75%, transparent 100%);
+  mask: linear-gradient(to bottom, transparent 25%, #000 50% 75%, transparent 100%);
+}
+
+.blur[data-step='3'] {
+  --dsh-folder-blur: 20px;
+  -webkit-mask: linear-gradient(to bottom, transparent 50%, #000 75% 100%);
+  mask: linear-gradient(to bottom, transparent 50%, #000 75% 100%);
+}
+
+/* The slow reflection that drifts across the front plate at rest. */
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--dsw-folder-highlight) 50%, transparent) 50%, transparent 65%) 120% 0 / 260% 100% no-repeat;
+  opacity: 0.7;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 6px;
+}
+
+.card .content {
+  display: block;
+  padding: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.folder:not(.card) > .stage,
+.tabControl {
+  grid-area: 1 / 1;
+}
+
+.tabControl {
+  margin-top: var(--dsh-folder-peek);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .blur,
+  .sheen {
+    display: none;
+  }
+
+  .front {
+    background-color: var(--dsw-alias-bg-layer-1);
+  }
+
+  .folder[data-open] .front {
+    background-color: var(--dsw-alias-bg-layer-2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    transform:
+      rotateX(calc(3deg - var(--dsh-folder-py) * var(--dsh-folder-tilt)))
+      rotateY(calc(var(--dsh-folder-px) * var(--dsh-folder-tilt)));
+    transition: transform 600ms ease-in-out;
+  }
+
+  .folder[data-open] .stage {
+    transition-duration: 180ms;
+  }
+
+  .front {
+    transition: transform 600ms ease-in-out, background-color 300ms ease-in-out;
+  }
+
+  .sheet {
+    transform: translate(var(--dsh-sheet-x, 0px), var(--dsh-sheet-y, 0px)) rotate(var(--dsh-sheet-r, 0deg));
+    transition: transform 600ms ease-in-out, opacity 600ms ease-in-out;
+  }
+
+  .sheet:nth-child(1) {
+    --dsh-sheet-r: -3deg;
+  }
+
+  .sheet:nth-child(3) {
+    --dsh-sheet-r: 3deg;
+  }
+
+  .sheen {
+    animation: folder-sheen 12s ease-in-out infinite;
+  }
+
+  .folder[data-open] .front {
+    transform: rotateX(var(--dsh-folder-open));
+    transition: transform 760ms var(--dsw-motion-spring), background-color 300ms ease-in-out;
+  }
+
+  .folder[data-open] .sheet {
+    --dsh-sheet-y: -14px;
+    transition: transform 760ms var(--dsw-motion-spring), opacity 600ms ease-in-out;
+  }
+
+  .folder[data-open] .sheet:nth-child(1) {
+    --dsh-sheet-x: -16px;
+    --dsh-sheet-r: -10deg;
+  }
+
+  .folder[data-open] .sheet:nth-child(2) {
+    --dsh-sheet-y: -18px;
+  }
+
+  .folder[data-open] .sheet:nth-child(3) {
+    --dsh-sheet-x: 16px;
+    --dsh-sheet-r: 10deg;
+  }
+
+  .folder[data-launched] .front {
+    transform: rotateX(var(--dsh-folder-launch));
+    transition: transform 760ms var(--dsw-motion-spring), background-color 300ms ease-in-out;
+  }
+
+  .folder[data-launched] .sheet:nth-child(n) {
+    --dsh-sheet-y: var(--dsh-folder-flight);
+    opacity: 0;
+    transition: transform 760ms var(--dsw-motion-spring), opacity 720ms ease-in-out;
+  }
+}
+
+@keyframes folder-sheen {
+  0%,
+  100% {
+    background-position: 120% 0;
+  }
+
+  50% {
+    background-position: -20% 0;
+  }
+}

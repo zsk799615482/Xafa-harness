@@ -24,6 +24,8 @@ import * as launchLocales from './launch-locales.ts'
 import { LaunchGate } from './LaunchGate.tsx'
 import type { LaunchKey } from './launch-locales.ts'
 import { ThemePresenter } from './theme-presenter.ts'
+import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
+import type { LayoutConfig } from '../types.ts'
 
 // Contract exports only (export-convergence rule: cross-package consumers
 // keep a symbol exported; test-only/package-internal symbols live off /src).
@@ -175,9 +177,12 @@ export const inject = ['slots', 'theme', 'locale', 'shortcuts']
  * Client plugin body: provide ctx.layout, then one register() call — AppFrame
  * into 'root' with its child-slot declarations, the layout store seat,
  * and the shared root instance supplying commands and the panel-info source.
+ * The launch gate occupies `shell.launch` unless the synced `launchGate` field is `false`.
  * @param ctx - client root context.
+ * @param config - Host-synced deployment switches, read once at activation.
  */
-export function apply(ctx: ClientContext): void {
+export function apply(ctx: ClientContext, config: SyncedConfig<LayoutConfig>): void {
+  const launchGate = config.launchGate.get() ?? true
   ctx.effect(() => ctx.locale.register('shortcuts.layout', { zh, en, ja, es, fr, de, ru, pt }), 'layout: command labels')
   ctx.effect(() => ctx.locale.register('launch', {
     zh: launchLocales.zh,
@@ -232,7 +237,9 @@ export function apply(ctx: ClientContext): void {
       store,
       inject: (): AppFrameInjected => ({ hooks: { foldedLandscape } }),
     }, AppFrame)
-    const disposeLaunch = ctx.slots.register({ name: 'shell.launch', locale: 'launch' }, LaunchGate)
+    const disposeLaunch = launchGate
+      ? ctx.slots.register({ name: 'shell.launch', locale: 'launch' }, LaunchGate)
+      : undefined
     const disposeShortcut = ctx.shortcuts.register({
       id: 'sidebar.left.toggle' as ShortcutCommandId, label: () => t('toggle'), aliases: ['sidebar', 'toggle left sidebar'],
       defaults: {
@@ -250,7 +257,7 @@ export function apply(ctx: ClientContext): void {
     const disposePanels = ctx.slots.subscribe('main', retainMainPanels)
     retainMainPanels()
     return () => {
-      disposeLaunch()
+      disposeLaunch?.()
       disposeShortcut()
       layout.dispose()
       disposePanels()

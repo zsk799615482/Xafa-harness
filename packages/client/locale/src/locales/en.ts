@@ -1,4 +1,5 @@
 import type { CommonKey } from './zh.ts'
+import { xafaFullName } from './xafa.ts'
 
 /** en base dictionary for the common namespace, checked complete against the zh key set. */
 export const en = {
@@ -34,6 +35,7 @@ export const en = {
   'expand': 'Expand',
   'back': 'Back',
   'brand.localBuild': 'DSH Local Build',
+  'brand.xafaFullName': xafaFullName,
   'workspace.defaultName': 'Default workspace',
   'unknown': 'Unknown',
   'none': 'None',

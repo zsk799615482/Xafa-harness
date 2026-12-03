@@ -86,17 +86,17 @@ it('shares menu transparency and blur across palettes and follows native menu bo
         try { return getComputedStyle(overlay).backgroundColor } finally { overlay.remove() }
       })
       expect(overlayFill).toBe(platform === 'darwin'
-        ? dark ? 'rgba(48, 49, 54, 0.94)' : 'rgba(248, 249, 250, 0.94)'
-        : dark ? 'rgba(48, 49, 54, 0.64)' : 'rgba(252, 253, 254, 0.7)')
+        ? dark ? 'rgba(26, 28, 32, 0.94)' : 'rgba(248, 250, 253, 0.94)'
+        : dark ? 'rgba(18, 20, 24, 0.62)' : 'rgba(252, 253, 255, 0.62)')
       await account.click()
       const menu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Settings', exact: true }) })
       await menu.waitFor()
       const appearance = await material(menu)
       expect(appearance).toMatchObject({
-        fill: dark ? 'rgba(48, 49, 54, 0.64)' : 'rgba(252, 253, 254, 0.7)',
+        fill: dark ? 'rgba(18, 20, 24, 0.62)' : 'rgba(252, 253, 255, 0.62)',
         blur: 'blur(40px) saturate(1.2)',
       })
-      expect(appearance.shadow).toContain(`${dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.04)'} 0px 0px 0px 0.5px`)
+      expect(appearance.shadow).toContain(`${dark ? 'rgba(255, 255, 255, 0.17)' : 'rgba(14, 23, 38, 0.05)'} 0px 0px 0px 0.5px`)
       results[`${platform}-${dark ? 'dark' : 'light'}`] = appearance
       const backing = page.locator('[data-menu-backing]')
       if (platform === 'darwin') {

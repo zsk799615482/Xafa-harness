@@ -696,7 +696,8 @@
 .heroWorkspaceRow {
   display: flex;
   align-items: center;
-  gap: 2px;
+  /* Each entry is a glass folder (XAFA design 9.4); the gap keeps their tilt and fanned sheets apart. */
+  gap: 10px;
   min-width: 0;
   margin-top: 4px;
   /* figma drew px 8; left nudged +12 so the chip's folder glyph lines up
@@ -710,7 +711,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
+  gap: 10px;
   min-width: 0;
   margin-left: auto;
 }

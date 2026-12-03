@@ -10,7 +10,7 @@ import type { HostObservable, SlotRendererHost } from '@deepseek-ai/dsh-client-u
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { apply as themeApply, inject as themeInject, ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import { apply, inject, LayoutController } from '@deepseek-ai/dsh-client-ui-layout/client'
-import { apply as nodeApply } from '@deepseek-ai/dsh-client-ui-layout'
+import { apply as nodeApply, Config } from '@deepseek-ai/dsh-client-ui-layout'
 import type { MainPanelId } from '../src/client/service.ts'
 import type { createLayoutStore } from '../src/client/stores.ts'
 import { ShortcutRegistry } from '../../shortcuts/src/client/registry.ts'
@@ -82,7 +82,7 @@ describe('ui-layout client apply', () => {
 
   it('provides ctx.layout and declares the root-scoped frame slots', async () => {
     const { ctx, slots } = await bench()
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
     expect(ctx.get('layout')).toBeInstanceOf(LayoutController)
     expect(slots.entries('root')).toHaveLength(1)
@@ -94,12 +94,23 @@ describe('ui-layout client apply', () => {
     expect(slots.spec('shell.leading')).toEqual({ kind: 'single', scope: 'root' })
   })
 
+  it('occupies the launch seat by default and leaves it empty when the synced launchGate is false', async () => {
+    const gated = await bench()
+    await gated.ctx.plugin({ inject: [...inject], apply }, syncedConfig({})).await()
+    expect(gated.slots.spec('shell.launch')).toEqual({ kind: 'single', scope: 'root' })
+    expect(gated.slots.entries('shell.launch')).toHaveLength(1)
+    const open = await bench()
+    await open.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ launchGate: false })).await()
+    expect(open.slots.spec('shell.launch')).toEqual({ kind: 'single', scope: 'root' })
+    expect(open.slots.entries('shell.launch')).toHaveLength(0)
+  })
+
   it('keeps Desktop sidebar shortcuts behind a foreground modal', async () => {
     const { ctx, slots } = await bench()
     const shortcuts = ctx.get('shortcuts')
     if (shortcuts === undefined) throw new Error('shortcuts service is unavailable')
     const register = vi.spyOn(shortcuts, 'register')
-    await ctx.plugin({ inject: [...inject], apply }).await()
+    await ctx.plugin({ inject: [...inject], apply }, syncedConfig({})).await()
     const command = register.mock.calls.find(([entry]) => entry.id === 'sidebar.left.toggle')?.[0]
     if (command === undefined) throw new Error('sidebar shortcut was not registered')
     const registry = new ShortcutRegistry('desktop', 'macos')
@@ -119,7 +130,7 @@ describe('ui-layout client apply', () => {
 
   it('shares a pre-created instance between service actions, root rendering, and panelInfo', async () => {
     const { ctx, slots, rendererHost } = await bench()
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
     const entry = slots.entries('root')[0]!
     expect(entry.inject).toBeTypeOf('function')
@@ -150,7 +161,7 @@ describe('ui-layout client apply', () => {
 
   it('theme presenter applies the initial snapshot, follows theme/change, and unwinds on dispose', async () => {
     const { ctx } = await bench()
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
     // Initial getter application: jsdom has no matchMedia, system resolves light.
     expect(document.documentElement.style.colorScheme).toBe('light')
@@ -178,7 +189,7 @@ describe('ui-layout client apply', () => {
     vi.stubGlobal('matchMedia', (media: string) => media === '(device-posture: folded) and (orientation: landscape)'
       ? query : Object.assign(new EventTarget(), { matches: false }))
     const { ctx, slots } = await bench()
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
     const entry = slots.entries('root')[0]
     if (entry?.inject === undefined) throw new Error('the root entry must inject its media source')
@@ -203,7 +214,7 @@ describe('ui-layout client apply', () => {
   it('provides ordinary layout when the client tree starts without browser media queries', async () => {
     vi.stubGlobal('matchMedia', undefined)
     const { ctx, slots } = await bench()
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
     const entry = slots.entries('root')[0]
     if (entry?.inject === undefined) throw new Error('the root entry must inject its media source')
@@ -216,7 +227,7 @@ describe('ui-layout client apply', () => {
 
   it('teardown unwinds the service, the root registration, and the child declarations', async () => {
     const { ctx, slots, rendererHost } = await bench()
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.plugin({ inject: [...inject], apply }, syncedConfig({}))
     await fiber.await()
     const host = rendererHost()
     expect(host.root.getSnapshot().hooks.panelInfo).toBeDefined()
@@ -229,6 +240,8 @@ describe('ui-layout client apply', () => {
     expect(slots.spec('shell.bottom')).toBeUndefined()
     expect(slots.spec('shell.overlay')).toBeUndefined()
     expect(slots.spec('shell.leading')).toBeUndefined()
+    expect(slots.spec('shell.launch')).toBeUndefined()
+    expect(slots.entries('shell.launch')).toHaveLength(0)
     expect(host.root.getSnapshot().hooks.panelInfo).toBeUndefined()
     // The built-in root declaration survives entry teardown (renderer-owned).
     expect(slots.spec('root')).toEqual({ kind: 'single', scope: 'root' })
@@ -236,8 +249,10 @@ describe('ui-layout client apply', () => {
 })
 
 describe('node half', () => {
-  it('node apply is an intentional no-op (loader-managed lifecycle only)', () => {
-    nodeApply()
-    expect(true).toBe(true) // reaching here without throw is the contract
+  it('validates the launch-gate switch and keeps the Host face inert', () => {
+    expect(Config({}).launchGate.get()).toBe(true)
+    expect(Config({ launchGate: false }).launchGate.get()).toBe(false)
+    expect(Config['~standard'].validate({ launchGate: 'false' })).toHaveProperty('issues')
+    expect(() => { nodeApply(new Context(), Config({})) }).not.toThrow()
   })
 })

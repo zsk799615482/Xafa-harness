@@ -62,14 +62,25 @@
   width: 100%;
   max-width: var(--dsh-composer-card-max-width);
   padding-top: 8px;
-  /* Input stroke: the light neutral (l2, one step above the menus' l1),
-     drawn as the elevation hairline so it costs no layout; the shadow is the
-     soft elevation tier. Fill: the input surface token (elevated in dark). */
+  /* Liquid Glass shell (design 8.1, 16.7): an untinted neutral fill over the
+     backdrop, a highlight that runs the whole rounded edge, a 1px inner dark
+     line just inside it, and the glass elevation. No layout border: every
+     stroke is a shadow. Reduced transparency swaps the fill to the opaque F3
+     value through the material sheet, so the shell never turns into a hole. */
   border: 0;
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l2);
+  --dsh-composer-edge: var(--dsw-liquid-edge, var(--dsw-alias-border-l2));
   border-radius: var(--dsw-radius-panel);
-  background: var(--dsw-specific-input-major);
-  box-shadow: var(--dsw-elevation-soft);
+  background: var(--dsw-liquid-fill, var(--dsw-specific-input-major));
+  background-image: var(--dsw-liquid-grain-texture, none);
+  -webkit-backdrop-filter: blur(var(--dsw-liquid-blur, 40px)) saturate(var(--dsw-material-saturate, 120%));
+  backdrop-filter: var(--dsh-liquid-optics, blur(var(--dsw-liquid-blur, 40px)));
+  box-shadow:
+    inset 0 0 0 1px var(--dsh-composer-edge),
+    var(--dsh-composer-focus-highlight, inset 0 0 0 2px rgb(0 0 0 / 0.04)),
+    var(--dsh-composer-focus-ring, 0 0 transparent),
+    var(--dsw-elevation-glass, var(--dsw-elevation-soft));
+  transition: box-shadow 200ms var(--ds-ease-in-out);
   /* The draft text follows the Settings font-size preference (the textarea,
      mirror, and backdrop all inherit from here, so the three layers stay in
      step); the line height keeps the default 10px leading via the shared px
@@ -83,6 +94,62 @@
      (see ui-theme styles/scrollbar.css for the rebinding contract). */
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+/* Focus (design 16.7): a 2px academy-blue outer ring plus a brighter inner
+   highlight. Both slot into the card's own shadow list through custom
+   properties, so the edge and the elevation stay declared once. The
+   workspace-trigger state keeps its dashed outline instead. */
+.card:focus-within:not(.cardWorkspaceTrigger) {
+  --dsh-composer-focus-highlight: inset 0 1px 0 1px color-mix(in srgb, var(--dsw-alias-label-on-color) 50%, transparent);
+  --dsh-composer-focus-ring:
+    0 0 0 2px var(--dsw-alias-state-business-primary),
+    0 0 24px 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
+}
+
+/* Generating (design 9.3 item 5): a slow Prism light travels the shell's
+   edge. The Prism fill shows through a rotating conic alpha sweep, and a
+   content-box mask cuts it to a 1.5px ring, so it paints nothing inside the
+   shell and catches no pointer input. */
+@property --dsh-composer-flow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.card[data-running]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--dsw-prism-gradient);
+  -webkit-mask:
+    conic-gradient(from var(--dsh-composer-flow-angle), transparent 0deg, #000 60deg, #000 150deg, transparent 210deg),
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask:
+    conic-gradient(from var(--dsh-composer-flow-angle), transparent 0deg, #000 60deg, #000 150deg, transparent 210deg) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.9;
+  pointer-events: none;
+  animation: composer-flow 4.8s linear infinite;
+}
+
+@keyframes composer-flow {
+  to { --dsh-composer-flow-angle: 360deg; }
+}
+
+/* Reduced motion keeps the lit edge as a static state cue. */
+@media (prefers-reduced-motion: reduce) {
+  .card[data-running]::before {
+    animation: none;
+    --dsh-composer-flow-angle: 120deg;
+  }
 }
 
 @media (pointer: coarse) {
@@ -329,7 +396,10 @@
   }
 }
 
-/* The attachment and send controls share a diameter and vertical center. */
+/* The attachment and send controls share a diameter and vertical center.
+   Both are Liquid Glass at the strongest refraction tier (design 8.2): an
+   untinted wash with grain, a highlight around the whole circle, a bulge of
+   light on the upper rim and a darker lower rim. */
 .add {
   display: grid;
   place-items: center;
@@ -339,14 +409,23 @@
   border: none;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-specific-selector);
+  background-color: var(--dsw-liquid-fill, var(--dsw-specific-selector));
+  background-image: var(--dsw-liquid-grain-texture, none);
+  -webkit-backdrop-filter: blur(12px) saturate(var(--dsw-material-saturate, 120%));
+  backdrop-filter: var(--dsh-liquid-optics, blur(12px));
+  box-shadow:
+    inset 0 0 0 1px var(--dsw-liquid-edge, var(--dsw-alias-border-l2)),
+    inset 0 1.5px 1px var(--dsw-liquid-edge, transparent),
+    inset 0 -1px 2px rgb(8 46 87 / 0.12),
+    0 2px 6px rgb(8 46 87 / 0.08);
   color: var(--dsw-alias-label-primary);
   cursor: pointer;
+  transition: background-color 160ms ease;
 }
 
 @media (hover: hover) {
   .add:hover:not(:disabled) {
-    background: var(--dsw-alias-interactive-bg-hover-solid);
+    background-color: var(--dsw-alias-interactive-bg-hover);
   }
 }
 
@@ -389,7 +468,9 @@
   cursor: default;
 }
 
-/* The send control keeps its semantic primary fill in both palettes. */
+/* The send control is a Prism core (design 7.2) inside a thin Liquid Glass
+   ring: the ring is the wash and edge highlight as outer shadows, the core
+   keeps the upper-rim bulge. Idle (nothing to send) rests at 60% opacity. */
 .primary {
   display: grid;
   place-items: center;
@@ -399,12 +480,18 @@
   border: none;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-button-info-fill);
+  background: var(--dsw-prism-gradient, var(--dsw-alias-button-info-fill));
+  box-shadow:
+    0 0 0 2px var(--dsw-liquid-fill, transparent),
+    0 0 0 2.5px var(--dsw-liquid-edge, transparent),
+    inset 0 1.5px 1px rgb(255 255 255 / 0.45),
+    inset 0 -1px 2px rgb(8 46 87 / 0.28),
+    0 4px 12px rgb(29 126 183 / 0.28);
   /* On-color ink, not the foreground token: the arrow stays white on the blue
      fill in both themes (design 34:10465). */
   color: var(--dsw-alias-label-on-color);
   cursor: pointer;
-  transition: background-color 100ms ease;
+  transition: opacity 160ms ease;
 }
 
 /* Solid artwork uses a smaller footprint than the thin send arrow. */
@@ -414,12 +501,12 @@
 
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
-    background: var(--dsw-alias-button-info-hover);
+    background: var(--dsw-prism-gradient-hover, var(--dsw-alias-button-info-hover));
   }
 }
 
 .primary:disabled {
-  opacity: 0.4;
+  opacity: 0.6;
   cursor: default;
 }
 

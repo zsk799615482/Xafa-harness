@@ -152,11 +152,11 @@ export function HeroShell({ t, renderSlot, headline, children }: HeroShellProps)
               fallback: <HeroFish hovering={hovering} />,
             })}
           </span>
-          <span className={css.titleGroup}>
-            {/* Own element: keeps the headline text addressable apart from the badge. */}
-            <span>{headline ?? t('hero.headline')}</span>
-            {headline === undefined && <span className={css.previewBadge}>{t('hero.preview')}</span>}
-          </span>
+          <div className={css.titleGroup}>
+            {headline !== undefined ? <span>{headline}</span> : renderSlot('conversation.hero.brand.title', {}, {
+              fallback: <><span>{t('hero.headline')}</span><span className={css.previewBadge}>{t('hero.preview')}</span></>,
+            })}
+          </div>
         </div>
         <div className={css.body}>
           {/* The composer remains mounted outside this component. */}
