@@ -1,0 +1,40 @@
+/* The animated shard field sits on the frame's back layer, below every column
+   and behind the static light field it replaces. The canvas paints its own
+   veil, grain, and bloom, so the sheet adds no colour of its own; the one
+   gradient here keeps the left navigation column calm where the shard cluster
+   does not reach. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: scale(1);
+  transition:
+    opacity var(--ds-transition-duration-slow) var(--ds-ease-in-out),
+    transform 900ms var(--ds-ease-in-out);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.35) 12%, #000 38%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.35) 12%, #000 38%);
+}
+
+/* While the launch gate is visible the shard backdrop pulls back slightly,
+   reinforcing the layered depth of the glass gate on top. */
+:global(html[data-xafa-launch='splash']) .backdrop,
+:global(html[data-xafa-launch='login']) .backdrop {
+  transform: scale(0.98);
+}
+
+/* The canvas paints above the static light field and fades out while the
+   renderer stands down, so a browser without a 2D context shows the light
+   field rather than an empty pane. */
+.backdrop[data-state='fallback'] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop {
+    opacity: 0;
+  }
+}

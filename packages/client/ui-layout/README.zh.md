@@ -48,6 +48,13 @@ Windows Electron 的 `data-windows-titlebar` 标记在所有列上方预留顶�
 
 根元素通过 `--dsh-frame-top-clearance` 发布顶栏占用量（macOS 为 48px，Windows 为标题栏高度），通过 `--dsh-frame-overlay-top` 为弹窗和菜单再留出 20px。原生全屏时浮层起点降为 20px；弹窗仍保留自身 24px 的最小边距。`--dsh-frame-chrome-top` 让模态遮罩不绘制 Windows 顶栏区域，全屏时归零。覆盖整个视口的模态层仍阻挡背景点击。普通浏览器文档不发布这些值。
 
+<a id="launch-gate"></a>
+### 启动门与背景
+
+框架把 root 作用域的单一 `shell.launch` 座声明为最后一个子节点，本包以启动门占据它。启动门以 z-index 90 覆盖整个框架，高于抽屉及其遮罩，挂载期间拦截对壳层的指针输入。它先显示品牌启动画面 1200ms（减少动态效果时为 620ms），再显示登录卡片，两者共用同一块 Gradient ASCII 画布；卡片页以更低的速度与密度运行该画布，而不替换它。登录成功后，令牌存入 `localStorage['xafa.session']`，画布播放自中心向外的散开效果，启动门在 640ms（减少动态效果时为 220ms）内淡出后卸载。存储的令牌不足 12 小时时，启动门在绘制前即卸载；超过 12 小时则打开卡片并显示过期提示行。学院公布身份认证协议之前，登录提供方是 `demo-auth.ts` 中的本地演示实现；替换 `demoAuth` 不需要改动卡片代码。挂载期间启动门写入 `html[data-xafa-launch]`（`splash`、`login`、`exit`），退场时写入 `html[data-xafa-enter]` 并保留 1200ms，使各列以 40ms 间隔错峰进场；卸载时移除这两个属性。
+
+框架在各列之后绘制 Aero Shards 背景：一块 Canvas 2D 碎片场，其密度按每个 `body[data-lightfield]` 档位读取 ui-theme 材质表中的 `--dsw-backdrop-level`。画布向框架报告 `live` 或 `fallback`；处于 `fallback`（Canvas 2D 不可用、档位为 `off` 或 `prefers-reduced-transparency`）时画布透明，显示静态光场。减少动态效果时只绘制一帧静态画面。`html[data-xafa-launch]` 为 `splash` 或 `login` 时背景缩放到 0.98，退场过程中恢复原尺寸。两个背景渲染器均在本包内实现，不打包任何第三方运行时。
+
 ### 主题呈现
 
 呈现器消费解析后的主题快照，并投影到 document：`html { color-scheme }` 驱动原生 UA 控件，依据当前配色方案设置 `body[data-ds-dark-theme]`，把主题的别名 token、`--dsh-content-font-size`、`--dsh-code-font-size`、`--dsh-terminal-font-size` 以及每个非空的 `--dsh-font-family-<role>` 列表设为 body 上的内联变量，并持有一个 `<meta name="theme-color">`，其内容随计算后的 body 背景色更新。文档 head 中的 style 元素安装、编辑或移除时，它也会刷新该元数据。对呈现器执行 dispose（资源释放）时，它会停止观察，并连同其他全局写入一起移除自己的元数据节点。

@@ -20,6 +20,9 @@ import { createLayoutStore } from './stores.ts'
 import { LayoutController } from './service.ts'
 import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { en, ja, es, fr, de, ru, pt, zh } from './shortcut-locales.ts'
+import * as launchLocales from './launch-locales.ts'
+import { LaunchGate } from './LaunchGate.tsx'
+import type { LaunchKey } from './launch-locales.ts'
 import { ThemePresenter } from './theme-presenter.ts'
 
 // Contract exports only (export-convergence rule: cross-package consumers
@@ -44,6 +47,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Layout keyboard command labels. */
     'shortcuts.layout': keyof typeof zh
+    /** Launch gate copy: splash, login card, error states. */
+    'launch': LaunchKey
   }
 
   interface GlobalStandardProps {
@@ -119,6 +124,14 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * the lights or the controls.
      */
     'shell.leading': { kind: 'single'; scope: 'root' }
+    /**
+     * Full-frame launch surface painted above every column and chrome until the
+     * user is authenticated: the brand splash, then the login card over the
+     * same Gradient ASCII field. The occupant owns its own exit transition and
+     * unmounts itself once the session is admitted; while mounted it blocks all
+     * pointer input to the shell underneath.
+     */
+    'shell.launch': { kind: 'single'; scope: 'root' }
   }
 }
 
@@ -166,6 +179,16 @@ export const inject = ['slots', 'theme', 'locale', 'shortcuts']
  */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register('shortcuts.layout', { zh, en, ja, es, fr, de, ru, pt }), 'layout: command labels')
+  ctx.effect(() => ctx.locale.register('launch', {
+    zh: launchLocales.zh,
+    en: launchLocales.en,
+    ja: launchLocales.ja,
+    es: launchLocales.es,
+    fr: launchLocales.fr,
+    de: launchLocales.de,
+    ru: launchLocales.ru,
+    pt: launchLocales.pt,
+  }), 'ui-layout: launch copy')
   const t = ctx.locale.bind('shortcuts.layout')
 
   ctx.effect(() => {
@@ -204,10 +227,12 @@ export function apply(ctx: ClientContext): void {
         'shell.bottom': { kind: 'single', scope: 'root' },
         'shell.overlay': { kind: 'list', scope: 'root' },
         'shell.leading': { kind: 'single', scope: 'root' },
+        'shell.launch': { kind: 'single', scope: 'root' },
       },
       store,
       inject: (): AppFrameInjected => ({ hooks: { foldedLandscape } }),
     }, AppFrame)
+    const disposeLaunch = ctx.slots.register({ name: 'shell.launch', locale: 'launch' }, LaunchGate)
     const disposeShortcut = ctx.shortcuts.register({
       id: 'sidebar.left.toggle' as ShortcutCommandId, label: () => t('toggle'), aliases: ['sidebar', 'toggle left sidebar'],
       defaults: {
@@ -225,6 +250,7 @@ export function apply(ctx: ClientContext): void {
     const disposePanels = ctx.slots.subscribe('main', retainMainPanels)
     retainMainPanels()
     return () => {
+      disposeLaunch()
       disposeShortcut()
       layout.dispose()
       disposePanels()

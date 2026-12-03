@@ -26,6 +26,13 @@
   transition: opacity var(--ds-transition-duration-slow) var(--ds-ease-in-out);
 }
 
+/* The animated shard field paints in the same back layer; while it is live the
+   static blooms would only double the light, so they fade out underneath it
+   and come back when the renderer stands down. */
+.frame[data-backdrop='live'] .lightField {
+  opacity: 0;
+}
+
 .lightField > span {
   position: absolute;
   aspect-ratio: 1;
@@ -422,4 +429,47 @@
 
 .overlayLayer > * {
   pointer-events: auto;
+}
+
+/* ── App-entry stagger triggered by html[data-xafa-enter] ────────────────
+   The launch gate sets this attribute the moment it fires its exit phase.
+   Each column and the bottom row translates up 12px and fades in with 40ms
+   offset between them, so the shell appears to materialise in sequence
+   rather than all at once. The attribute is cleared 1200ms later.
+   Only --ds-ease-in-out is used; --ds-ease-out does not exist. */
+
+:global(html[data-xafa-enter]) .sidebarCol {
+  animation: xafaEnter 480ms var(--ds-ease-in-out) 0ms both;
+}
+
+:global(html[data-xafa-enter]) .centerCol {
+  animation: xafaEnter 480ms var(--ds-ease-in-out) 40ms both;
+}
+
+:global(html[data-xafa-enter]) .rightbarCol {
+  animation: xafaEnter 480ms var(--ds-ease-in-out) 80ms both;
+}
+
+:global(html[data-xafa-enter]) .bottomRow {
+  animation: xafaEnter 480ms var(--ds-ease-in-out) 120ms both;
+}
+
+@keyframes xafaEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-xafa-enter]) .sidebarCol,
+  :global(html[data-xafa-enter]) .centerCol,
+  :global(html[data-xafa-enter]) .rightbarCol,
+  :global(html[data-xafa-enter]) .bottomRow {
+    animation: none;
+  }
 }

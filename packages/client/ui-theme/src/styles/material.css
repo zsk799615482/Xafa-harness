@@ -53,6 +53,11 @@ body {
   --dsw-lightfield-opacity: 0.22;
   --dsw-lightfield-blur: 120px;
   --dsw-lightfield-drift: 45s;
+  /* Density of the animated shard field, 0–1 (8.5). The renderer reads this
+     number through getComputedStyle, so the four-level switch and the
+     reduced-transparency degradation stay declared here with the other
+     material tokens instead of being duplicated in the canvas code. */
+  --dsw-backdrop-level: 0.8;
   /* The four blooms behind the columns when the animated backdrop stands down
      (8.5): academy deep blue, glacier blue, academy light blue, and a deeper
      glacier blue. No cyan and no violet — both read as a different brand. */
@@ -102,6 +107,7 @@ body[data-lightfield='off'] {
   --dsw-lightfield-opacity: 0;
   --dsw-lightfield-blur: 0px;
   --dsw-lightfield-drift: 0s;
+  --dsw-backdrop-level: 0;
 }
 
 body[data-lightfield='soft'] {
@@ -109,6 +115,7 @@ body[data-lightfield='soft'] {
   --dsw-lightfield-opacity: 0.14;
   --dsw-lightfield-blur: 100px;
   --dsw-lightfield-drift: 60s;
+  --dsw-backdrop-level: 0.55;
 }
 
 body[data-lightfield='standard'] {
@@ -116,6 +123,7 @@ body[data-lightfield='standard'] {
   --dsw-lightfield-opacity: 0.22;
   --dsw-lightfield-blur: 120px;
   --dsw-lightfield-drift: 45s;
+  --dsw-backdrop-level: 0.8;
 }
 
 body[data-lightfield='strong'] {
@@ -123,6 +131,7 @@ body[data-lightfield='strong'] {
   --dsw-lightfield-opacity: 0.32;
   --dsw-lightfield-blur: 140px;
   --dsw-lightfield-drift: 36s;
+  --dsw-backdrop-level: 1;
 }
 
 /* A static frame keeps the light field visible but stops the drift. */
@@ -141,6 +150,9 @@ body[data-lightfield='strong'] {
     --dsw-lightfield-opacity: 0;
     --dsw-lightfield-blur: 0px;
     --dsw-lightfield-drift: 0s;
+    /* Opaque sheets need no animated ground behind them: the shard field
+       stands down and the frame keeps its flat base. */
+    --dsw-backdrop-level: 0;
     --dsw-material-refract: false;
     --dsw-material-fill-f1: #f5f8fc;
     --dsw-material-fill-f2: #f8fafd;

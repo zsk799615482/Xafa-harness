@@ -19,6 +19,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Backdrop } from './Backdrop.tsx'
 import { CENTER_MIN, clampWidth, computeColumns, PANEL_GAP, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT } from './columns.ts'
 import { DocumentTitle } from './DocumentTitle.tsx'
 import type { createLayoutStore } from './stores.ts'
@@ -32,7 +33,7 @@ export interface AppFrameInjected {
 /** Full composed props: runtime, child slots, store, locale, and injected posture. */
 export type AppFrameProps =
   & PropsRuntime<'root'>
-  & PropsRenderSlots<'sidebar' | 'main' | 'rightbar' | 'shell.bottom' | 'shell.overlay' | 'shell.leading'>
+  & PropsRenderSlots<'sidebar' | 'main' | 'rightbar' | 'shell.bottom' | 'shell.overlay' | 'shell.leading' | 'shell.launch'>
   & PropsStore<ReturnType<typeof createLayoutStore>>
   & PropsLocale<'common'>
   & InjectFace<AppFrameInjected>
@@ -298,6 +299,11 @@ export function AppFrame({
   // AppFrame.module.css reserves clearance for the seat's rendered controls.
   const leading = useMemo(() => renderSlot('shell.leading', {}), [renderSlot])
   const leadingMounted = drawer || darwin && sidebarCollapsed
+  // The launch gate paints above every column until the session is authenticated.
+  const launch = useMemo(() => renderSlot('shell.launch', {}), [renderSlot])
+  // `live` means the animated shard field paints, so the static light field
+  // underneath it can be hidden; `fallback` keeps the light field visible.
+  const [backdropStatus, setBackdropStatus] = useState<'live' | 'fallback'>('fallback')
 
   return (
     <div
@@ -318,10 +324,12 @@ export function AppFrame({
       data-rightbar-instant={layoutInfo.rightbarInstant || undefined}
       data-dragging={dragging || undefined}
       data-animating={animateTracks || undefined}
+      data-backdrop={backdropStatus}
     >
       <div className={css.lightField} aria-hidden="true">
         <span /><span /><span /><span />
       </div>
+      <Backdrop onStatus={setBackdropStatus} />
       <DocumentTitle
         productTitle={productTitle}
         useSessions={useSessions}
@@ -356,6 +364,7 @@ export function AppFrame({
       {layoutInfo.rightbarShown && !layoutInfo.rightbarFullscreen && normal.rightbar > 0 && (
         <DragHandle side="rightbar" left={viewport - normal.rightbar} onStart={onRightbarStart} onDrag={onRightbarDrag} onEnd={onDragEnd} />
       )}
+      {launch}
     </div>
   )
 }

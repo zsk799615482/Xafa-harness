@@ -1,0 +1,434 @@
+/* Launch gate (spec 9.5). The gate sits above every column (z-index 90 clears
+   the drawer at 71 and its mask at 70) on the opaque base colour, so fading it
+   out reveals the shell rather than an empty frame. */
+.gate {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-family);
+  pointer-events: auto;
+  transition: opacity 640ms var(--ds-ease-in-out);
+}
+
+.gate[data-phase='exit'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.splash,
+.login {
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo pair: both bitmaps are in the DOM; the theme attribute picks one. */
+.logos {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo {
+  width: auto;
+  user-select: none;
+}
+
+.logoDark {
+  display: none;
+}
+
+:global(body[data-ds-dark-theme]) .logoLight {
+  display: none;
+}
+
+:global(body[data-ds-dark-theme]) .logoDark {
+  display: block;
+}
+
+.divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--dsw-alias-border-l2);
+}
+
+.splashLogos .logo {
+  height: 56px;
+}
+
+.brandLogos .logo {
+  height: 48px;
+}
+
+/* Splash */
+.splash {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  animation: gateRise 600ms var(--ds-ease-in-out) both;
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+}
+
+.progress > span {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dsw-prism-gradient);
+  animation: gatePulse 1100ms var(--ds-ease-in-out) infinite;
+}
+
+.progress > span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.progress > span:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+.splashLabel {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* Sign-in page */
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  align-items: center;
+  gap: 64px;
+  width: min(1080px, 100% - 64px);
+  animation: gateRise 520ms var(--ds-ease-in-out) both;
+}
+
+.brand {
+  display: grid;
+  justify-items: start;
+  gap: 48px;
+}
+
+.orb {
+  position: relative;
+  width: 220px;
+  aspect-ratio: 1;
+  margin-left: 24px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75), transparent 46%),
+    var(--dsw-prism-gradient);
+  box-shadow: 0 30px 80px rgb(29 126 183 / 0.32);
+  opacity: 0.9;
+}
+
+.ring,
+.ringInner {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--dsw-liquid-edge);
+}
+
+.ring {
+  inset: -22px;
+  border-top-color: transparent;
+  border-left-color: transparent;
+  animation: gateSpin 24s linear infinite;
+}
+
+.ringInner {
+  inset: -44px;
+  opacity: 0.45;
+  border-bottom-color: transparent;
+  animation: gateSpin 36s linear infinite reverse;
+}
+
+/* Liquid Glass card: the neutral wash over a thick frost so the text holds
+   against the moving glyphs, with the highlight ring inside the corner arc. */
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 32px;
+  border-radius: 24px;
+  background:
+    linear-gradient(var(--dsw-liquid-fill), var(--dsw-liquid-fill)),
+    var(--dsw-material-fill-f3);
+  -webkit-backdrop-filter: blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate));
+  backdrop-filter: blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate));
+  box-shadow:
+    inset 0 1px 0 var(--dsw-liquid-edge),
+    inset 0 0 0 0.5px var(--dsw-liquid-edge),
+    var(--dsw-elevation-glass);
+}
+
+.cardHeader {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--dsw-font-family-brand, var(--dsw-font-family));
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dsw-alias-label-primary);
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.expired {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--dsw-alias-state-warn-label);
+  background: var(--dsw-alias-state-warn-tertiary);
+}
+
+.fieldRow {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-material-fill-f2);
+  outline: none;
+  transition:
+    border-color var(--ds-transition-duration-slow) var(--ds-ease-in-out),
+    box-shadow var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+}
+
+.input::placeholder {
+  color: var(--dsw-alias-label-caption);
+}
+
+.input:focus-visible {
+  border-color: var(--dsw-alias-state-business-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--dsw-alias-state-error-primary);
+}
+
+.input:disabled {
+  opacity: 0.7;
+}
+
+.error {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.submit {
+  height: 44px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary-foreground);
+  background: var(--dsw-prism-gradient);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+  cursor: pointer;
+  transition: transform 180ms var(--dsw-motion-spring);
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--dsw-prism-gradient-hover);
+}
+
+.submit:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 2px;
+}
+
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--dsw-alias-label-secondary);
+  background: none;
+  cursor: pointer;
+}
+
+.link:hover,
+.link[aria-expanded='true'] {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.panel {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-material-fill-f1);
+  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l2);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.demo {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--dsw-alias-border-l1);
+  font-size: 12px;
+  color: var(--dsw-alias-label-caption);
+}
+
+.version {
+  white-space: nowrap;
+}
+
+.notices {
+  text-align: right;
+}
+
+.noticesSummary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.noticesSummary::-webkit-details-marker {
+  display: none;
+}
+
+.noticesSummary:hover {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.noticesBody {
+  margin: 8px 0 0;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: minmax(0, 400px);
+    justify-content: center;
+    width: min(400px, 100% - 32px);
+  }
+
+  .brand {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate {
+    transition-duration: 220ms;
+  }
+
+  .splash,
+  .login,
+  .progress > span,
+  .ring,
+  .ringInner {
+    animation: none;
+  }
+}
+
+@keyframes gateRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gatePulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes gateSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
