@@ -83,7 +83,7 @@ describe('HoverCard', () => {
     const markup = (state: 'active' | 'disabled' | 'unmounted') => (
       <HoverCard
         anchor={<div>row{state !== 'unmounted' && (
-          <Tooltip label="Create" disabled={state === 'disabled'}><button type="button">action</button></Tooltip>
+          <Tooltip label="Create" delayMs={0} disabled={state === 'disabled'}><button type="button">action</button></Tooltip>
         )}</div>}
         content={<div>card body</div>}
         copyLabel="Copy"
@@ -106,7 +106,7 @@ describe('HoverCard', () => {
   it('keeps card content mounted while its own tooltip is visible', () => {
     render(<HoverCard
       anchor={<span>row</span>}
-      content={<div>card body<Tooltip label="Details"><button type="button">card action</button></Tooltip></div>}
+      content={<div>card body<Tooltip label="Details" delayMs={0}><button type="button">card action</button></Tooltip></div>}
       copyLabel="Copy"
       copiedLabel="Copied"
     />)

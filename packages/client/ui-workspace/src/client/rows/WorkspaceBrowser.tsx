@@ -22,7 +22,7 @@ import {
   IconChevronsUpDownOutlineRegular, IconClockOutlineRegular, IconCloseFillRegular,
   IconFlatListOutlineRegular, IconFolderCloseRegular, IconProjectAddOutlineRegular,
   IconQueueOutlineRegular, IconSearchOutlineRegular, IconSlidersTwoOutlineRegular,
-  IconWorkspaceTreeOutlineRegular, Menu, Tooltip,
+  IconWorkspaceTreeOutlineRegular, Input, Menu, Modal, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   SessionListState, SessionSearchResultItem,
@@ -931,6 +931,7 @@ export function WorkspaceBrowser({
   useShortcuts,
   useWorkspaceShortcuts,
   requestSearch,
+  closeSearchDialog,
   requestAddWorkspace,
   closeAddWorkspace,
   setDirectoryBusy,
@@ -1129,6 +1130,7 @@ export function WorkspaceBrowser({
     }
     setRevealSessionId(sessionId)
     setQuery('')
+    if (shortcutState.searchDialogOpen) closeSearchDialog()
     changeSearchExpanded(false)
     open(sessionId)
   }
@@ -1225,8 +1227,24 @@ export function WorkspaceBrowser({
       console.warn('session unarchive rejected:', reason)
     })
   }
+  const searchResults = normalizedQuery !== '' && (
+    <SearchResults
+      usePanelInfo={usePanelInfo} useSessionAccess={useSessionAccess} useSessions={useSessions}
+      useSessionStatus={useSessionStatus} open={openSearchResult} onUnarchive={onSessionUnarchive}
+      workspaces={workspaces} archivedSessionIds={archivedSessionIds} archivedFilter={archivedFilter}
+      query={normalizedQuery} remote={remoteSearch} resultLimit={searchResultLimit} t={t}
+    />
+  )
   return (
     <div className={clsx(css.root, !wide && css.rail)}>
+      <Modal open={shortcutState.searchDialogOpen} headless title={t('search.sessions.aria')}
+        className={css.searchDialog ?? ''} onClose={() => { setQuery(''); closeSearchDialog() }}>
+        <Input data-modal-autofocus icon={<IconSearchOutlineRegular size={16} />}
+          aria-label={t('search.sessions.aria')} placeholder={t('search.placeholder')}
+          maxLength={SEARCH_QUERY_MAX_CODE_UNITS} value={query}
+          onChange={(event) => { setQuery(sanitizeSearchQuery(event.target.value)) }} />
+        {searchResults && <div className={css.dialogResults}>{searchResults}</div>}
+      </Modal>
       <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion)} data-sidebar-workspace-header="">
         {wide && (
           <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
@@ -1362,24 +1380,8 @@ export function WorkspaceBrowser({
       {/* Always-mounted seat keeps the region's flex slot while the list
           itself is wide-only. */}
       <div ref={wide ? bindScrollerRef : undefined} className={css.listArea} data-sidebar-list-area="">
-        {wide && (normalizedQuery !== ''
-          ? (
-            <SearchResults
-              usePanelInfo={usePanelInfo}
-              useSessionAccess={useSessionAccess}
-              useSessions={useSessions}
-              useSessionStatus={useSessionStatus}
-              open={openSearchResult}
-              onUnarchive={onSessionUnarchive}
-              workspaces={workspaces}
-              archivedSessionIds={archivedSessionIds}
-              archivedFilter={archivedFilter}
-              query={normalizedQuery}
-              remote={remoteSearch}
-              resultLimit={searchResultLimit}
-              t={t}
-            />
-          )
+        {wide && (searchResults && !shortcutState.searchDialogOpen
+          ? searchResults
           : groupBy === 'flat'
             ? (
               <FlatList

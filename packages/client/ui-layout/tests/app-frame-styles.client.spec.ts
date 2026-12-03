@@ -28,6 +28,11 @@ function atRule(prelude: string): string {
 }
 
 describe('AppFrame.module.css', () => {
+  it('limits optical displacement to documents with a mounted filter and normal transparency', () => {
+    expect(rule(':global(body[data-xafa-liquid-edge])')).toContain("url('#xafa-glass-edge')")
+    expect(atRule('@media (prefers-reduced-transparency: reduce)')).toContain(':global(body[data-xafa-liquid-edge]) { --dsh-liquid-optics: none; }')
+  })
+
   it('leaves the sidebar track unpainted so the panel gap shows the light field', () => {
     expect(rule('.sidebarCol')).not.toMatch(/background|border/u)
     expect(css).not.toMatch(/\.sidebarCol[^{]*\{[^}]*background/u)

@@ -191,6 +191,15 @@ afterEach(() => {
 })
 
 describe('AppFrame', () => {
+  it('publishes its glass filter to body portals only while the frame is mounted', () => {
+    expect(document.body.hasAttribute('data-xafa-liquid-edge')).toBe(false)
+    const mounted = mountFrame()
+    expect(document.getElementById('xafa-glass-edge')).not.toBeNull()
+    expect(document.body.hasAttribute('data-xafa-liquid-edge')).toBe(true)
+    mounted.unmount()
+    expect(document.body.hasAttribute('data-xafa-liquid-edge')).toBe(false)
+  })
+
   it('localizes the product title without a configured build title', () => {
     mountFrame()
     expect(document.title).toBe('DSH Local Build')

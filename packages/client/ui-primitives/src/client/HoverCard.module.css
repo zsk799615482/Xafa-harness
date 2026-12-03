@@ -97,9 +97,10 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-layer-1);
+  background: var(--dsw-liquid-grain-texture), linear-gradient(var(--dsw-liquid-fill), var(--dsw-liquid-fill)), var(--dsw-menu-surface-fill);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
   color: var(--dsw-alias-label-primary);
-  box-shadow: var(--dsw-elevation-panel);
+  box-shadow: inset 0 0 0 1px var(--dsw-liquid-edge), var(--dsw-elevation-glass);
   opacity: 1;
   transition: opacity var(--dsh-hover-preview-fade) linear;
 }
@@ -125,9 +126,13 @@
   padding: 8px;
   border: 0;
   color: var(--dsw-alias-label-primary);
-  background: var(--dsw-specific-menu);
+  background: var(--dsw-liquid-grain-texture), var(--dsw-specific-menu);
   backdrop-filter: var(--dsw-menu-backdrop-filter);
-  box-shadow: var(--dsw-elevation-panel);
+  box-shadow: inset 0 0 0 1px var(--dsw-liquid-edge), var(--dsw-elevation-glass);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .preview, .media { background: var(--dsw-liquid-fill); backdrop-filter: none; }
 }
 
 .fitContent {

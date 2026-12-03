@@ -1,18 +1,18 @@
 {
   "web-light": {
-    "fill": "rgba(0, 0, 0, 0.24)",
-    "blur": "none"
+    "fill": "rgba(0, 0, 0, 0.48)",
+    "blur": "blur(8px)"
   },
   "web-dark": {
-    "fill": "rgba(0, 0, 0, 0.5)",
-    "blur": "none"
+    "fill": "rgba(0, 0, 0, 0.48)",
+    "blur": "blur(8px)"
   },
   "darwin-light": {
-    "fill": "rgba(0, 0, 0, 0.24)",
-    "blur": "none"
+    "fill": "rgba(0, 0, 0, 0.48)",
+    "blur": "blur(8px)"
   },
   "darwin-dark": {
-    "fill": "rgba(0, 0, 0, 0.5)",
-    "blur": "none"
+    "fill": "rgba(0, 0, 0, 0.48)",
+    "blur": "blur(8px)"
   }
 }

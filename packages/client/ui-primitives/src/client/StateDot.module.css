@@ -1,100 +1,60 @@
-/* Solid states keep the 10px layout slot but paint one 6px currentColor core. */
-.dot {
-  position: relative;
-  display: inline-block;
+.dot,
+.step {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-state-idle-primary);
+}
+
+.dot::after,
+.step {
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  corner-shape: round;
+  box-sizing: border-box;
 }
 
 .dot::after {
   content: '';
-  position: absolute;
-  inset: 20%;
-  border-radius: 50%;
-  corner-shape: round;
+  width: 72%;
+  height: 72%;
+}
+
+.dot[data-state='done'], .step[data-state='done'] { color: var(--dsw-alias-state-success-primary); }
+.dot[data-state='warning'], .step[data-state='warning'] { color: var(--dsw-alias-state-warn-primary); }
+.dot[data-state='error'], .step[data-state='error'] { color: var(--dsw-alias-state-error-primary); }
+.dot[data-state='idle'] { color: var(--dsw-alias-state-idle-primary); }
+
+.dot[data-state='warning']::after {
+  transform: rotate(45deg) scale(.85);
+  border-radius: 1px;
+}
+
+.dot[data-state='error']::after {
   background: currentColor;
+  clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%);
+  border-radius: 0;
 }
 
-.dot[data-state='done'] {
-  color: var(--dsw-alias-state-success-primary);
-}
-
-.dot[data-state='warning'] {
-  color: var(--dsw-alias-state-warn-primary);
-}
-
-.dot[data-state='error'] {
-  color: var(--dsw-alias-state-error-primary);
-}
-
-/* Idle is the absence of activity and uses the theme's neutral state step. */
-.dot[data-state='idle'] {
-  color: var(--dsw-alias-state-idle-primary);
-}
-
-/* Ongoing is the sole non-dot state: a quiet full ring sits behind a centered
- * breathing arc while the complete glyph rotates continuously. Both animations
- * share one 1.5s period so pinning their start times aligns them together. */
 .spinner {
   flex: none;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dsw-alias-brand-primary);
 }
 
-.spinnerMotion {
-  transform-origin: center;
-  animation: dsh-state-dot-spin 1.5s linear infinite;
+.facets {
+  animation: dsh-state-dot-breathe 2.4s ease-in-out infinite;
 }
 
-.spinnerTrack,
-.spinnerArc {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+.innerFacet {
+  stroke: color-mix(in srgb, currentColor 55%, var(--dsw-alias-illustration-detail));
 }
 
-.spinnerTrack {
-  opacity: 0.25;
-}
-
-.spinnerArc {
-  stroke-dasharray: 12 150;
-  animation: dsh-state-dot-dash 1.5s ease-in-out infinite;
-}
-
-@keyframes dsh-state-dot-spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes dsh-state-dot-dash {
-  0% {
-    stroke-dasharray: 12 150;
-    stroke-dashoffset: 0;
-  }
-
-  50% {
-    stroke-dasharray: 24 150;
-    stroke-dashoffset: -6;
-  }
-
-  100% {
-    stroke-dasharray: 12 150;
-    stroke-dashoffset: 0;
-  }
+@keyframes dsh-state-dot-breathe {
+  0%, 100% { opacity: .56; }
+  50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinnerMotion,
-  .spinnerArc {
-    animation: none;
-  }
-
-  .spinnerArc {
-    stroke-dasharray: 18 150;
-    stroke-dashoffset: -3;
-  }
+  .facets { animation: none; opacity: 1; }
 }
-
-.step { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; corner-shape: round; border: 1.5px solid var(--dsw-alias-label-tertiary); color: var(--dsw-alias-label-primary-foreground); }
-.step[data-state='done'] { border-color: var(--dsw-alias-state-success-primary); background: var(--dsw-alias-state-success-primary); }
-.step[data-state='error'] { border-color: var(--dsw-alias-state-error-primary); background: var(--dsw-alias-state-error-primary); }
-.step[data-state='warning'] { border-color: var(--dsw-alias-state-warn-primary); }

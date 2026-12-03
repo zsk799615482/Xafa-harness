@@ -55,9 +55,12 @@ export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boole
     pendingRestore.current = undefined
     const element = dialog.current
     // Restore only focus left inside the retained dialog, preserving the owner's chosen target.
-    if (!open && element?.contains(element.ownerDocument.activeElement)
-      && target?.isConnected && !target.closest('[inert], [hidden]') && !isBehindModal(target)) {
-      focusWithoutRing(target, { preventScroll: true })
+    if (!open && element?.contains(element.ownerDocument.activeElement)) {
+      if (target?.isConnected && !target.matches(':disabled') && !target.closest('[inert], [hidden]') && !isBehindModal(target)) {
+        focusWithoutRing(target, { preventScroll: true })
+      } else if (element.ownerDocument.activeElement instanceof HTMLElement) {
+        element.ownerDocument.activeElement.blur()
+      }
     }
     if (!open || element === null) return
     const document = element.ownerDocument

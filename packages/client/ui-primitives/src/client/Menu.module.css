@@ -8,13 +8,13 @@
 .submenu {
   /* min-widths below are the design's outer card widths — include the pad. */
   box-sizing: border-box;
-  padding: 4px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 0;
   border: 0;
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
+  box-shadow: var(--dsw-elevation-glass);
   /* Elevated surface: the scrollbar thumb takes the l2 elevation tokens. The
      declaration sits on the card rather than on `.scrollable .viewport`
      because the elevation is a property of this surface, and the custom
@@ -140,8 +140,8 @@
 /* Tall lists scroll within the layout viewport, independently of pinch zoom.
  * Child cards use their own body portal, so a scrolling parent never clips them. */
 .scrollable {
-  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
+  max-height: calc(100vh - 16px - max(16px, var(--dsh-frame-overlay-top, 16px)));
+  max-height: calc(100dvh - 16px - max(16px, var(--dsh-frame-overlay-top, 16px)));
 }
 
 .viewport {
@@ -210,7 +210,7 @@
   min-height: var(--dsh-menu-row-height);
   padding: 6px 8px;
   border: none;
-  border-radius: var(--dsw-radius-md);
+  border-radius: var(--dsw-radius-sm);
   background: transparent;
   cursor: pointer;
   font-size: 13px;
@@ -342,6 +342,12 @@
 /* Fill-mode selection: the row holds the hover fill instead of a check. */
 .selectedFill {
   background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.selected .itemIcon, .selectedFill .itemIcon {
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-icon-selected-surface);
+  box-shadow: var(--dsw-icon-selected-rim);
 }
 
 /* Destructive row: error text/icon, danger hover fill. */
@@ -486,6 +492,6 @@
 .list[data-menu-phase='dismiss'],
 .list[data-menu-phase='replace'] { pointer-events: none; }
 .list[data-context-menu].scrollable {
-  max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
 }

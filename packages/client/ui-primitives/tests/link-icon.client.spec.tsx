@@ -69,9 +69,9 @@ describe('LinkIcon', () => {
     expect(svg.classList.contains('x')).toBe(true)
   })
 
-  it('offers medium artwork with a 1.3px stroke', () => {
+  it('keeps the medium slot on the same fine XAFA stroke', () => {
     const { container } = render(<LinkIconMedium kind="url" />)
-    expect(container.querySelector('svg')?.getAttribute('stroke-width')).toBe('1.3')
+    expect(container.querySelector('svg')?.getAttribute('stroke-width')).toBe('1.5')
   })
 })
 

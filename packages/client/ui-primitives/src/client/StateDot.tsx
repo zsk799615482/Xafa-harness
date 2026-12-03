@@ -3,7 +3,7 @@ import css from './StateDot.module.css'
 import { IconCheckOutlineRegular } from './icons/index.tsx'
 
 /**
- * State semantic: green done / amber user-attention / tertiary-grey loading /
+ * State semantic: green done / amber user-attention / academy-blue loading /
  * red error / neutral-grey idle for a tracked subject with nothing in progress.
  */
 export type StateDotState = 'done' | 'warning' | 'ongoing' | 'error' | 'idle'
@@ -11,7 +11,7 @@ export type StateDotState = 'done' | 'warning' | 'ongoing' | 'error' | 'idle'
 /**
  * Pin the loader's CSS animations to document time zero. A CSS animation starts
  * when its element is inserted and restarts when the element is moved or shown
- * again, so loaders started at different moments rotate out of phase; one shared
+ * again, so loaders started at different moments breathe out of phase; one shared
  * start time keeps every visible loader in step. Mount pins the first start; the
  * element's own `animationstart` listener pins each restart.
  * @param element - the mounted loader, or null on unmount.
@@ -36,9 +36,9 @@ function pinSpinner(element: SVGSVGElement): void {
 /**
  * Render a state dot.
  * @param props.state - which of `done`, `warning`, `ongoing`, `error`, or `idle` to show.
- * @param props.size - outer diameter in px; defaults to 14 for ongoing and 10 for solid states.
+ * @param props.size - outer edge in px; defaults to 14 for ongoing and 10 for other states.
  * @param props.className - extra class for layout placement.
- * @param props.appearance - compact dot by default; step uses a filled check or hollow pending circle.
+ * @param props.appearance - compact indicator by default; step uses an outlined check or pending circle.
  * @returns the dot element (aria-hidden; pair with text for accessibility).
  */
 export function StateDot({ state, size, className, appearance = 'dot' }: {
@@ -59,9 +59,9 @@ export function StateDot({ state, size, className, appearance = 'dot' }: {
         viewBox="0 0 24 24"
         aria-hidden="true"
       >
-        <g className={css.spinnerMotion}>
-          <circle className={css.spinnerTrack} cx="12" cy="12" r="9.5" />
-          <circle className={css.spinnerArc} cx="12" cy="12" r="9.5" />
+        <g className={css.facets} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 2.6 22 20.3H2Z" />
+          <path className={css.innerFacet} d="m7 11.5 10 0-5 8.8ZM12 2.6v8.9" />
         </g>
       </svg>
     )

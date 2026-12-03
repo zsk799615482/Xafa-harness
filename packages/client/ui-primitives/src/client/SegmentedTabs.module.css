@@ -1,31 +1,32 @@
 .tabs {
-  --segmented-tabs-inset: 4px;
+  --segmented-tabs-inset: 2px;
 
   position: relative;
   display: grid;
   padding: var(--segmented-tabs-inset);
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-module-platform);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-specific-selector);
 }
 
 .indicator {
   position: absolute;
   inset: var(--segmented-tabs-inset) auto var(--segmented-tabs-inset) var(--segmented-tabs-inset);
   box-sizing: border-box;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-layer-3);
-  transition: transform 180ms ease;
+  border: 0;
+  border-radius: calc(var(--dsw-radius-sm) - var(--segmented-tabs-inset));
+  background: var(--dsw-static-neutral-00);
+  box-shadow: var(--dsw-elevation-panel);
+  transition: transform 200ms ease-out;
   pointer-events: none;
 }
 
 .tab {
   position: relative;
   justify-content: center;
-  height: 34px;
+  height: 24px;
   padding: 0 12px;
-  border-radius: var(--dsw-radius-md);
-  font-size: 14px;
+  border-radius: calc(var(--dsw-radius-sm) - var(--segmented-tabs-inset));
+  font-size: 13px;
   line-height: 20px;
   background: transparent;
   color: var(--dsw-alias-label-secondary);
@@ -34,11 +35,11 @@
 
 .tab[aria-selected='true'] {
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--dsw-static-neutral-bluish-850);
 }
 
 @media (hover: hover) {
-  .tab:hover:not(:disabled) {
+  .tab:hover:not(:disabled):not([aria-selected='true']) {
     background: transparent;
     color: var(--dsw-alias-label-primary);
   }
@@ -49,13 +50,12 @@
 }
 
 .tabs[data-size='sm'] {
-  --segmented-tabs-inset: 2px;
-
-  border-radius: calc(var(--dsw-radius-md) + var(--segmented-tabs-inset));
+  font-size: 12px;
 }
 
 .tabs[data-size='sm'] .tab {
-  height: 30px;
+  padding-inline: 8px;
+  font-size: inherit;
 }
 
 .tab:focus-visible {

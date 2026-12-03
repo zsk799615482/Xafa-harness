@@ -14,7 +14,7 @@ describe('StateDot', () => {
     expect(dot.getAttribute('aria-hidden')).toBe('true')
   })
 
-  it('solid states are spans; ongoing is an svg loading spinner', () => {
+  it('solid states are spans; ongoing is a faceted SVG loader', () => {
     const { container, rerender } = render(<StateDot state="done" />)
     expect(container.firstElementChild?.tagName).toBe('SPAN')
     rerender(<StateDot state="ongoing" />)
@@ -23,9 +23,8 @@ describe('StateDot', () => {
     expect(spinner.querySelectorAll('rect')).toHaveLength(0)
     expect(spinner.getAttribute('viewBox')).toBe('0 0 24 24')
     expect(spinner.querySelector('g')).not.toBeNull()
-    const rings = spinner.querySelectorAll('circle')
-    expect(rings).toHaveLength(2)
-    expect([...rings].map(ring => ring.getAttribute('r'))).toEqual(['9.5', '9.5'])
+    expect(spinner.querySelectorAll('path')).toHaveLength(2)
+    expect(spinner.querySelector('g')?.getAttribute('fill')).toBe('none')
   })
 
   it('sizes via the size prop in both shapes', () => {
@@ -89,7 +88,7 @@ describe('StateDot ongoing phase', () => {
     try {
       const { container } = render(<StateDot state="ongoing" />)
       animations[0]!.startTime = 438
-      container.querySelector('circle')!.dispatchEvent(new Event('animationstart', { bubbles: true }))
+      container.querySelector('path')!.dispatchEvent(new Event('animationstart', { bubbles: true }))
       expect(animations[0]!.startTime).toBe(0)
     } finally {
       delete proto.getAnimations

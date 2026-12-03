@@ -96,7 +96,7 @@ it('shares menu transparency and blur across palettes and follows native menu bo
         fill: dark ? 'rgba(18, 20, 24, 0.62)' : 'rgba(252, 253, 255, 0.62)',
         blur: 'blur(40px) saturate(1.2)',
       })
-      expect(appearance.shadow).toContain(`${dark ? 'rgba(255, 255, 255, 0.17)' : 'rgba(14, 23, 38, 0.05)'} 0px 0px 0px 0.5px`)
+      expect(appearance.shadow).toContain(`${dark ? 'rgba(255, 255, 255, 0.17)' : 'rgba(14, 23, 38, 0.13)'} 0px 0px 0px 0.5px`)
       results[`${platform}-${dark ? 'dark' : 'light'}`] = appearance
       const backing = page.locator('[data-menu-backing]')
       if (platform === 'darwin') {
@@ -125,7 +125,7 @@ it('shares menu transparency and blur across palettes and follows native menu bo
         const style = getComputedStyle(node)
         return { fill: style.backgroundColor, blur: style.backdropFilter }
       })
-      expect(mask).toEqual({ fill: dark ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.24)', blur: 'none' })
+      expect(mask).toEqual({ fill: 'rgba(0, 0, 0, 0.48)', blur: 'blur(8px)' })
       masks[`${platform}-${dark ? 'dark' : 'light'}`] = mask
       await page.keyboard.press('Escape')
       await settings.waitFor({ state: 'hidden' })
@@ -192,7 +192,7 @@ it('shares menu transparency and blur across palettes and follows native menu bo
       node.style.opacity = '0.999'
       // The negative control measures backdrop isolation independently of the theme's fill alpha.
       const material = node.querySelector<HTMLElement>(':scope > [aria-hidden="true"]')!
-      material.style.backgroundColor = 'transparent'
+      material.style.background = 'transparent'
     })
     const isolated = await sharp(await page.screenshot({ clip })).stats()
     expect(isolated.channels[0]!.stdev).toBeGreaterThan(90)

@@ -334,6 +334,19 @@
 }
 
 /* List seat: always mounted so the shell foot never moves. */
+.searchDialog[role='dialog'] {
+  width: min(640px, 100%);
+  max-height: 100%;
+  padding: 16px;
+  gap: 12px;
+}
+
+.dialogResults {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .listArea {
   flex: 1;
   min-height: 0;

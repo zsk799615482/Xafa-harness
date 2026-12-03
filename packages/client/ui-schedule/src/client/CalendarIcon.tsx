@@ -10,8 +10,6 @@ export interface CalendarIconProps {
 /**
  * Draw the 14px calendar outline the Date row's trigger carries.
  *
- * The shared product icon set has no calendar glyph, so this package draws the
- * one its own picker needs, at that set's regular 1px stroke.
  * @param props - extra class for layout placement.
  * @returns the decorative glyph.
  */
@@ -25,11 +23,11 @@ export function IconCalendarOutlineRegular({ className }: CalendarIconProps): Re
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      strokeWidth="1"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <rect x="1.4" y="2.6" width="11.2" height="10" rx="1.6" stroke="currentColor" />
-      <path d="M1.4 5.6H12.6" stroke="currentColor" />
-      <path d="M4.4 1.4V3.6M9.6 1.4V3.6" stroke="currentColor" />
+      <path d="M2 3h10v7l-2.5 2.5H2Zm7 9.5V10h3M2 6h10M4.5 1.5V4M9.5 1.5V4" stroke="currentColor" />
     </svg>
   )
 }

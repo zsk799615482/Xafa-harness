@@ -22,14 +22,14 @@
   height: 16px;
   margin: 0;
   border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-xs);
+  border-radius: calc(var(--dsw-radius-xs) - 1px);
   background: var(--dsw-alias-bg-layer-1);
   cursor: inherit;
 }
 
 .checkbox input:checked {
-  border-color: var(--dsw-alias-button-primary-fill);
-  background: var(--dsw-alias-button-primary-fill);
+  border-color: transparent;
+  background: var(--dsw-prism-gradient);
 }
 
 .mark {
@@ -41,7 +41,7 @@
   height: 12px;
   visibility: hidden;
   pointer-events: none;
-  color: var(--dsw-alias-label-primary-foreground);
+  color: var(--dsw-static-neutral-00);
 }
 
 .checkbox input:checked + .mark {

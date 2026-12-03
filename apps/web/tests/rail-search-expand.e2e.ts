@@ -11,6 +11,7 @@
 // Zero model calls: collapsing the sidebar and expanding the search are pure
 // client layout gestures; the scenario needs no session content at all.
 import type { Browser, Page } from 'playwright'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
@@ -64,5 +65,35 @@ describe('web e2e: rail search click survives its own document-level bubble', ()
     await page.getByRole('button', { name: 'New session' }).first().click()
     await expect.poll(async () => wideSearch.getAttribute('aria-expanded'), { timeout: 10_000 }).toBe('false')
     expect(tripwire.pageErrors).toEqual([])
+  }, 60_000)
+
+  it('keeps the rail collapsed when the shortcut opens the glass Session search', async () => {
+    const searchPage = await newEnglishPage(browser)
+    try {
+      await searchPage.addInitScript(() => { Object.defineProperty(navigator, 'platform', { value: 'MacIntel' }) })
+      await searchPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
+      await searchPage.getByRole('button', { name: 'Collapse sidebar' }).click()
+      for (const dark of [false, true]) {
+        await searchPage.setViewportSize({ width: dark ? 540 : 1280, height: 760 })
+        await searchPage.evaluate((value) => { document.body.toggleAttribute('data-ds-dark-theme', value) }, dark)
+        await searchPage.keyboard.press('Meta+Alt+K')
+        const dialog = searchPage.getByRole('dialog', { name: 'Search sessions', exact: true })
+        const input = dialog.getByRole('textbox', { name: 'Search sessions' })
+        await expect.poll(() => input.evaluate(element => document.activeElement === element)).toBe(true)
+        await input.fill('unmatched Session title')
+        await dialog.getByText('No matching sessions', { exact: true }).waitFor()
+        const rect = await dialog.boundingBox()
+        expect(rect!.x).toBeGreaterThanOrEqual(20)
+        expect(rect!.x + rect!.width).toBeLessThanOrEqual(searchPage.viewportSize()!.width - 20)
+        expect(await dialog.evaluate(element => getComputedStyle(element).backdropFilter)).toBe('blur(40px) saturate(1.2)')
+        if (process.env.DSH_SEARCH_SCREENSHOTS) {
+          await searchPage.screenshot({ path: join(process.env.DSH_SEARCH_SCREENSHOTS, `session-search-${dark ? 'dark' : 'light'}.png`), animations: 'disabled' })
+        }
+        await searchPage.mouse.click(4, 4)
+        await dialog.waitFor({ state: 'hidden' })
+      }
+      await searchPage.setViewportSize({ width: 1280, height: 760 })
+      await searchPage.getByRole('button', { name: 'Open sidebar', exact: true }).waitFor()
+    } finally { await searchPage.close() }
   }, 60_000)
 })

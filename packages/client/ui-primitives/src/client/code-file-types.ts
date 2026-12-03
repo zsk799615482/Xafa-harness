@@ -1,4 +1,4 @@
-/** Code and configuration categories with embedded full-color glyphs. */
+/** Code and configuration categories with original line glyphs. */
 export const CODE_FILE_TYPES = [
   'angular',
   'c',
@@ -50,7 +50,7 @@ export const CODE_FILE_TYPES = [
   'zig',
 ] as const
 
-/** A code or configuration file category with its own full-color square glyph. */
+/** A code or configuration file category with its own square line glyph. */
 export type CodeFileType = typeof CODE_FILE_TYPES[number]
 
 /** Optional project files used by context-sensitive code-icon rules. */

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEventHandler, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
@@ -11,6 +11,7 @@ interface ModalBaseProps {
   onClose: () => void
   title: string
   tone?: 'warning'
+  size?: 'sm' | 'md' | 'lg'
   description?: string
   children?: ReactNode
   footer?: ReactNode
@@ -40,32 +41,41 @@ type ModalProps = ModalBaseProps & (
  * @param props.footer - action row (Cancel / Create).
  * @param props.contentClassName - optional class for a scrollable content region.
  * @param props.backdropBlur - disable when the caller already blurs the page; defaults to true.
+ * @param props.size - width tier: 480px by default, 640px for md, 800px for lg; all fit the available viewport.
  * @param props.shortcutModal - command scope allowed by shortcut owners; unnamed
  * dialogs block application commands unless their owner allows the "other" scope.
  * @param props.headless - render children directly in the card (no default
  * header/close/body chrome); mask, card, Escape, and aria-label remain.
  * @param props.onKeyDownCapture - handle a nested dialog's keys before the document Escape listeners.
- * @returns null when closed; otherwise the overlay tree.
+ * @returns the overlay tree while open or fading out; a closing dialog relinquishes keyboard and pointer input immediately.
  */
 export function Modal({
   open, onClose, title, closeLabel, description, children, footer, className, contentClassName,
-  onKeyDownCapture, headless = false, backdropBlur = true, shortcutModal, tone,
+  onKeyDownCapture, headless = false, backdropBlur = true, shortcutModal, tone, size = 'sm',
 }: ModalProps) {
   const dialog = useRef<HTMLDivElement>(null)
+  const [present, setPresent] = useState(open)
+  if (open && !present) setPresent(true)
   useModalLayer(dialog, open, onClose)
+  useEffect(() => {
+    if (open || !present) return
+    if (!dialog.current?.getAnimations?.().length) { setPresent(false); return }
+    const timer = window.setTimeout(() => { setPresent(false) }, 320)
+    return () => { window.clearTimeout(timer) }
+  }, [open, present])
 
-  if (!open) return null
+  if (!open && !present) return null
 
   return createPortal((
-    <div className={css.root} role="presentation" onKeyDownCapture={onKeyDownCapture}>
+    <div className={css.root} role="presentation" inert={!open} aria-hidden={!open || undefined} data-closing={!open || undefined} onKeyDownCapture={onKeyDownCapture}>
       <div className={css.mask} style={backdropBlur ? undefined : { backdropFilter: 'none' }} aria-hidden="true" onClick={onClose} />
       <div
         ref={dialog}
         tabIndex={-1}
-        data-shortcut-modal={shortcutModal}
+        data-shortcut-modal={open ? shortcutModal : undefined} data-size={size}
         className={clsx(css.dialog, !headless && tone === 'warning' && css.warning, className)}
-        role="dialog"
-        aria-modal="true"
+        role={open ? 'dialog' : undefined}
+        aria-modal={open || undefined}
         aria-label={title}
       >
         {headless

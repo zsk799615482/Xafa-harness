@@ -365,6 +365,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
     unarchiveSession: async (sessionId) => { await uiWorkspace.unarchiveSession(sessionId) },
     createWorkspace: input => workspaces.create(input),
     requestSearch: shortcutControls.search,
+    closeSearchDialog: () => { shortcutControls.setSearchDialogOpen(false) },
     requestAddWorkspace: shortcutControls.add,
     closeAddWorkspace: shortcutControls.closeAdd,
     setDirectoryBusy: shortcutControls.directoryBusy,

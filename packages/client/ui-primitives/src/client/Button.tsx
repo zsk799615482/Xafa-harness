@@ -6,7 +6,7 @@ import clsx from 'clsx'
 import css from './Button.module.css'
 
 /** Visual variant, each backed by its --dsw-alias-button-* token family. */
-export type ButtonVariant = 'primary' | 'ghost' | 'outline' | 'toolbar'
+export type ButtonVariant = 'primary' | 'ghost' | 'outline' | 'toolbar' | 'danger'
 
 type ButtonProps = {
   variant?: ButtonVariant
@@ -18,8 +18,8 @@ type ButtonProps = {
 
 /**
  * Render a button.
- * @param props.variant - visual family (default 'ghost'); outlined buttons use a DPR-aware inset stroke.
- * @param props.size - 'md' 36px control with 12px corners or 'sm' 28px control with 8px corners.
+ * @param props.variant - visual family (default 'ghost'); use 'danger' for destructive actions.
+ * @param props.size - normal 36px, ghost 32px, or compact 28px control.
  * @param props.icon - optional leading 16px icon node.
  * @param ref - native button for focus management and overlay anchors.
  * @returns the button element; native button attributes pass through.
@@ -28,7 +28,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   variant = 'ghost', size = 'md', icon, className, children, ...rest
 }, ref) {
   return (
-    <button ref={ref} type="button" className={clsx(css.button, css[variant], css[size], className)} {...rest}>
+    <button ref={ref} type="button" className={clsx(css.button, css[variant], css[size], icon != null && children == null && css.iconOnly, className)} {...rest}>
       {icon != null && <span className={css.icon}>{icon}</span>}
       {children}
     </button>

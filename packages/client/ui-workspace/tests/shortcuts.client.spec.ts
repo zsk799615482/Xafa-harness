@@ -158,7 +158,7 @@ describe('workspace shortcut ownership', () => {
     expect(b.registry.dispatch(key('KeyN'), { ...context, region: 'terminal' }, consume).status).toBe('handled')
     expect(b.navigation.startSession).toHaveBeenCalledTimes(3)
     b.registry.dispatch(key('KeyK'), context, consume)
-    expect(b.controls.state.getSnapshot().searchRequest).toBe(1)
+    expect(b.controls.state.getSnapshot()).toMatchObject({ searchDialogOpen: true, searchRequest: 0 })
     b.registry.dispatch(key('KeyO'), context, consume)
     expect(b.controls.state.getSnapshot().addRequested).toBe(true)
     b.controls.closeAdd()

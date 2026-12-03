@@ -94,7 +94,7 @@ describe('FileTypeIcon', () => {
     expect(svg).not.toBeNull()
     expect(svg.getAttribute('aria-hidden')).toBe('true')
     expect(svg.classList.contains(css.icon!)).toBe(true)
-    expect(svg.classList.contains(css[type]!)).toBe(true)
+    expect(svg.getAttribute('data-file-type')).toBe(type)
     const markup = container.innerHTML
     expect(markup).not.toMatch(/#[0-9a-fA-F]{3,8}/)
     const paints = [...container.querySelectorAll('[fill], [stroke]')].flatMap(node =>
@@ -106,23 +106,12 @@ describe('FileTypeIcon', () => {
     ].includes(value))).toBe(true)
   })
 
-  it.each(types)('%s uses a solid sheet fill', (type) => {
-    const { container } = render(<FileTypeIcon kind={type} />)
-    const sheet = container.querySelector('svg > path')!
-    expect(sheet.getAttribute('fill')).toBe('currentColor')
-    expect(sheet.getAttribute('fill-opacity')).toBeNull()
-  })
-
-  it('uses white marks and fold for coloured sheets, with a darker grey fold for other', () => {
-    const coloured = render(<FileTypeIcon kind="pdf" />).container
-    expect(coloured.querySelector('[data-file-type-mark]')?.getAttribute('color'))
-      .toBe('var(--dsw-static-neutral-00)')
-    expect(coloured.querySelector('svg > path:nth-of-type(2)')?.getAttribute('fill'))
-      .toBe('var(--dsw-static-neutral-00)')
-
-    const other = render(<FileTypeIcon kind="other" />).container
-    expect(other.querySelector('svg > path:nth-of-type(2)')?.getAttribute('fill'))
-      .toBe('var(--dsw-static-neutral-400)')
+  it.each(types)('%s has an unfilled rounded file frame', (type) => {
+    const svg = render(<FileTypeIcon kind={type} />).container.querySelector('svg')!
+    expect(svg.getAttribute('fill')).toBe('none')
+    expect(svg.getAttribute('stroke-linecap')).toBe('round')
+    expect(svg.querySelector('path')!.getAttribute('class')).toBe(css.frame)
+    expect(svg.querySelector('[fill], [transform]')).toBeNull()
   })
 
   it('draws one distinct glyph for every category', () => {
@@ -131,32 +120,6 @@ describe('FileTypeIcon', () => {
       return [...container.querySelectorAll('path')].map(path => path.getAttribute('d')).join('|')
     })
     expect(new Set(paths).size).toBe(types.length)
-  })
-
-  it.each(['folder', 'html', 'image', 'video'] as const)(
-    'enlarges the %s center mark without scaling the file shell',
-    (type) => {
-      const { container } = render(<FileTypeIcon kind={type} />)
-      expect(container.querySelector('[data-file-type-mark]')?.getAttribute('transform')).toContain('scale(1.12)')
-      expect(container.querySelector('svg > path')?.getAttribute('transform')).toBeNull()
-    },
-  )
-
-  it.each(['markdown', 'pdf', 'ppt', 'word'] as const)(
-    'gives the %s center mark the larger emphasis scale',
-    (type) => {
-      const { container } = render(<FileTypeIcon kind={type} />)
-      expect(container.querySelector('[data-file-type-mark]')?.getAttribute('transform')).toContain('scale(1.22)')
-      expect(container.querySelector('svg > path')?.getAttribute('transform')).toBeNull()
-    },
-  )
-
-  it('uses the supplied unscaled 1.2px table grid for spreadsheet files', () => {
-    const { container } = render(<FileTypeIcon kind="excel" />)
-    const mark = container.querySelector('[data-file-type-mark]')
-    expect(mark?.getAttribute('transform')).toBeNull()
-    expect(mark?.querySelector('path')?.getAttribute('stroke')).toBe('currentColor')
-    expect(mark?.querySelector('path')?.getAttribute('stroke-width')).toBe('1.2')
   })
 
   it('keeps the generic file glyph without an invented center mark', () => {

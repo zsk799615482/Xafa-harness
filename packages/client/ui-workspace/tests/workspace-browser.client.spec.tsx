@@ -126,6 +126,7 @@ function mount(overrides: Partial<WorkspaceBrowserProps> = {}) {
     useShortcuts: select => select([]),
     useWorkspaceShortcuts: bindSnapshotSelector(controls.state),
     requestSearch: controls.search,
+    closeSearchDialog: () => { controls.setSearchDialogOpen(false) },
     requestAddWorkspace: controls.add,
     closeAddWorkspace: controls.closeAdd,
     setDirectoryBusy: controls.directoryBusy,
@@ -2016,6 +2017,19 @@ describe('WorkspaceBrowser', () => {
     expect(screen.getByRole('button', { name: '搜索会话' }).getAttribute('aria-expanded')).toBe('false')
     act(() => { controls.search() })
     expect(screen.getByRole('button', { name: '搜索会话' }).getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('opens a matching Session from the shortcut dialog without expanding the rail', () => {
+    const browser = mount({ wide: false, useSessions: hook(sessionState([summary('Atlas notes', 20)])) })
+    act(() => { browser.controls.setSearchDialogOpen(true) })
+    const dialog = screen.getByRole('dialog', { name: '搜索会话' })
+    const input = within(dialog).getByRole('textbox')
+    expect(document.activeElement).toBe(input)
+    fireEvent.change(input, { target: { value: 'Atlas' } })
+    fireEvent.click(within(dialog).getByRole('treeitem', { name: /Atlas notes/i }))
+    expect(browser.props.open).toHaveBeenCalledWith('Atlas notes')
+    expect(browser.props.expandSidebar).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog', { name: '搜索会话' })).toBeNull()
   })
 
   it('expands an inert drawer with retained wide content before focusing search', () => {

@@ -11,8 +11,7 @@ import type { IconProps } from './props.ts'
 export type { IconProps } from './props.ts'
 export { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE, ICON_SYMBOLS, type IconSymbolId } from './artwork.ts'
 
-/** Shared shield contour used by composite icons outside this module. */
-export const SHIELD_OUTLINE_PATH = 'M6.80132 2.14853C7.70663 1.80917 8.70422 1.80919 9.60952 2.14859L14.1296 3.84317V7.11961C14.1296 11.6089 10.7615 13.5975 8.20543 14.5779C5.64931 13.5975 2.28052 11.6089 2.28052 7.11961V3.84317L6.80132 2.14853Z'
+export { SHIELD_OUTLINE_PATH } from './artwork.ts'
 
 function productIcon(glyph: IconGlyph, weight: IconWeight): (props: IconProps) => React.JSX.Element {
   const { size: defaultSize, aspect: [width, height] = [1, 1] }: { size: number; aspect?: readonly [number, number] } = ICON_ARTWORK[glyph]
@@ -24,637 +23,637 @@ function productIcon(glyph: IconGlyph, weight: IconWeight): (props: IconProps) =
   )
 }
 
-/** Regular one-pixel IconLayersOutline artwork. */
+/** Regular theme slot for the layers-outline glyph. */
 export const IconLayersOutlineRegular = productIcon('layers-outline', 'regular')
 
-/** Medium IconLayersOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the layers-outline glyph. */
 export const IconLayersOutlineMedium = productIcon('layers-outline', 'medium')
 
-/** Regular one-pixel IconNewChatOutline artwork. */
+/** Regular theme slot for the new-chat-outline glyph. */
 export const IconNewChatOutlineRegular = productIcon('new-chat-outline', 'regular')
 
-/** Medium IconNewChatOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the new-chat-outline glyph. */
 export const IconNewChatOutlineMedium = productIcon('new-chat-outline', 'medium')
 
-/** Regular one-pixel IconSearchOutline artwork. */
+/** Regular theme slot for the search-outline glyph. */
 export const IconSearchOutlineRegular = productIcon('search-outline', 'regular')
 
-/** Medium IconSearchOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the search-outline glyph. */
 export const IconSearchOutlineMedium = productIcon('search-outline', 'medium')
 
-/** Regular one-pixel IconEyeOutline artwork. */
+/** Regular theme slot for the eye-outline glyph. */
 export const IconEyeOutlineRegular = productIcon('eye-outline', 'regular')
 
-/** Medium IconEyeOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the eye-outline glyph. */
 export const IconEyeOutlineMedium = productIcon('eye-outline', 'medium')
 
-/** Regular one-pixel IconEyeOffOutline artwork. */
+/** Regular theme slot for the eye-off-outline glyph. */
 export const IconEyeOffOutlineRegular = productIcon('eye-off-outline', 'regular')
 
-/** Medium IconEyeOffOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the eye-off-outline glyph. */
 export const IconEyeOffOutlineMedium = productIcon('eye-off-outline', 'medium')
 
-/** Regular one-pixel IconGlobeOutline artwork. */
+/** Regular theme slot for the globe-outline glyph. */
 export const IconGlobeOutlineRegular = productIcon('globe-outline', 'regular')
 
-/** Medium IconGlobeOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the globe-outline glyph. */
 export const IconGlobeOutlineMedium = productIcon('globe-outline', 'medium')
 
-/** Regular one-pixel IconSettingsOutline artwork. */
+/** Regular theme slot for the settings-outline glyph. */
 export const IconSettingsOutlineRegular = productIcon('settings-outline', 'regular')
 
-/** Medium IconSettingsOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the settings-outline glyph. */
 export const IconSettingsOutlineMedium = productIcon('settings-outline', 'medium')
 
-/** Regular one-pixel IconPanelLeftOutline artwork. */
+/** Regular theme slot for the panel-left-outline glyph. */
 export const IconPanelLeftOutlineRegular = productIcon('panel-left-outline', 'regular')
 
-/** Medium IconPanelLeftOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the panel-left-outline glyph. */
 export const IconPanelLeftOutlineMedium = productIcon('panel-left-outline', 'medium')
 
-/** Regular IconEllipsisOutline artwork; its fill-only geometry is weight-independent. */
+/** Regular theme slot for the ellipsis-outline glyph. */
 export const IconEllipsisOutlineRegular = productIcon('ellipsis-outline', 'regular')
 
-/** Medium IconEllipsisOutline artwork; it matches Regular because the geometry is fill-only. */
+/** Medium theme slot for the ellipsis-outline glyph. */
 export const IconEllipsisOutlineMedium = productIcon('ellipsis-outline', 'medium')
 
-/** Regular one-pixel IconPlusOutline artwork. */
+/** Regular theme slot for the plus-outline glyph. */
 export const IconPlusOutlineRegular = productIcon('plus-outline', 'regular')
 
-/** Medium IconPlusOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the plus-outline glyph. */
 export const IconPlusOutlineMedium = productIcon('plus-outline', 'medium')
 
-/** Regular one-pixel IconCheckOutline artwork. */
+/** Regular theme slot for the check-outline glyph. */
 export const IconCheckOutlineRegular = productIcon('check-outline', 'regular')
 
-/** Medium IconCheckOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the check-outline glyph. */
 export const IconCheckOutlineMedium = productIcon('check-outline', 'medium')
 
-/** Closed envelope with an unread dot, using the regular product stroke. */
+/** Regular theme slot for the mail-unread-outline glyph. */
 export const IconMailUnreadOutlineRegular = productIcon('mail-unread-outline', 'regular')
 
-/** Closed envelope with an unread dot, using the medium product stroke. */
+/** Medium theme slot for the mail-unread-outline glyph. */
 export const IconMailUnreadOutlineMedium = productIcon('mail-unread-outline', 'medium')
 
-/** Open envelope for read content, using the regular product stroke. */
+/** Regular theme slot for the mail-read-outline glyph. */
 export const IconMailReadOutlineRegular = productIcon('mail-read-outline', 'regular')
 
-/** Open envelope for read content, using the medium product stroke. */
+/** Medium theme slot for the mail-read-outline glyph. */
 export const IconMailReadOutlineMedium = productIcon('mail-read-outline', 'medium')
 
-/** Regular one-pixel IconBranchOutline artwork. */
+/** Regular theme slot for the branch-outline glyph. */
 export const IconBranchOutlineRegular = productIcon('branch-outline', 'regular')
 
-/** Medium IconBranchOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the branch-outline glyph. */
 export const IconBranchOutlineMedium = productIcon('branch-outline', 'medium')
 
-/** Regular one-pixel IconChevronDownOutline artwork. */
+/** Regular theme slot for the chevron-down-outline glyph. */
 export const IconChevronDownOutlineRegular = productIcon('chevron-down-outline', 'regular')
 
-/** Medium IconChevronDownOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the chevron-down-outline glyph. */
 export const IconChevronDownOutlineMedium = productIcon('chevron-down-outline', 'medium')
 
-/** Regular one-pixel IconChevronLeftOutline artwork. */
+/** Regular theme slot for the chevron-left-outline glyph. */
 export const IconChevronLeftOutlineRegular = productIcon('chevron-left-outline', 'regular')
 
-/** Medium IconChevronLeftOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the chevron-left-outline glyph. */
 export const IconChevronLeftOutlineMedium = productIcon('chevron-left-outline', 'medium')
 
-/** Regular one-pixel IconChevronRightOutline artwork. */
+/** Regular theme slot for the chevron-right-outline glyph. */
 export const IconChevronRightOutlineRegular = productIcon('chevron-right-outline', 'regular')
 
-/** Medium IconChevronRightOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the chevron-right-outline glyph. */
 export const IconChevronRightOutlineMedium = productIcon('chevron-right-outline', 'medium')
 
-/** Regular IconTriangleRightFill artwork; its fill-only geometry is weight-independent. */
+/** Regular theme slot for the triangle-right-fill glyph. */
 export const IconTriangleRightFillRegular = productIcon('triangle-right-fill', 'regular')
 
-/** Medium IconTriangleRightFill artwork; it matches Regular because the geometry is fill-only. */
+/** Medium theme slot for the triangle-right-fill glyph. */
 export const IconTriangleRightFillMedium = productIcon('triangle-right-fill', 'medium')
 
-/** Regular one-pixel IconChevronUpOutline artwork. */
+/** Regular theme slot for the chevron-up-outline glyph. */
 export const IconChevronUpOutlineRegular = productIcon('chevron-up-outline', 'regular')
 
-/** Medium IconChevronUpOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the chevron-up-outline glyph. */
 export const IconChevronUpOutlineMedium = productIcon('chevron-up-outline', 'medium')
 
-/** Regular one-pixel IconCloseOutline artwork. */
+/** Regular theme slot for the close-outline glyph. */
 export const IconCloseOutlineRegular = productIcon('close-outline', 'regular')
 
-/** Medium IconCloseOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the close-outline glyph. */
 export const IconCloseOutlineMedium = productIcon('close-outline', 'medium')
 
-/** Regular one-pixel IconCloseFill artwork. */
+/** Regular theme slot for the close-fill glyph. */
 export const IconCloseFillRegular = productIcon('close-fill', 'regular')
 
-/** Medium IconCloseFill artwork with a 1.3px stroke. */
+/** Medium theme slot for the close-fill glyph. */
 export const IconCloseFillMedium = productIcon('close-fill', 'medium')
 
-/** Regular IconCloseCircleFill artwork (cross knocked out of a filled disc); its fill-only geometry is weight-independent. */
+/** Regular theme slot for the close-circle-fill glyph. */
 export const IconCloseCircleFillRegular = productIcon('close-circle-fill', 'regular')
 
-/** Medium IconCloseCircleFill artwork; it matches Regular because the geometry is fill-only. */
+/** Medium theme slot for the close-circle-fill glyph. */
 export const IconCloseCircleFillMedium = productIcon('close-circle-fill', 'medium')
 
-/** Regular one-pixel IconCopyOutline artwork. */
+/** Regular theme slot for the copy-outline glyph. */
 export const IconCopyOutlineRegular = productIcon('copy-outline', 'regular')
 
-/** Medium IconCopyOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the copy-outline glyph. */
 export const IconCopyOutlineMedium = productIcon('copy-outline', 'medium')
 
-/** Regular one-pixel IconRefreshOutline artwork. */
+/** Regular theme slot for the refresh-outline glyph. */
 export const IconRefreshOutlineRegular = productIcon('refresh-outline', 'regular')
 
-/** Medium IconRefreshOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the refresh-outline glyph. */
 export const IconRefreshOutlineMedium = productIcon('refresh-outline', 'medium')
 
-/** Regular one-pixel IconLikeOutline artwork. */
+/** Regular theme slot for the like-outline glyph. */
 export const IconLikeOutlineRegular = productIcon('like-outline', 'regular')
 
-/** Medium IconLikeOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the like-outline glyph. */
 export const IconLikeOutlineMedium = productIcon('like-outline', 'medium')
 
-/** Regular one-pixel IconLikeFill artwork. */
+/** Regular theme slot for the like-fill glyph. */
 export const IconLikeFillRegular = productIcon('like-fill', 'regular')
 
-/** Medium IconLikeFill artwork with a 1.3px stroke. */
+/** Medium theme slot for the like-fill glyph. */
 export const IconLikeFillMedium = productIcon('like-fill', 'medium')
 
-/** Regular one-pixel IconDislikeOutline artwork. */
+/** Regular theme slot for the dislike-outline glyph. */
 export const IconDislikeOutlineRegular = productIcon('dislike-outline', 'regular')
 
-/** Medium IconDislikeOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the dislike-outline glyph. */
 export const IconDislikeOutlineMedium = productIcon('dislike-outline', 'medium')
 
-/** Regular one-pixel IconDislikeFill artwork. */
+/** Regular theme slot for the dislike-fill glyph. */
 export const IconDislikeFillRegular = productIcon('dislike-fill', 'regular')
 
-/** Medium IconDislikeFill artwork with a 1.3px stroke. */
+/** Medium theme slot for the dislike-fill glyph. */
 export const IconDislikeFillMedium = productIcon('dislike-fill', 'medium')
 
-/** Regular one-pixel IconShareOutline artwork. */
+/** Regular theme slot for the share-outline glyph. */
 export const IconShareOutlineRegular = productIcon('share-outline', 'regular')
 
-/** Medium IconShareOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the share-outline glyph. */
 export const IconShareOutlineMedium = productIcon('share-outline', 'medium')
 
-/** Regular one-pixel IconDeliverDoc artwork. */
+/** Regular theme slot for the deliver-doc glyph. */
 export const IconDeliverDocRegular = productIcon('deliver-doc', 'regular')
 
-/** Medium IconDeliverDoc artwork with a 1.3px stroke. */
+/** Medium theme slot for the deliver-doc glyph. */
 export const IconDeliverDocMedium = productIcon('deliver-doc', 'medium')
 
-/** Regular one-pixel IconEditOutline artwork. */
+/** Regular theme slot for the edit-outline glyph. */
 export const IconEditOutlineRegular = productIcon('edit-outline', 'regular')
 
-/** Medium IconEditOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the edit-outline glyph. */
 export const IconEditOutlineMedium = productIcon('edit-outline', 'medium')
 
-/** Regular one-pixel IconThinkOutline artwork. */
+/** Regular theme slot for the think-outline glyph. */
 export const IconThinkOutlineRegular = productIcon('think-outline', 'regular')
 
-/** Medium IconThinkOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the think-outline glyph. */
 export const IconThinkOutlineMedium = productIcon('think-outline', 'medium')
 
-/** Regular one-pixel IconAgentPresetOutline artwork. */
+/** Regular theme slot for the agent-preset-outline glyph. */
 export const IconAgentPresetOutlineRegular = productIcon('agent-preset-outline', 'regular')
 
-/** Medium IconAgentPresetOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the agent-preset-outline glyph. */
 export const IconAgentPresetOutlineMedium = productIcon('agent-preset-outline', 'medium')
 
-/** Regular one-pixel IconHubOutline artwork: a central node wired to three satellite nodes. */
+/** Regular theme slot for the hub-outline glyph. */
 export const IconHubOutlineRegular = productIcon('hub-outline', 'regular')
 
-/** Medium IconHubOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the hub-outline glyph. */
 export const IconHubOutlineMedium = productIcon('hub-outline', 'medium')
 
-/** Regular one-pixel IconBrowseOutline artwork. */
+/** Regular theme slot for the browse-outline glyph. */
 export const IconBrowseOutlineRegular = productIcon('browse-outline', 'regular')
 
-/** Medium IconBrowseOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the browse-outline glyph. */
 export const IconBrowseOutlineMedium = productIcon('browse-outline', 'medium')
 
-/** Regular one-pixel IconContextInjectionOutline artwork. */
+/** Regular theme slot for the context-injection-outline glyph. */
 export const IconContextInjectionOutlineRegular = productIcon('context-injection-outline', 'regular')
 
-/** Medium IconContextInjectionOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the context-injection-outline glyph. */
 export const IconContextInjectionOutlineMedium = productIcon('context-injection-outline', 'medium')
 
-/** Regular one-pixel IconLinkOutline artwork. */
+/** Regular theme slot for the link-outline glyph. */
 export const IconLinkOutlineRegular = productIcon('link-outline', 'regular')
 
-/** Medium IconLinkOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the link-outline glyph. */
 export const IconLinkOutlineMedium = productIcon('link-outline', 'medium')
 
-/** Regular one-pixel IconRightUpOutline artwork. */
+/** Regular theme slot for the right-up-outline glyph. */
 export const IconRightUpOutlineRegular = productIcon('right-up-outline', 'regular')
 
-/** Medium IconRightUpOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the right-up-outline glyph. */
 export const IconRightUpOutlineMedium = productIcon('right-up-outline', 'medium')
 
-/** Regular one-pixel IconEnhanceOutline artwork. */
+/** Regular theme slot for the enhance-outline glyph. */
 export const IconEnhanceOutlineRegular = productIcon('enhance-outline', 'regular')
 
-/** Medium IconEnhanceOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the enhance-outline glyph. */
 export const IconEnhanceOutlineMedium = productIcon('enhance-outline', 'medium')
 
-/** Regular one-pixel IconTrashOutline artwork. */
+/** Regular theme slot for the trash-outline glyph. */
 export const IconTrashOutlineRegular = productIcon('trash-outline', 'regular')
 
-/** Medium IconTrashOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the trash-outline glyph. */
 export const IconTrashOutlineMedium = productIcon('trash-outline', 'medium')
 
-/** Regular one-pixel IconWarningOutline artwork. */
+/** Regular theme slot for the warning-outline glyph. */
 export const IconWarningOutlineRegular = productIcon('warning-outline', 'regular')
 
-/** Medium IconWarningOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the warning-outline glyph. */
 export const IconWarningOutlineMedium = productIcon('warning-outline', 'medium')
 
-/** Regular one-pixel IconCheckCircleFill artwork. */
+/** Regular theme slot for the check-circle-fill glyph. */
 export const IconCheckCircleFillRegular = productIcon('check-circle-fill', 'regular')
 
-/** Medium IconCheckCircleFill artwork with a fixed 1.3px stroke. */
+/** Medium theme slot for the check-circle-fill glyph. */
 export const IconCheckCircleFillMedium = productIcon('check-circle-fill', 'medium')
 
-/** Regular rounded warning triangle with an exclamation mark. */
+/** Regular theme slot for the warning-triangle-outline glyph. */
 export const IconWarningTriangleOutlineRegular = productIcon('warning-triangle-outline', 'regular')
 
-/** Medium rounded warning triangle with an exclamation mark. */
+/** Medium theme slot for the warning-triangle-outline glyph. */
 export const IconWarningTriangleOutlineMedium = productIcon('warning-triangle-outline', 'medium')
 
-/** Regular one-pixel IconUserOutline artwork. */
+/** Regular theme slot for the user-outline glyph. */
 export const IconUserOutlineRegular = productIcon('user-outline', 'regular')
 
-/** Medium IconUserOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the user-outline glyph. */
 export const IconUserOutlineMedium = productIcon('user-outline', 'medium')
 
-/** Regular one-pixel IconUsersOutline artwork: a front person with a second person behind. */
+/** Regular theme slot for the users-outline glyph. */
 export const IconUsersOutlineRegular = productIcon('users-outline', 'regular')
 
-/** Medium IconUsersOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the users-outline glyph. */
 export const IconUsersOutlineMedium = productIcon('users-outline', 'medium')
 
-/** Regular one-pixel IconPaperPlaneOutline artwork. */
+/** Regular theme slot for the paper-plane-outline glyph. */
 export const IconPaperPlaneOutlineRegular = productIcon('paper-plane-outline', 'regular')
 
-/** Medium IconPaperPlaneOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the paper-plane-outline glyph. */
 export const IconPaperPlaneOutlineMedium = productIcon('paper-plane-outline', 'medium')
 
-/** Regular IconStopFill artwork; its fill-only geometry is weight-independent. */
+/** Regular theme slot for the stop-fill glyph. */
 export const IconStopFillRegular = productIcon('stop-fill', 'regular')
 
-/** Medium IconStopFill artwork; it matches Regular because the geometry is fill-only. */
+/** Medium theme slot for the stop-fill glyph. */
 export const IconStopFillMedium = productIcon('stop-fill', 'medium')
 
-/** Regular one-pixel IconPaperclipOutline artwork. */
+/** Regular theme slot for the paperclip-outline glyph. */
 export const IconPaperclipOutlineRegular = productIcon('paperclip-outline', 'regular')
 
-/** Medium IconPaperclipOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the paperclip-outline glyph. */
 export const IconPaperclipOutlineMedium = productIcon('paperclip-outline', 'medium')
 
-/** Regular one-pixel IconLoadingOutline artwork. */
+/** Regular theme slot for the loading-outline glyph. */
 export const IconLoadingOutlineRegular = productIcon('loading-outline', 'regular')
 
-/** Medium IconLoadingOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the loading-outline glyph. */
 export const IconLoadingOutlineMedium = productIcon('loading-outline', 'medium')
 
-/** Regular one-pixel IconDownloadOutline artwork. */
+/** Regular theme slot for the download-outline glyph. */
 export const IconDownloadOutlineRegular = productIcon('download-outline', 'regular')
 
-/** Medium IconDownloadOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the download-outline glyph. */
 export const IconDownloadOutlineMedium = productIcon('download-outline', 'medium')
 
-/** Regular one-pixel IconUploadOutline artwork: the download tray with the arrow pointing up. */
+/** Regular theme slot for the upload-outline glyph. */
 export const IconUploadOutlineRegular = productIcon('upload-outline', 'regular')
 
-/** Medium IconUploadOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the upload-outline glyph. */
 export const IconUploadOutlineMedium = productIcon('upload-outline', 'medium')
 
-/** Regular one-pixel IconPlayOutline artwork. */
+/** Regular theme slot for the play-outline glyph. */
 export const IconPlayOutlineRegular = productIcon('play-outline', 'regular')
 
-/** Medium IconPlayOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the play-outline glyph. */
 export const IconPlayOutlineMedium = productIcon('play-outline', 'medium')
 
-/** Regular one-pixel IconPauseOutline artwork. */
+/** Regular theme slot for the pause-outline glyph. */
 export const IconPauseOutlineRegular = productIcon('pause-outline', 'regular')
 
-/** Medium IconPauseOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the pause-outline glyph. */
 export const IconPauseOutlineMedium = productIcon('pause-outline', 'medium')
 
-/** Regular one-pixel IconSpeakerOutline artwork. */
+/** Regular theme slot for the speaker-outline glyph. */
 export const IconSpeakerOutlineRegular = productIcon('speaker-outline', 'regular')
 
-/** Medium IconSpeakerOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the speaker-outline glyph. */
 export const IconSpeakerOutlineMedium = productIcon('speaker-outline', 'medium')
 
-/** Regular one-pixel IconFullscreenOutline artwork. */
+/** Regular theme slot for the fullscreen-outline glyph. */
 export const IconFullscreenOutlineRegular = productIcon('fullscreen-outline', 'regular')
 
-/** Medium IconFullscreenOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the fullscreen-outline glyph. */
 export const IconFullscreenOutlineMedium = productIcon('fullscreen-outline', 'medium')
 
-/** Regular one-pixel IconCodeOutline artwork. */
+/** Regular theme slot for the code-outline glyph. */
 export const IconCodeOutlineRegular = productIcon('code-outline', 'regular')
 
-/** Medium IconCodeOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the code-outline glyph. */
 export const IconCodeOutlineMedium = productIcon('code-outline', 'medium')
 
-/** Regular one-pixel IconCordisPluginOutline artwork. */
+/** Regular theme slot for the cordis-plugin-outline glyph. */
 export const IconCordisPluginOutlineRegular = productIcon('cordis-plugin-outline', 'regular')
 
-/** Medium IconCordisPluginOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the cordis-plugin-outline glyph. */
 export const IconCordisPluginOutlineMedium = productIcon('cordis-plugin-outline', 'medium')
 
-/** Regular one-pixel IconApiOutline artwork. */
+/** Regular theme slot for the api-outline glyph. */
 export const IconApiOutlineRegular = productIcon('api-outline', 'regular')
 
-/** Medium IconApiOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the api-outline glyph. */
 export const IconApiOutlineMedium = productIcon('api-outline', 'medium')
 
-/** Regular one-pixel IconPersonalizationOutline artwork. */
+/** Regular theme slot for the personalization-outline glyph. */
 export const IconPersonalizationOutlineRegular = productIcon('personalization-outline', 'regular')
 
-/** Medium IconPersonalizationOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the personalization-outline glyph. */
 export const IconPersonalizationOutlineMedium = productIcon('personalization-outline', 'medium')
 
-/** Regular one-pixel IconProjectAddOutline artwork. */
+/** Regular theme slot for the project-add-outline glyph. */
 export const IconProjectAddOutlineRegular = productIcon('project-add-outline', 'regular')
 
-/** Medium IconProjectAddOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the project-add-outline glyph. */
 export const IconProjectAddOutlineMedium = productIcon('project-add-outline', 'medium')
 
-/** Regular one-pixel IconFolderOpenOutline artwork. */
+/** Regular theme slot for the folder-open-outline glyph. */
 export const IconFolderOpenOutlineRegular = productIcon('folder-open-outline', 'regular')
 
-/** Medium IconFolderOpenOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the folder-open-outline glyph. */
 export const IconFolderOpenOutlineMedium = productIcon('folder-open-outline', 'medium')
 
-/** Regular IconFolderOpen artwork; its fill-only geometry is weight-independent. */
+/** Regular theme slot for the folder-open glyph. */
 export const IconFolderOpenRegular = productIcon('folder-open', 'regular')
 
-/** Medium IconFolderOpen artwork; it matches Regular because the geometry is fill-only. */
+/** Medium theme slot for the folder-open glyph. */
 export const IconFolderOpenMedium = productIcon('folder-open', 'medium')
 
-/** Regular one-pixel IconFolderClose artwork. */
+/** Regular theme slot for the folder-close glyph. */
 export const IconFolderCloseRegular = productIcon('folder-close', 'regular')
 
-/** Medium IconFolderClose artwork with a 1.3px stroke. */
+/** Medium theme slot for the folder-close glyph. */
 export const IconFolderCloseMedium = productIcon('folder-close', 'medium')
 
-/** Regular one-pixel IconTreeCorner artwork. */
+/** Regular theme slot for the tree-corner glyph. */
 export const IconTreeCornerRegular = productIcon('tree-corner', 'regular')
 
-/** Medium IconTreeCorner artwork with a 1.3px stroke. */
+/** Medium theme slot for the tree-corner glyph. */
 export const IconTreeCornerMedium = productIcon('tree-corner', 'medium')
 
-/** Regular one-pixel IconLightOutline artwork. */
+/** Regular theme slot for the light-outline glyph. */
 export const IconLightOutlineRegular = productIcon('light-outline', 'regular')
 
-/** Medium IconLightOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the light-outline glyph. */
 export const IconLightOutlineMedium = productIcon('light-outline', 'medium')
 
-/** Regular one-pixel IconDarkOutline artwork. */
+/** Regular theme slot for the dark-outline glyph. */
 export const IconDarkOutlineRegular = productIcon('dark-outline', 'regular')
 
-/** Medium IconDarkOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the dark-outline glyph. */
 export const IconDarkOutlineMedium = productIcon('dark-outline', 'medium')
 
-/** Regular one-pixel IconFollowsystemOutline artwork. */
+/** Regular theme slot for the followsystem-outline glyph. */
 export const IconFollowsystemOutlineRegular = productIcon('followsystem-outline', 'regular')
 
-/** Medium IconFollowsystemOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the followsystem-outline glyph. */
 export const IconFollowsystemOutlineMedium = productIcon('followsystem-outline', 'medium')
 
-/** Regular one-pixel IconDataOutline artwork. */
+/** Regular theme slot for the data-outline glyph. */
 export const IconDataOutlineRegular = productIcon('data-outline', 'regular')
 
-/** Medium IconDataOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the data-outline glyph. */
 export const IconDataOutlineMedium = productIcon('data-outline', 'medium')
 
-/** Regular one-pixel IconDatabaseOutline artwork. */
+/** Regular theme slot for the database-outline glyph. */
 export const IconDatabaseOutlineRegular = productIcon('database-outline', 'regular')
 
-/** Medium IconDatabaseOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the database-outline glyph. */
 export const IconDatabaseOutlineMedium = productIcon('database-outline', 'medium')
 
-/** Regular one-pixel IconClockOutline artwork. */
+/** Regular theme slot for the clock-outline glyph. */
 export const IconClockOutlineRegular = productIcon('clock-outline', 'regular')
 
-/** Medium IconClockOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the clock-outline glyph. */
 export const IconClockOutlineMedium = productIcon('clock-outline', 'medium')
 
-/** Regular one-pixel IconGaugeOutline artwork. */
+/** Regular theme slot for the gauge-outline glyph. */
 export const IconGaugeOutlineRegular = productIcon('gauge-outline', 'regular')
 
-/** Medium IconGaugeOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the gauge-outline glyph. */
 export const IconGaugeOutlineMedium = productIcon('gauge-outline', 'medium')
 
-/** Regular one-pixel IconSendOutline artwork. */
+/** Regular theme slot for the send-outline glyph. */
 export const IconSendOutlineRegular = productIcon('send-outline', 'regular')
 
-/** Medium IconSendOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the send-outline glyph. */
 export const IconSendOutlineMedium = productIcon('send-outline', 'medium')
 
-/** Regular one-pixel IconQueueOutline artwork. */
+/** Regular theme slot for the queue-outline glyph. */
 export const IconQueueOutlineRegular = productIcon('queue-outline', 'regular')
 
-/** Medium IconQueueOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the queue-outline glyph. */
 export const IconQueueOutlineMedium = productIcon('queue-outline', 'medium')
 
-/** Regular one-pixel IconChecklistOutline artwork. */
+/** Regular theme slot for the checklist-outline glyph. */
 export const IconChecklistOutlineRegular = productIcon('checklist-outline', 'regular')
 
-/** Medium IconChecklistOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the checklist-outline glyph. */
 export const IconChecklistOutlineMedium = productIcon('checklist-outline', 'medium')
 
-/** Regular one-pixel IconListPenOutline artwork. */
+/** Regular theme slot for the list-pen-outline glyph. */
 export const IconListPenOutlineRegular = productIcon('list-pen-outline', 'regular')
 
-/** Medium IconListPenOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the list-pen-outline glyph. */
 export const IconListPenOutlineMedium = productIcon('list-pen-outline', 'medium')
 
-/** Regular one-pixel IconFilesDiffOutline artwork. */
+/** Regular theme slot for the files-diff-outline glyph. */
 export const IconFilesDiffOutlineRegular = productIcon('files-diff-outline', 'regular')
 
-/** Medium IconFilesDiffOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the files-diff-outline glyph. */
 export const IconFilesDiffOutlineMedium = productIcon('files-diff-outline', 'medium')
 
-/** Regular one-pixel IconGoalOutline artwork. */
+/** Regular theme slot for the goal-outline glyph. */
 export const IconGoalOutlineRegular = productIcon('goal-outline', 'regular')
 
-/** Medium IconGoalOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the goal-outline glyph. */
 export const IconGoalOutlineMedium = productIcon('goal-outline', 'medium')
 
-/** Regular one-pixel IconSparkle artwork. */
+/** Regular theme slot for the sparkle glyph. */
 export const IconSparkleRegular = productIcon('sparkle', 'regular')
 
-/** Medium IconSparkle artwork with a 1.3px stroke. */
+/** Medium theme slot for the sparkle glyph. */
 export const IconSparkleMedium = productIcon('sparkle', 'medium')
 
-/** Regular one-pixel IconInspectOutline artwork. */
+/** Regular theme slot for the inspect-outline glyph. */
 export const IconInspectOutlineRegular = productIcon('inspect-outline', 'regular')
 
-/** Medium IconInspectOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the inspect-outline glyph. */
 export const IconInspectOutlineMedium = productIcon('inspect-outline', 'medium')
 
-/** Regular one-pixel IconSkillOutline artwork. */
+/** Regular theme slot for the skill-outline glyph. */
 export const IconSkillOutlineRegular = productIcon('skill-outline', 'regular')
 
-/** Medium IconSkillOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the skill-outline glyph. */
 export const IconSkillOutlineMedium = productIcon('skill-outline', 'medium')
 
-/** Regular one-pixel IconQuestionOutline artwork. */
+/** Regular theme slot for the question-outline glyph. */
 export const IconQuestionOutlineRegular = productIcon('question-outline', 'regular')
 
-/** Medium IconQuestionOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the question-outline glyph. */
 export const IconQuestionOutlineMedium = productIcon('question-outline', 'medium')
 
-/** Regular one-pixel IconInfoOutline artwork. */
+/** Regular theme slot for the info-outline glyph. */
 export const IconInfoOutlineRegular = productIcon('info-outline', 'regular')
 
-/** Medium IconInfoOutline artwork with a fixed 1.3px stroke. */
+/** Medium theme slot for the info-outline glyph. */
 export const IconInfoOutlineMedium = productIcon('info-outline', 'medium')
 
-/** Regular one-pixel plugin pinwheel artwork. */
+/** Regular theme slot for the plugin-pinwheel-outline glyph. */
 export const IconPluginPinwheelOutlineRegular = productIcon('plugin-pinwheel-outline', 'regular')
 
-/** Medium plugin pinwheel artwork with a 1.3px stroke. */
+/** Medium theme slot for the plugin-pinwheel-outline glyph. */
 export const IconPluginPinwheelOutlineMedium = productIcon('plugin-pinwheel-outline', 'medium')
 
-/** Regular one-pixel IconAlarmClockOutline artwork. */
+/** Regular theme slot for the alarm-clock-outline glyph. */
 export const IconAlarmClockOutlineRegular = productIcon('alarm-clock-outline', 'regular')
 
-/** Medium IconAlarmClockOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the alarm-clock-outline glyph. */
 export const IconAlarmClockOutlineMedium = productIcon('alarm-clock-outline', 'medium')
 
-/** Regular one-pixel IconArchiveOutline artwork. */
+/** Regular theme slot for the archive-outline glyph. */
 export const IconArchiveOutlineRegular = productIcon('archive-outline', 'regular')
 
-/** Medium IconArchiveOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the archive-outline glyph. */
 export const IconArchiveOutlineMedium = productIcon('archive-outline', 'medium')
 
-/** Regular one-pixel IconWrapLinesOutline artwork. */
+/** Regular theme slot for the wrap-lines-outline glyph. */
 export const IconWrapLinesOutlineRegular = productIcon('wrap-lines-outline', 'regular')
 
-/** Medium IconWrapLinesOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the wrap-lines-outline glyph. */
 export const IconWrapLinesOutlineMedium = productIcon('wrap-lines-outline', 'medium')
 
-/** Regular IconNowrapFill artwork; fill-only weights render identically. */
+/** Regular theme slot for the nowrap-fill glyph. */
 export const IconNowrapFillRegular = productIcon('nowrap-fill', 'regular')
 
-/** Medium IconNowrapFill artwork; fill-only weights render identically. */
+/** Medium theme slot for the nowrap-fill glyph. */
 export const IconNowrapFillMedium = productIcon('nowrap-fill', 'medium')
 
-/** Regular IconWrapFill artwork; fill-only weights render identically. */
+/** Regular theme slot for the wrap-fill glyph. */
 export const IconWrapFillRegular = productIcon('wrap-fill', 'regular')
 
-/** Medium IconWrapFill artwork; fill-only weights render identically. */
+/** Medium theme slot for the wrap-fill glyph. */
 export const IconWrapFillMedium = productIcon('wrap-fill', 'medium')
 
-/** Regular one-pixel IconCompareSplitOutline artwork. */
+/** Regular theme slot for the compare-split-outline glyph. */
 export const IconCompareSplitOutlineRegular = productIcon('compare-split-outline', 'regular')
 
-/** Medium IconCompareSplitOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the compare-split-outline glyph. */
 export const IconCompareSplitOutlineMedium = productIcon('compare-split-outline', 'medium')
 
-/** Regular one-pixel IconPlanOutline artwork. */
+/** Regular theme slot for the plan-outline glyph. */
 export const IconPlanOutlineRegular = productIcon('plan-outline', 'regular')
 
-/** Medium IconPlanOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the plan-outline glyph. */
 export const IconPlanOutlineMedium = productIcon('plan-outline', 'medium')
 
-/** Regular one-pixel IconCompactOutline artwork. */
+/** Regular theme slot for the compact-outline glyph. */
 export const IconCompactOutlineRegular = productIcon('compact-outline', 'regular')
 
-/** Medium IconCompactOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the compact-outline glyph. */
 export const IconCompactOutlineMedium = productIcon('compact-outline', 'medium')
 
-/** Regular one-pixel IconShieldOutline artwork. */
+/** Regular theme slot for the shield-outline glyph. */
 export const IconShieldOutlineRegular = productIcon('shield-outline', 'regular')
 
-/** Medium IconShieldOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the shield-outline glyph. */
 export const IconShieldOutlineMedium = productIcon('shield-outline', 'medium')
 
-/** Regular one-pixel IconCheckCircleOutline artwork. */
+/** Regular theme slot for the check-circle-outline glyph. */
 export const IconCheckCircleOutlineRegular = productIcon('check-circle-outline', 'regular')
 
-/** Medium IconCheckCircleOutline artwork with a fixed 1.3px stroke. */
+/** Medium theme slot for the check-circle-outline glyph. */
 export const IconCheckCircleOutlineMedium = productIcon('check-circle-outline', 'medium')
 
-/** Regular one-pixel IconUnarchiveOutline artwork. */
+/** Regular theme slot for the unarchive-outline glyph. */
 export const IconUnarchiveOutlineRegular = productIcon('unarchive-outline', 'regular')
 
-/** Medium IconUnarchiveOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the unarchive-outline glyph. */
 export const IconUnarchiveOutlineMedium = productIcon('unarchive-outline', 'medium')
 
-/** Regular one-pixel IconPinOutline artwork. */
+/** Regular theme slot for the pin-outline glyph. */
 export const IconPinOutlineRegular = productIcon('pin-outline', 'regular')
 
-/** Medium IconPinOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the pin-outline glyph. */
 export const IconPinOutlineMedium = productIcon('pin-outline', 'medium')
 
-/** Regular one-pixel IconPinFill artwork. */
+/** Regular theme slot for the pin-fill glyph. */
 export const IconPinFillRegular = productIcon('pin-fill', 'regular')
 
-/** Medium IconPinFill artwork with a 1.3px stroke. */
+/** Medium theme slot for the pin-fill glyph. */
 export const IconPinFillMedium = productIcon('pin-fill', 'medium')
 
-/** Regular one-pixel IconFlatListOutline artwork. */
+/** Regular theme slot for the flat-list-outline glyph. */
 export const IconFlatListOutlineRegular = productIcon('flat-list-outline', 'regular')
 
-/** Medium IconFlatListOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the flat-list-outline glyph. */
 export const IconFlatListOutlineMedium = productIcon('flat-list-outline', 'medium')
 
-/** Regular one-pixel IconWorkspaceTreeOutline artwork. */
+/** Regular theme slot for the workspace-tree-outline glyph. */
 export const IconWorkspaceTreeOutlineRegular = productIcon('workspace-tree-outline', 'regular')
 
-/** Medium IconWorkspaceTreeOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the workspace-tree-outline glyph. */
 export const IconWorkspaceTreeOutlineMedium = productIcon('workspace-tree-outline', 'medium')
 
-/** Regular one-pixel IconChevronsUpDownOutline artwork. */
+/** Regular theme slot for the chevrons-up-down-outline glyph. */
 export const IconChevronsUpDownOutlineRegular = productIcon('chevrons-up-down-outline', 'regular')
 
-/** Medium IconChevronsUpDownOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the chevrons-up-down-outline glyph. */
 export const IconChevronsUpDownOutlineMedium = productIcon('chevrons-up-down-outline', 'medium')
 
-/** Regular one-pixel IconDragHandleOutline artwork. */
+/** Regular theme slot for the drag-handle-outline glyph. */
 export const IconDragHandleOutlineRegular = productIcon('drag-handle-outline', 'regular')
 
-/** Medium IconDragHandleOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the drag-handle-outline glyph. */
 export const IconDragHandleOutlineMedium = productIcon('drag-handle-outline', 'medium')
 
-/** Regular IconDragDotsFill artwork: six filled dots, the same in both weights. */
+/** Regular theme slot for the drag-dots-fill glyph. */
 export const IconDragDotsFillRegular = productIcon('drag-dots-fill', 'regular')
 
-/** Medium IconDragDotsFill artwork: six filled dots, the same in both weights. */
+/** Medium theme slot for the drag-dots-fill glyph. */
 export const IconDragDotsFillMedium = productIcon('drag-dots-fill', 'medium')
 
-/** Regular one-pixel IconArchiveOffOutline artwork. */
+/** Regular theme slot for the archive-off-outline glyph. */
 export const IconArchiveOffOutlineRegular = productIcon('archive-off-outline', 'regular')
 
-/** Medium IconArchiveOffOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the archive-off-outline glyph. */
 export const IconArchiveOffOutlineMedium = productIcon('archive-off-outline', 'medium')
 
-/** Regular one-pixel IconArchiveCheckOutline artwork. */
+/** Regular theme slot for the archive-check-outline glyph. */
 export const IconArchiveCheckOutlineRegular = productIcon('archive-check-outline', 'regular')
 
-/** Medium IconArchiveCheckOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the archive-check-outline glyph. */
 export const IconArchiveCheckOutlineMedium = productIcon('archive-check-outline', 'medium')
 
-/** Regular one-pixel IconSlidersTwoOutline artwork. */
+/** Regular theme slot for the sliders-two-outline glyph. */
 export const IconSlidersTwoOutlineRegular = productIcon('sliders-two-outline', 'regular')
 
-/** Medium IconSlidersTwoOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the sliders-two-outline glyph. */
 export const IconSlidersTwoOutlineMedium = productIcon('sliders-two-outline', 'medium')
 
-/** Microphone with uniform one-pixel strokes. */
+/** Regular theme slot for the microphone-outline glyph. */
 export const IconMicrophoneOutlineRegular = productIcon('microphone-outline', 'regular')
 
-/** Microphone with uniform 1.3px strokes. */
+/** Medium theme slot for the microphone-outline glyph. */
 export const IconMicrophoneOutlineMedium = productIcon('microphone-outline', 'medium')
 
-/** `compact` moves the tiles 0.5px inward, for glyphs drawn at card size. */
+/** `compact` insets the tile group, for glyphs drawn at card size. */
 type AppsAddIconProps = IconProps & { readonly compact?: boolean | undefined }
 
 function appsAddIcon(weight: IconWeight): (props: AppsAddIconProps) => React.JSX.Element {
@@ -663,32 +662,32 @@ function appsAddIcon(weight: IconWeight): (props: AppsAddIconProps) => React.JSX
   return ({ compact = false, ...props }: AppsAddIconProps) => (compact ? <Compact {...props} /> : <Wide {...props} />)
 }
 
-/** Three entry tiles and an add mark with one-pixel strokes. */
+/** Regular theme slot for the apps-add-outline glyph. */
 export const IconAppsAddOutlineRegular = appsAddIcon('regular')
 
-/** Three entry tiles and an add mark with 1.3px strokes. */
+/** Medium theme slot for the apps-add-outline glyph. */
 export const IconAppsAddOutlineMedium = appsAddIcon('medium')
 
-/** Regular floppy-disk save action. */
+/** Regular theme slot for the save-outline glyph. */
 export const IconSaveOutlineRegular = productIcon('save-outline', 'regular')
 
-/** Medium floppy-disk save action. */
+/** Medium theme slot for the save-outline glyph. */
 export const IconSaveOutlineMedium = productIcon('save-outline', 'medium')
 
-/** Regular one-pixel IconWifiOutline artwork. */
+/** Regular theme slot for the wifi-outline glyph. */
 export const IconWifiOutlineRegular = productIcon('wifi-outline', 'regular')
 
-/** Medium IconWifiOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the wifi-outline glyph. */
 export const IconWifiOutlineMedium = productIcon('wifi-outline', 'medium')
 
-/** Regular one-pixel IconWifiOffOutline artwork: Wi-Fi arcs crossed by a slash. */
+/** Regular theme slot for the wifi-off-outline glyph. */
 export const IconWifiOffOutlineRegular = productIcon('wifi-off-outline', 'regular')
 
-/** Medium IconWifiOffOutline artwork with a 1.3px stroke. */
+/** Medium theme slot for the wifi-off-outline glyph. */
 export const IconWifiOffOutlineMedium = productIcon('wifi-off-outline', 'medium')
 
-/** Regular remote connection phone artwork; both weights preserve its filled contours. */
+/** Regular theme slot for the remote-connection-outline glyph. */
 export const IconRemoteConnectionOutlineRegular = productIcon('remote-connection-outline', 'regular')
 
-/** Medium remote connection phone artwork; both weights preserve its filled contours. */
+/** Medium theme slot for the remote-connection-outline glyph. */
 export const IconRemoteConnectionOutlineMedium = productIcon('remote-connection-outline', 'medium')

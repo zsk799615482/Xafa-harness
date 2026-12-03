@@ -5,8 +5,8 @@
 
 .toast {
   position: fixed;
-  top: 40px;
-  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: clamp(min(204px, 50vw), var(--toast-anchor-center, 50%), max(calc(100vw - 204px), 50vw));
   /* Above the 1000 the image lightbox backdrop uses: a failure reported while
      a preview is open must stay readable. */
   z-index: 1100;
@@ -19,10 +19,10 @@
      `left` (the -50% translate happens after sizing), so an anchored banner
      near the window edge would wrap early. max-content sizes the box from
      its text alone, capped by the max-width below. */
-  width: max-content;
-  max-width: min(640px, calc(100vw - 48px));
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 48px));
   padding: 12px 16px;
-  border-radius: var(--dsw-radius-lg);
+  border-radius: calc(var(--dsw-radius-lg) - 2px);
   /* The design platform's toast surface is dark in BOTH themes (bluish-800
      light / bluish-750 dark), so the label and the action text below stay
      fixed instead of flipping with the theme. */
@@ -50,6 +50,7 @@
 
 .text {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .action {
@@ -77,7 +78,7 @@
 @keyframes dsh-toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -6px);
+    transform: translate(-50%, 6px);
   }
 
   to {

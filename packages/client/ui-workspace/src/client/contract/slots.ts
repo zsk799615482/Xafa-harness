@@ -295,6 +295,8 @@ export type WorkspaceBrowserInjected = {
   }
   /** Open the browser search and focus its input. */
   requestSearch: () => void
+  /** Dismiss the body-portaled Session search without changing the sidebar width. */
+  closeSearchDialog: () => void
   /** Request the existing directory picker. */
   requestAddWorkspace: () => void
   /** Consume the directory-picker opening request. */

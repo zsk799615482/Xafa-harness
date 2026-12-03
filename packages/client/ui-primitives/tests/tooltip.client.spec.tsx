@@ -1,7 +1,24 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tooltip as ProductTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { ComponentProps } from 'react'
+
+function Tooltip(props: ComponentProps<typeof ProductTooltip>) {
+  return <ProductTooltip delayMs={0} {...props} />
+}
+
+it('shows the default mouse hint only after 400ms', () => {
+  vi.useFakeTimers()
+  try {
+    render(<ProductTooltip label="Hint"><button>action</button></ProductTooltip>)
+    fireEvent.pointerEnter(screen.getByRole('button'), { pointerType: 'mouse' })
+    act(() => { vi.advanceTimersByTime(399) })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    act(() => { vi.advanceTimersByTime(1) })
+    expect(screen.getByRole('tooltip').textContent).toBe('Hint')
+  } finally { vi.useRealTimers() }
+})
 
 let bubbleSize: ResizeObserverSize
 let automaticResize: boolean
@@ -184,7 +201,7 @@ describe('Tooltip', () => {
     act(() => { anchor.focus() })
     const bubble = screen.getByRole('tooltip')
     expect(bubble.dataset.side).toBe('left')
-    expect(bubble.style.left).toBe('1022.5px')
+    expect(bubble.style.left).toBe('1024.5px')
     expect(bubble.parentElement).toBe(document.body)
     expect(document.activeElement).toBe(anchor)
 
@@ -204,7 +221,7 @@ describe('Tooltip', () => {
     measure.mockReturnValue(new DOMRect(400, 400, 22, 22))
     fireEvent(window, new Event('resize'))
     expect(bubble.dataset.side).toBe('right')
-    expect(bubble.style.left).toBe('432px')
+    expect(bubble.style.left).toBe('430px')
     expect(document.activeElement).toBe(anchor)
   })
 
@@ -575,7 +592,7 @@ describe('Tooltip', () => {
       )
       fireEvent.pointerEnter(screen.getByText('anchor'))
       expect(screen.getByRole('tooltip').getAttribute('data-side')).toBe('right')
-      expect(screen.getByRole('tooltip').style.left).toBe('210px')
+      expect(screen.getByRole('tooltip').style.left).toBe('208px')
     } finally {
       spy.mockRestore()
     }

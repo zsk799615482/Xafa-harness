@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   classifyFileType, FileTypeIcon, type CodeFileType, type FileTypeProjectContext,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { CODE_FILE_ARTWORK, CODE_FILE_ICON_ID_TOKEN } from '../src/client/code-file-icon-artwork.ts'
+import { CODE_FILE_ARTWORK } from '../src/client/code-file-icon-artwork.ts'
 import { CODE_FILE_TYPES } from '../src/client/code-file-types.ts'
 
 afterEach(cleanup)
@@ -97,72 +95,25 @@ describe('code-file classification', () => {
   })
 })
 
-describe('full-color code-file artwork', () => {
-  it('embeds exactly the established 48 code categories', () => {
+describe('XAFA code-file artwork', () => {
+  it('provides distinct paths for every code and configuration category', () => {
     expect(Object.keys(CODE_FILE_ARTWORK)).toEqual([...CODE_FILE_TYPES])
-    expect(CODE_FILE_ARTWORK).not.toHaveProperty('markdown')
-    for (const [type, artwork] of Object.entries(CODE_FILE_ARTWORK)) {
-      expect(artwork).not.toMatch(/<(?:script|style|foreignObject)\b|\son[a-z]+\s*=/iu)
-      expect(artwork).not.toMatch(/(?:href|xlink:href)="(?!#)/iu)
-      const ids = [...artwork.matchAll(/\bid="([^"]+)"/gu)].map(match => match[1]!)
-      expect(new Set(ids).size, `${type} has duplicate SVG ids`).toBe(ids.length)
-      for (const id of ids) expect(id).toMatch(new RegExp(`^${CODE_FILE_ICON_ID_TOKEN}`))
-      const references = [
-        ...[...artwork.matchAll(/url\(#([^)]+)\)/gu)].map(match => match[1]!),
-        ...[...artwork.matchAll(/(?:href|xlink:href)="#([^"]+)"/gu)].map(match => match[1]!),
-      ]
-      for (const reference of references) {
-        expect(reference).toMatch(new RegExp(`^${CODE_FILE_ICON_ID_TOKEN}`))
-        expect(ids).toContain(reference)
-      }
-    }
+    expect(new Set(Object.values(CODE_FILE_ARTWORK)).size).toBe(CODE_FILE_TYPES.length)
   })
 
-  it('records the design exports that supply the closed artwork set', () => {
-    const path = resolve('packages/client/ui-primitives/src/client/code-file-icon-artwork.manifest.json')
-    const manifest = JSON.parse(readFileSync(path, 'utf8')) as {
-      owner: string
-      sources: Array<{ kind: string; sha256: string; icons: string[] }>
-      excluded: string[]
-    }
-    expect(manifest.owner).toBe('DeepSeek Harness product design')
-    expect(manifest.sources.every(source => source.kind === 'internal-design-export')).toBe(true)
-    expect(manifest.sources.every(source => /^[0-9a-f]{64}$/u.test(source.sha256))).toBe(true)
-    expect(manifest.sources.flatMap(source => source.icons).sort()).toEqual([...CODE_FILE_TYPES].sort())
-    expect(manifest.excluded).toEqual(['markdown'])
-  })
-
-  it.each(CODE_FILE_TYPES)('%s renders its supplied square SVG', (type) => {
-    const { container } = render(<FileTypeIcon kind={type} />)
-    const svg = container.querySelector('svg')!
+  it.each(CODE_FILE_TYPES)('%s renders its category inside an unfilled square file frame', (type) => {
+    const svg = render(<FileTypeIcon kind={type} />).container.querySelector('svg')!
     expect(svg.getAttribute('viewBox')).toBe('0 0 20 20')
     expect(svg.getAttribute('width')).toBe('28')
     expect(svg.getAttribute('aria-hidden')).toBe('true')
-    expect(container.innerHTML).toMatch(/#[0-9a-fA-F]{3,8}/)
-    expect(container.innerHTML).not.toContain('currentColor')
+    expect(svg.getAttribute('fill')).toBe('none')
+    expect(svg.getAttribute('stroke')).toBe('currentColor')
+    expect(svg.querySelectorAll('path')).toHaveLength(2)
+    expect(svg.lastElementChild?.getAttribute('d')).toBe(CODE_FILE_ARTWORK[type])
+    expect(svg.querySelector('use, [id], [href]')).toBeNull()
   })
 
-  it('keeps every code category visually distinct', () => {
-    const artwork = CODE_FILE_TYPES.map((type) => {
-      const { container } = render(<FileTypeIcon kind={type} />)
-      return container.querySelector('svg')!.innerHTML
-    })
-    expect(new Set(artwork).size).toBe(CODE_FILE_TYPES.length)
-  })
-
-  it('uses instance-safe gradient ids and forwards sizing classes', () => {
-    const { container } = render(<><FileTypeIcon kind="elixir" /><FileTypeIcon kind="elixir" /></>)
-    const ids = [...container.querySelectorAll('[id]')].map(element => element.id)
-    expect(ids.length).toBeGreaterThan(2)
-    expect(new Set(ids).size).toBe(ids.length)
-    expect(container.innerHTML).not.toContain(CODE_FILE_ICON_ID_TOKEN)
-    const references = [...container.querySelectorAll('*')].flatMap(element =>
-      [...element.attributes].flatMap(attribute =>
-        [...attribute.value.matchAll(/url\(#([^)]+)\)/gu)].map(match => match[1])),
-    )
-    expect(references.length).toBeGreaterThan(0)
-    for (const reference of references) expect(ids).toContain(reference)
-
+  it('forwards caller sizing and classes', () => {
     const sized = render(<FileTypeIcon path="file.ts" size={16} className="x" />)
     const svg = sized.container.querySelector('svg')!
     expect(svg.getAttribute('width')).toBe('16')

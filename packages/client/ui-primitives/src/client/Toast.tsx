@@ -10,7 +10,7 @@ const HOLD_MS = 3000
 const FADE_MS = 1000
 
 /**
- * Transient top-center banner: slides in, holds at full opacity, fades out,
+ * Transient bottom-center banner: slides up, holds at full opacity, fades out,
  * then reports done so the owner can unmount it. Re-showing the same text
  * restarts the cycle when the owner remounts the component (key it by a
  * per-show sequence). Rendered through a body portal so an owner inside a
@@ -77,7 +77,7 @@ export function Toast({ text, icon, tone, anchor, holdMs = HOLD_MS, actions, onD
       className={css.toast}
       role="alert"
       style={{
-        ...left === null ? {} : { left },
+        ...left === null || anchor == null ? {} : { '--toast-anchor-center': `${left}px` },
         '--dsh-toast-hold': `${String(holdMs)}ms`,
       } as CSSProperties}
     >
