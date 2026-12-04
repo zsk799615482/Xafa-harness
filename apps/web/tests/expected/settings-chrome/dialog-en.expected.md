@@ -1,6 +1,6 @@
 - dialog "Settings":
   - text: Settings
-  - navigation:
+  - navigation "Settings":
     - button "General"
     - button "Models"
     - button "Plugins"
@@ -17,6 +17,11 @@
     - button "Light"
     - button "Dark"
     - button "System" [pressed]
+    - text: Light field
+    - button "Off"
+    - button "Soft"
+    - button "Standard" [pressed]
+    - button "Strong"
     - text: Font size Only affects conversation content 14
     - button "Increase font size"
     - button "Decrease font size"
@@ -43,10 +48,6 @@
     - text: Keyboard shortcuts
     - paragraph: View and edit available shortcuts and input actions
     - button "Edit shortcuts"
-  - region "Data management":
-    - heading "Data management" [level=3]
-    - text: Upload session log when using the official model API Help improve DeepSeek models and products.
-    - switch "Upload session log when using the official model API"
   - region "Version and updates":
     - heading "Version and updates" [level=3]
     - text: "Current version: {{version}}"

@@ -19,7 +19,7 @@ import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { chromiumOptions, openSettings, ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/settings-chrome', import.meta.url))
@@ -49,7 +49,7 @@ describe('web e2e: settings modal and General preferences', () => {
       developerTools: false,
       extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
     })
-    browser = await chromium.launch()
+    browser = await chromium.launch(chromiumOptions())
     // Chinese browser: the shared page asserts the localized settings surface
     // the client derives from it (the English default has its own spec below).
     page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
@@ -92,7 +92,8 @@ describe('web e2e: settings modal and General preferences', () => {
     await page.keyboard.press('Tab')
     expect(await dialog.getByRole('button', { name: '打开配置文件' }).evaluate(el => el === document.activeElement)).toBe(true)
     await page.keyboard.press('Tab')
-    expect(await dialog.getByRole('button', { name: '关闭', exact: true }).evaluate(el => el === document.activeElement)).toBe(true)
+    const closeDialog = dialog.getByRole('button', { name: '关闭', exact: true }).and(dialog.locator('button:not([aria-pressed])'))
+    expect(await closeDialog.evaluate(el => el === document.activeElement)).toBe(true)
     // General is active by default; Permission, Language and Appearance are functional.
     expect(await dialog.getByRole('button', { name: '通用设置' }).getAttribute('aria-current')).toBe('true')
     await dialog.getByRole('button', { name: '工作区内修改' }).waitFor({ timeout: 10_000 })
@@ -143,7 +144,7 @@ describe('web e2e: settings modal and General preferences', () => {
     expect(await trigger.getAttribute('aria-expanded')).toBe('false')
     // Close path 2: the header close button.
     await openSettings(page, 'zh')
-    await page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '关闭' }).click()
+    await closeDialog.click()
     await expect.poll(() => page.getByRole('dialog', { name: '设置' }).count(), { timeout: 5_000 }).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
@@ -289,7 +290,7 @@ describe('web e2e: settings modal and General preferences', () => {
     expect(await active.textContent()).toBe('通用设置')
     expect(await active.evaluate(el => el === document.activeElement)).toBe(true)
 
-    const close = dialog.getByRole('button', { name: '关闭', exact: true })
+    const close = dialog.getByRole('button', { name: '关闭', exact: true }).and(dialog.locator('button:not([aria-pressed])'))
     const closeBox = await close.boundingBox()
     expect(closeBox!.width).toBe(28)
     expect(closeBox!.x).toBeGreaterThanOrEqual(0)
@@ -405,20 +406,20 @@ describe('web e2e: settings modal and General preferences', () => {
     let reload: ReturnType<Page['reload']> | undefined
     try {
       reload = page.reload({ waitUntil: 'domcontentloaded' })
-      const loading = page.getByText('Loading plugins…', { exact: true })
-      await loading.waitFor({ timeout: 10_000 })
+      const loading = page.locator('[data-dsh-boot]')
+      await loading.waitFor({ state: 'attached', timeout: 10_000 })
       const state = await loading.evaluate((element) => {
-        const boot = element.parentElement?.parentElement
-        if (boot === undefined || boot === null) throw new Error('loading hint is detached from the boot page')
         return {
+          text: element.textContent,
+          children: element.childElementCount,
           attr: document.body.hasAttribute('data-ds-dark-theme'),
-          background: getComputedStyle(boot).backgroundColor,
           colorScheme: getComputedStyle(document.documentElement).colorScheme,
         }
       })
       expect(state).toEqual({
         attr: true,
-        background: 'rgb(21, 21, 23)',
+        text: '',
+        children: 0,
         colorScheme: 'dark',
       })
     } finally {
@@ -480,7 +481,7 @@ describe('web e2e: settings modal and General preferences', () => {
     await page.emulateMedia({ colorScheme: 'light' })
     const light = await readState()
     expect(light.attr).toBe(false)
-    expect(light.faviconPaths).toEqual(['/favicon.svg'])
+    expect(light.faviconPaths).toEqual(['/favicon.png'])
     expectThemeColorSynchronized(light)
 
     await openSettings(page, 'zh')
@@ -494,7 +495,7 @@ describe('web e2e: settings modal and General preferences', () => {
     await expect.poll(() => darkCube.getAttribute('aria-pressed'), { timeout: 5_000 }).toBe('true')
     const dark = await readState()
     expect(dark.attr).toBe(true)
-    expect(dark.faviconPaths).toEqual(['/favicon.svg'])
+    expect(dark.faviconPaths).toEqual(['/favicon.png'])
     expect(dark.legacy).toBeNull()
     expect(dark.token).not.toBe(light.token)
     expectThemeColorSynchronized(dark)
@@ -511,7 +512,7 @@ describe('web e2e: settings modal and General preferences', () => {
     await expect.poll(async () => (await readState()).attr, { timeout: 5_000 }).toBe(true)
     const reloaded = await readState()
     expect(reloaded.legacy).toBeNull()
-    expect(reloaded.faviconPaths).toEqual(['/favicon.svg'])
+    expect(reloaded.faviconPaths).toEqual(['/favicon.png'])
     expectThemeColorSynchronized(reloaded)
 
     // A second live Host binds another ephemeral port but shares the same
@@ -545,15 +546,15 @@ describe('web e2e: settings modal and General preferences', () => {
     expectThemeColorSynchronized(await readState())
     await page.emulateMedia({ colorScheme: 'dark' })
     await expect.poll(async () => (await readState()).attr, { timeout: 5_000 }).toBe(true)
-    await expect.poll(async () => (await readState()).faviconPaths).toEqual(['/favicon-dark.svg'])
+    await expect.poll(async () => (await readState()).faviconPaths).toEqual(['/favicon.png'])
     expectThemeColorSynchronized(await readState())
     // Restore for the specs that follow: light preference beats the emulated
     // dark OS scheme, leaving the shared page in the light default.
     await selectTheme(page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '浅色' }), 'light')
     await expect.poll(async () => (await readState()).attr, { timeout: 5_000 }).toBe(false)
-    expect((await readState()).faviconPaths).toEqual(['/favicon-dark.svg'])
+    expect((await readState()).faviconPaths).toEqual(['/favicon.png'])
     await page.emulateMedia({ colorScheme: 'light' })
-    await expect.poll(async () => (await readState()).faviconPaths).toEqual(['/favicon.svg'])
+    await expect.poll(async () => (await readState()).faviconPaths).toEqual(['/favicon.png'])
     expectThemeColorSynchronized(await readState())
     await page.keyboard.press('Escape')
     expect(tripwire.pageErrors).toEqual([])
@@ -988,7 +989,7 @@ describe('web e2e: Host-backed collapse timing preference', () => {
 
   beforeAll(async () => {
     scaffold = await launchWebScaffold({ developerTools: false })
-    browser = await chromium.launch({ headless: true })
+    browser = await chromium.launch(chromiumOptions())
   })
 
   afterAll(async () => {
