@@ -605,7 +605,12 @@ function creationFailureMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Stable tie-breaking follows Host Workspace order. */
+/**
+ * Select the workspace with the latest session update, or use its creation time when no session is available.
+ * @param workspaces - Candidate workspaces in Host order, which breaks ties.
+ * @param sessions - Loaded sessions indexed by ID.
+ * @returns The selected workspace ID, or `undefined` if there are no candidates.
+ */
 export function recentWorkspace(
   workspaces: readonly WorkspaceView[],
   sessions: SessionListState['byId'],

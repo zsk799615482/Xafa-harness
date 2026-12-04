@@ -1,11 +1,13 @@
-# 学院工作台 Windows 演示包
+# Academy workspace demo for Windows
 
-安装后从桌面或开始菜单打开“西安美术学院设计艺术学院AI教学教务系统”。独立 Electron 窗口连接安装包内的 `dsh web` 服务。服务只监听本机，使用系统分配的端口。关闭窗口时应用会结束服务。会话、登录状态和模型设置保存在当前 Windows 用户的数据目录中。
+English | [中文](README.zh.md)
 
-安装包包含 x64 Node.js、Electron、生产依赖和工作台前端。模型服务按工作台内的配置连接。学院图标使用 `logo/xafa-lockup-light.png` 的完整标志，保留左侧图形和右侧中英文。安装器按当前用户安装，通过 Windows 的“已安装的应用”卸载。
+After installation, open “西安美术学院设计艺术学院AI教学教务系统” from the desktop or Start menu. A standalone Electron window connects to the bundled `dsh web` service. The service listens only on the local computer and uses a port assigned by the operating system. Closing the window stops the service. The application stores sessions, sign-in state, and model settings in the current Windows user's data directory.
 
-演示登录账号为 `xafa`，密码为 `xafa2026`。AI 对话需要先在设置中配置可用模型服务。本演示包尚未进行 Windows 代码签名。
+The installer includes x64 Node.js, Electron, production dependencies, and the workspace frontend. The workspace uses the model service configured in its settings. The application icon uses the full academy logo from `logo/xafa-lockup-light.png`, including the mark and the Chinese and English wordmark. The installer installs for the current user. Remove it through Installed apps in Windows settings.
 
-## 打包资源
+Demo sign-in uses the public credentials displayed on the page and does not connect to the academy's identity system. Configure a model service in Settings before starting an AI conversation. The demo packaging process does not sign Windows executables.
 
-`icon.ts` 生成完整学院标志的多尺寸 ICO 和启动页 PNG。`brand-executable.mjs` 将图标和产品名称写入 Electron 可执行文件。`prepare-runtime.mjs` 补齐生产部署中的工作区依赖，并将本机 `file:` 引用替换为对应包版本。`setup.iss` 接收 `Stage`、`Runtime`、`Delivery` 和 `Version` 编译参数，由 Inno Setup 6.5 及以上版本生成安装器。`Stage` 目录包含品牌化可执行文件、Electron 文件、`resources/node.exe` 和本目录的应用文件，`Runtime` 目录包含已构建的 CLI、前端和生产依赖。
+## Packaging resources
+
+`icon.ts` generates a multi-size ICO with the full academy logo and a PNG for the startup page. `brand-executable.mjs` writes the icon and product name into the Electron executable. `prepare-runtime.mjs` fills in workspace dependencies in the production deployment and replaces local `file:` references with their package versions. `setup.iss` takes the build parameters `Stage`, `Runtime`, `Delivery`, and `Version`. Inno Setup 6.5 or later builds the installer. `Stage` contains the branded executable, Electron files, `resources/node.exe`, and the application files in this directory. `Runtime` contains the built CLI, frontend, and production dependencies.
