@@ -1,0 +1,8 @@
+{
+  "name": "xafa-academy-demo",
+  "productName": "西安美术学院设计艺术学院AI教学教务系统",
+  "version": "0.2.3-alpha.3",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs"
+}
