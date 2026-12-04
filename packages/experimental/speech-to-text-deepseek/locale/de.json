@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek-Cloud-Erkennung",
-    "description": "Transkribiert Aufnahmen mit dem DeepSeek-Clouddienst über die Anmeldung bei einem DeepSeek-Konto oder einen DeepSeek-API-Schlüssel."
+    "title": "Modelldienst-Cloud-Erkennung",
+    "description": "Transkribiert Aufnahmen mit dem Modelldienst-Clouddienst über die Anmeldung bei einem Modelldienst-Konto oder einen Modelldienst-API-Schlüssel."
   }
 }

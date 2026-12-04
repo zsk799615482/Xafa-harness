@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek API extensión",
-    "description": "Permita que otros complementos agreguen campos de extensión a DeepSeek solicitudes de modelo."
+    "title": "servicio de modelos API extensión",
+    "description": "Permita que otros complementos agreguen campos de extensión a servicio de modelos solicitudes de modelo."
   }
 }

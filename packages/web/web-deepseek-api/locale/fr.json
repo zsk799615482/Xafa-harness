@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek Recherche et exploration sur le Web API",
-    "description": "Utilisez DeepSeekRechercherAPI pour rechercher la page Web et RécupérerAPI pour explorer le texte de la page Web."
+    "title": "Recherche et lecture de pages web",
+    "description": "Recherchez des pages web et récupérez leur contenu via l’API."
   }
 }

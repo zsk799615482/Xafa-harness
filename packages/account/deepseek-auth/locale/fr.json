@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Authentification des requêtes DeepSeek",
-    "description": "Choisit la clé API ou la connexion au compte pour chaque requête envoyée à DeepSeek et fournit les en-têtes de la requête."
+    "title": "Authentification des requêtes service de modèles",
+    "description": "Choisit la clé API ou la connexion au compte pour chaque requête envoyée à service de modèles et fournit les en-têtes de la requête."
   }
 }

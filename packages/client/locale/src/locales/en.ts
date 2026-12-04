@@ -34,7 +34,7 @@ export const en = {
   'collapse': 'Collapse',
   'expand': 'Expand',
   'back': 'Back',
-  'brand.localBuild': 'DSH Local Build',
+  'brand.localBuild': 'XAFA Design AI',
   'brand.xafaFullName': xafaFullName,
   'workspace.defaultName': 'Default workspace',
   'unknown': 'Unknown',

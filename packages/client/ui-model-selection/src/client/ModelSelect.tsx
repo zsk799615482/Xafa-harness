@@ -108,13 +108,14 @@ export function ModelSelect(
   }
 
   const accountProviderName = t('provider.account')
+  const apiProviderName = t('provider.api')
   const groups = useMemo(() => orderModelProviders(state.groups).map(group => ({
     ...group,
     provider: {
       id: group.id,
-      name: group.id === 'deepseek-account' ? accountProviderName : group.name,
+      name: group.id === 'deepseek-account' ? accountProviderName : group.id === 'deepseek-official' ? apiProviderName : group.name,
     },
-  })), [state.groups, accountProviderName])
+  })), [state.groups, accountProviderName, apiProviderName])
   const choices = useMemo(() => groups.flatMap(group =>
     group.models.map(model => ({
       group,
@@ -609,7 +610,7 @@ export function ModelSelect(
               )}
               {state.failures.map(failure => (
                 <div className={css.warning} key={failure.id}>
-                  <span>{t('warning.groupLoad', { name: failure.id === 'deepseek-account' ? t('provider.account') : failure.name, message: failure.message })}</span>
+                  <span>{t('warning.groupLoad', { name: failure.id === 'deepseek-account' ? t('provider.account') : failure.id === 'deepseek-official' ? t('provider.api') : failure.name, message: failure.message })}</span>
                   <button type="button" className={css.retry} onClick={reload}>{t('retry')}</button>
                 </div>
               ))}

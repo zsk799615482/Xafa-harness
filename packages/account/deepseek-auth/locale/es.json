@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Autenticación de solicitudes de DeepSeek",
-    "description": "Elige la clave de API o el inicio de sesión de la cuenta para cada solicitud a DeepSeek y proporciona los encabezados de la solicitud."
+    "title": "Autenticación de solicitudes de servicio de modelos",
+    "description": "Elige la clave de API o el inicio de sesión de la cuenta para cada solicitud a servicio de modelos y proporciona los encabezados de la solicitud."
   }
 }

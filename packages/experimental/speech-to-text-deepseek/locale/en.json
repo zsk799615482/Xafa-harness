@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek cloud recognition",
-    "description": "Transcribe recordings with the DeepSeek cloud service through a DeepSeek account sign-in or a DeepSeek API key."
+    "title": "model service cloud recognition",
+    "description": "Transcribe recordings with the model service cloud service through a model service account sign-in or a model service API key."
   }
 }

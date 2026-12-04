@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Synthèse cloud DeepSeek",
-    "description": "Synthétise la voix avec le service cloud DeepSeek via une connexion à un compte DeepSeek ou une DeepSeek API Key."
+    "title": "Synthèse cloud service de modèles",
+    "description": "Synthétise la voix avec le service cloud service de modèles via une connexion à un compte service de modèles ou une service de modèles API Key."
   }
 }

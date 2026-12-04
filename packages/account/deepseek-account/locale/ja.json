@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek アカウント",
-    "description": "ブラウザで DeepSeek アカウントへのログイン認可を行います。"
+    "title": "モデルサービス アカウント",
+    "description": "ブラウザで モデルサービス アカウントへのログイン認可を行います。"
   }
 }

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek API Acceso clave",
-    "description": "Conéctese al servicio del modelo DeepSeek usando la clave API."
+    "title": "Acceso con clave de API",
+    "description": "Conecta el servicio de modelos con una clave de API."
   }
 }

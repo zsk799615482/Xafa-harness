@@ -61,7 +61,8 @@ function row(overrides: Partial<PackageRow> = {}): PackageRow {
 const INCOMPATIBLE = { name: 'dsh-late', version: '2.0.0', runtimeVersion: '0.1.0', requirements: { '@deepseek-ai/dsh': '^0.2.0', '@deepseek-ai/dsh-core': '^0.2.0' } }
 /** The English sentence an incompatibility of {@link INCOMPATIBLE}, optionally renamed, reads as. */
 const incompatibleText = (name = INCOMPATIBLE.name): string => en.reasonIncompatibleVersion
-  .replace('{plugin}', `${name}@2.0.0`).replace('{runtime}', '0.1.0').replace('{requirements}', '@deepseek-ai/dsh ^0.2.0, @deepseek-ai/dsh-core ^0.2.0')
+  .replace('{plugin}', `${name}@2.0.0`).replace('{runtime}', '0.1.0').replace('{requirements}', '^0.2.0, ^0.2.0')
+const fallbackTitle = (name: string): string => name.replace(/^@deepseek-ai\/dsh-/, '')
 const MIRROR = 'https://registry.npmmirror.com/'
 const OFFICIAL = 'https://registry.npmjs.org/'
 
@@ -362,7 +363,7 @@ describe('PluginManagerPage', () => {
     expect(navigation.getSnapshot()).toEqual({ tab: 'discover', view: { kind: 'list' } })
     fireEvent.click(screen.getByRole('tab', { name: en.installedTab }))
     act(() => { navigation.actions.setView({ kind: 'more' }) })
-    fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', inspector) }))
+    fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(inspector)) }))
     fireEvent.click(screen.getByRole('button', { name: en.backToPackage.replace('{name}', en.moreTitle) }))
     expect(screen.getByRole('heading', { name: en.moreTitle, level: 1 })).toBeTruthy()
   })
@@ -923,10 +924,10 @@ describe('PluginManagerPage', () => {
     const card = document.querySelector(`[data-plugin-package="${name}"]`) as HTMLElement
     expect(within(card).getByText(en.statusBeta)).toBeTruthy()
     expect(within(card).getByRole('switch').getAttribute('aria-checked')).toBe(String(enabled))
-    fireEvent.click(within(card).getByRole('button', { name: en.openDetail.replace('{name}', name) }))
+    fireEvent.click(within(card).getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(name)) }))
     const detail = document.querySelector(`[data-plugin-detail="${name}"]`) as HTMLElement
     expect(within(detail).getByText(en.statusBeta)).toBeTruthy()
-    fireEvent.click(within(detail).getByRole('switch', { name: en.enableToggle.replace('{name}', name) }))
+    fireEvent.click(within(detail).getByRole('switch', { name: en.enableToggle.replace('{name}', fallbackTitle(name)) }))
     expect(b.actions.setEnabled).toHaveBeenCalledExactlyOnceWith(name, !enabled)
     act(() => { b.navigation.actions.setView({ kind: 'package', name }) })
     expect(document.querySelector(`[data-plugin-detail="${name}"]`)).not.toBeNull()
@@ -1042,7 +1043,7 @@ describe('PluginManagerPage', () => {
     expect(within(card).queryByText(dict.statusProblem)).toBeNull()
     // The card names the incompatibility without the requirement list the page carries.
     expect(within(card).getByText(`${dict.reasonIncompatibleVersionUnnamed}${dict.sentenceSeparator}${dict.reasonIncompatibleInstalled}`)).toBeTruthy()
-    const toggle = within(card).getByRole('switch', { name: dict.enableToggle.replace('{name}', name) })
+    const toggle = within(card).getByRole('switch', { name: dict.enableToggle.replace('{name}', fallbackTitle(name)) })
     expect(toggle.getAttribute('aria-checked')).toBe('true')
     fireEvent.click(toggle)
     expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith(name, false)
@@ -1063,7 +1064,7 @@ describe('PluginManagerPage', () => {
     expect(card.getAttribute('data-plugin-status')).toBe('running')
     expect(within(card).queryByText(en.statusNotRunning)).toBeNull()
     expect(within(card).getByText(en.metadataError.replace('{error}', error))).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', name) }))
+    fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(name)) }))
     const detail = document.querySelector(`[data-plugin-detail="${name}"]`) as HTMLElement
     expect(detail.querySelector('[data-plugin-rows]')).not.toBeNull()
   })
@@ -1071,7 +1072,7 @@ describe('PluginManagerPage', () => {
   it('lists the rows of a skipped layer whose patch the Host read, none of them live', () => {
     const name = 'dsh-late'
     renderTab({ packages: [pkg({ name, error: { code: 'unsupported-platform' }, rows: [{ rowId: 'late', moduleName: name, enabled: false, phase: null }] })] })
-    fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', name) }))
+    fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(name)) }))
     const detail = document.querySelector(`[data-plugin-detail="${name}"]`) as HTMLElement
     expect(within(detail).getByText(en.statusNotRunning)).toBeTruthy()
     expect(within(detail).getAllByRole('listitem').filter(item => item.hasAttribute('data-plugin-row'))).toHaveLength(1)
@@ -1123,7 +1124,7 @@ describe('PluginManagerPage', () => {
       setLanguage(dict)
       expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(title(dict))
       expect(screen.getByText(description(dict))).toBeTruthy()
-      expect(document.querySelector('[data-plugin-name]')?.textContent).toBe(name)
+      expect(document.querySelector('[data-plugin-name]')?.textContent).toBe(name.startsWith('@deepseek-ai/') ? undefined : name)
       expect(screen.queryByText(dict.statusBeta) !== null).toBe(experimental)
       expect(screen.getByRole('switch', { name: dict.enableToggle.replace('{name}', title(dict)) })).toBeTruthy()
       expect(screen.getByRole('button', { name: dict.uninstallLabel.replace('{name}', title(dict)) })).toBeTruthy()
@@ -1490,7 +1491,7 @@ describe('PluginManagerPage', () => {
       expect(document.querySelector('[data-plugin-count]')).toBeNull()
       expect(within(basic).getByText('Limits every command.')).toBeTruthy()
       expect(within(basic).queryByRole('switch', { name: en.enableToggle.replace('{name}', 'Shell') })).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', team) }))
+      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(team)) }))
       fireEvent.click(screen.getByRole('button', { name: en.backToList }))
       expect(screen.getByRole('heading', { name: en.title, level: 1 })).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
@@ -1500,9 +1501,9 @@ describe('PluginManagerPage', () => {
         .toEqual(['more'])
       const more = document.querySelector('[data-plugin-group="more"]') as HTMLElement
       expect(within(more).getAllByRole('listitem').map(card => card.getAttribute('data-plugin-package')))
-        .toEqual([team, '@acme/new-official', '@deepseek-ai/dsh-experimental-badge-skill-bundle', '@deepseek-ai/dsh-subagent-codex', '@deepseek-ai/dsh-subagent-claude-code'])
+        .toEqual([team, '@acme/new-official', '@deepseek-ai/dsh-subagent-codex', '@deepseek-ai/dsh-subagent-claude-code'])
       expect(document.querySelector('[data-plugin-package="dsh-better-sidebar"]')).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', team) }))
+      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(team)) }))
       fireEvent.click(screen.getByRole('button', { name: en.backToPackage.replace('{name}', en.moreTitle) }))
       expect(screen.getByRole('heading', { name: en.moreTitle, level: 1 })).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: en.backToList }))
@@ -1551,8 +1552,8 @@ describe('PluginManagerPage', () => {
       setLanguage(en)
       set({ packages: [other, { ...entry, enabled: true }] })
       expect(card()).not.toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', name) }))
-      fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', name) }))
+      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(name)) }))
+      fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', fallbackTitle(name)) }))
       expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith(name, false)
       set({ packages: [other, entry] })
       expect(card()).toBeNull()
@@ -1579,11 +1580,11 @@ describe('PluginManagerPage', () => {
         set({ packages: [other, installed] })
         expect(card()).not.toBeNull()
         expect(screen.getByText(dict.reasonUnsupportedPlatform)).toBeTruthy()
-        expect(screen.getByRole('switch', { name: dict.enableToggle.replace('{name}', name) })).toHaveProperty('disabled', true)
+        expect(screen.getByRole('switch', { name: dict.enableToggle.replace('{name}', fallbackTitle(name)) })).toHaveProperty('disabled', true)
       }
       set({ packages: [other, { ...entry, enabled: true }] })
-      fireEvent.click(screen.getByRole('button', { name: dict.openDetail.replace('{name}', name) }))
-      const toggle = screen.getByRole('switch', { name: dict.enableToggle.replace('{name}', name) })
+      fireEvent.click(screen.getByRole('button', { name: dict.openDetail.replace('{name}', fallbackTitle(name)) }))
+      const toggle = screen.getByRole('switch', { name: dict.enableToggle.replace('{name}', fallbackTitle(name)) })
       expect(toggle).toHaveProperty('disabled', false)
       expect(screen.getByText(`${dict.reasonLabel}: ${dict.reasonUnsupportedPlatform}`)).toBeTruthy()
       fireEvent.click(toggle)
@@ -1624,7 +1625,7 @@ describe('PluginManagerPage', () => {
       const b = renderTab({ packages: [pkg({ name, official: true, enabled: false })] })
       fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
       expect(screen.getByRole('heading', { name: en.moreTitle, level: 1 })).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', name) }))
+      fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(name)) }))
       fireEvent.click(screen.getByRole('button', { name: en.backToPackage.replace('{name}', en.moreTitle) }))
       expect(screen.getByRole('heading', { name: en.moreTitle, level: 1 })).toBeTruthy()
       b.hidePage()
@@ -1649,13 +1650,13 @@ describe('PluginManagerPage', () => {
       expect(cards('extensions')).toEqual([team, second])
       fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
       expect(cards('more')).toEqual([team, first, second])
-      fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', first) }))
+      fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', fallbackTitle(first)) }))
       expect(b.actions.setEnabled).toHaveBeenCalledWith(first, true)
       b.set({ packages: [entry(second, true), entry(team, true), entry(first, true)] })
       expect(cards('more')).toEqual([team, first, second])
       fireEvent.click(screen.getByRole('button', { name: en.backToList }))
       expect(cards('extensions')).toEqual([team, first, second])
-      fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', first) }))
+      fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', fallbackTitle(first)) }))
       expect(b.actions.setEnabled).toHaveBeenCalledWith(first, false)
       b.set({ packages: [entry(second, true), entry(team, true), entry(first, false)] })
       expect(cards('extensions')).toEqual([team, second])
@@ -1796,24 +1797,24 @@ describe('PluginManagerPage', () => {
     const name = '@acme/dsh-experimental-agent-team-profile'
     const { setLanguage } = renderTab({ packages: [pkg({ name, meta: { description: { en: 'Third-party description.' } } })] })
     setLanguage(zh)
-    fireEvent.click(screen.getByRole('button', { name: zh.openDetail.replace('{name}', name) }))
+    fireEvent.click(screen.getByRole('button', { name: zh.openDetail.replace('{name}', fallbackTitle(name)) }))
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(name)
     expect(screen.getByText('Third-party description.')).toBeTruthy()
     expect(document.querySelector('[data-plugin-name]')?.textContent).toBe(name)
   })
 
   it.each([
-    { locale: en, placeholder: 'for example dsh-plugin-whale-pet' },
-    { locale: zh, placeholder: '例如 dsh-plugin-whale-pet' },
+    { locale: en, placeholder: 'For example, @example/course-tools' },
+    { locale: zh, placeholder: '例如 @example/course-tools' },
   ])('uses the package example in $placeholder and the install guide', ({ locale, placeholder }) => {
     const { actions, setLanguage } = renderTab({ install: { ...IDLE_INSTALL, open: true } })
     setLanguage(locale)
     expect(screen.getByPlaceholderText(placeholder)).toBeTruthy()
     expect(screen.getByText(locale.installUpgradeNotice)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: locale.installGuideToggle }))
-    expect(screen.getByText('dsh-plugin-whale-pet')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: locale.installGuideFillAria.replace('{example}', 'dsh-plugin-whale-pet') }))
-    expect(actions.editInstallSpec).toHaveBeenCalledExactlyOnceWith('dsh-plugin-whale-pet')
+    expect(screen.getByText('@example/course-tools')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: locale.installGuideFillAria.replace('{example}', '@example/course-tools') }))
+    expect(actions.editInstallSpec).toHaveBeenCalledExactlyOnceWith('@example/course-tools')
   })
 
   it.each([
@@ -3021,7 +3022,8 @@ describe('on-demand Official bundles', () => {
     fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', title) }))
     const detail = document.querySelector('[data-plugin-detail]') as HTMLElement
     expect(within(detail).queryByText(en.statusNotInstalled)).toBeNull()
-    if (source !== undefined) expect(within(detail).getByText(source).tagName).toBe('CODE')
+    if (source?.startsWith('@deepseek-ai/')) expect(within(detail).queryByText(source)).toBeNull()
+    else if (source !== undefined) expect(within(detail).getByText(source).tagName).toBe('CODE')
     expect(within(detail).queryAllByText(en.statusMissingFiles)).not.toEqual([])
     expect(within(detail).getByRole('button', { name: en.updateLabel.replace('{name}', title) })).toBeTruthy()
   })
@@ -3041,8 +3043,13 @@ describe('on-demand Official bundles', () => {
     expect(screen.queryByText(en.statusUpdateAvailable) !== null).toBe(expected)
     fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', title) }))
     const detail = document.querySelector('[data-plugin-detail]') as HTMLElement
-    expect(within(detail).getByText(en.sourceTargetSpec)).toBeTruthy()
-    expect(within(detail).getAllByText(spec).every(element => element.tagName === 'CODE')).toBe(true)
+    if (spec.startsWith('@deepseek-ai/')) {
+      expect(within(detail).queryByText(spec)).toBeNull()
+      expect(within(detail).getByText(en.sourceTargetVersion)).toBeTruthy()
+    } else {
+      expect(within(detail).getByText(en.sourceTargetSpec)).toBeTruthy()
+      expect(within(detail).getAllByText(spec).every(element => element.tagName === 'CODE')).toBe(true)
+    }
     expect(within(detail).queryByRole('button', { name: en.updateLabel.replace('{name}', title) }) !== null).toBe(expected)
   })
 
@@ -3097,7 +3104,7 @@ it('keeps bundle configuration mounted while its operation is pending', () => {
   const { set } = renderTab({ packages: [pkg()] }, { bundles: new Set([name]) }, {
     [`plugins.bundle.config:${name}`]: () => <div data-testid="bundle-config">Configuration</div>,
   })
-  fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', name) }))
+  fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', fallbackTitle(name)) }))
   const panel = screen.getByTestId('bundle-config')
   expect(panel.textContent).toBe('Configuration')
   set({ busy: [name] })
@@ -3150,7 +3157,7 @@ describe('registry versions and updates', () => {
     const rows = [...section().querySelectorAll('[data-plugin-version]')].map(row => row.getAttribute('data-plugin-version'))
     expect(rows).toEqual(['2.0.0', '1.4.0', '1.3.2', '1.3.1', '0.16.0'])
     const row = (version: string) => section().querySelector(`[data-plugin-version="${version}"]`) as HTMLElement
-    expect(within(row('2.0.0')).getByText('Needs @deepseek-ai/dsh >=0.9.0')).toBeTruthy()
+    expect(within(row('2.0.0')).getByText('Needs >=0.9.0')).toBeTruthy()
     expect(within(row('2.0.0')).queryByRole('button')).toBeNull()
     expect(within(row('1.3.1')).getByText(en.versionsNotBundle)).toBeTruthy()
     expect(within(row('1.3.2')).getByText('use 1.4.0')).toBeTruthy()
@@ -3178,7 +3185,7 @@ describe('registry versions and updates', () => {
     open(navigation)
     expect(within(section()).getByText(title)).toBeTruthy()
     expect(within(detail()).queryByRole('button', { name: /^Update to / })).toBeNull()
-    if (title === en.versionsBlocked) expect(within(section()).getByText(`2.0.0 needs @deepseek-ai/dsh >=0.9.0; this DSH is ${runtime}`)).toBeTruthy()
+    if (title === en.versionsBlocked) expect(within(section()).getByText(`2.0.0 needs >=0.9.0; this XAFA Design AI is ${runtime}`)).toBeTruthy()
   })
 
   it('reports a refused check with the registries asked and a retry', () => {

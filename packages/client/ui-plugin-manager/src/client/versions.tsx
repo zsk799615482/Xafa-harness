@@ -52,7 +52,7 @@ function sourceName(source: UpdateSource, t: Translate): string {
 
 /** The DSH requirements an incompatible version states, as one phrase: `engines.dsh` or DSH peer ranges. */
 function peersText(incompatible: IncompatiblePlugin): string {
-  return Object.entries(incompatible.requirements).map(([name, range]) => `${name} ${range}`).join(', ')
+  return Object.entries(incompatible.requirements).map(([name, range]) => name === 'dsh' || name.startsWith('@deepseek-ai/') ? range : `${name} ${range}`).join(', ')
 }
 
 const PROBLEM_KEYS = {

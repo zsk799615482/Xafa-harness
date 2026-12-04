@@ -234,6 +234,7 @@ function targetOf(row: ProviderRow): EditorTarget {
 
 /** Stable visible and accessible identity for one provider target. */
 export function providerTargetLabel(target: ProviderIdentity): string {
+  if (target.provider === 'deepseek-account' || target.provider === 'deepseek-official') return target.displayName
   return target.provider === target.displayName
     ? target.provider
     : `${target.displayName} (${target.provider})`
@@ -261,8 +262,8 @@ export function ModelsSection(props: ModelsSectionProps): ReactNode {
 function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderSlot: ModelsRenderSlot }): ReactNode {
   const { controller, operations, schema, t } = injected
   const snapshot = injected.useSnapshot(value => value)
-  const state = { ...snapshot, rows: snapshot.rows.map(row => row.entry.provider === 'deepseek-account'
-    ? { ...row, entry: { ...row.entry, displayName: t('deepSeekAccount') } } : row) }
+  const state = { ...snapshot, rows: snapshot.rows.map(row => row.entry.provider === 'deepseek-account' || row.entry.provider === 'deepseek-official'
+    ? { ...row, entry: { ...row.entry, displayName: t(row.entry.provider === 'deepseek-account' ? 'deepSeekAccount' : 'providerApi') } } : row) }
   /** A new or failed surface waits for a current snapshot; background refreshes preserve its drafts. */
   const [hasReadySnapshot, setHasReadySnapshot] = useState(state.status === 'ready')
   if (state.status === 'ready' && !hasReadySnapshot) setHasReadySnapshot(true)
@@ -482,7 +483,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                 <span className={styles['rowIdentity']}>
                   <span className={styles['rowName']}>{row.entry.displayName}</span>
                   {/* The open card edits this route, so it names the id its settings are stored under. */}
-                  {open && row.entry.provider !== row.entry.displayName
+                  {open && row.entry.provider !== 'deepseek-account' && row.entry.provider !== 'deepseek-official' && row.entry.provider !== row.entry.displayName
                     ? <span className={styles['editorRoute']}>{row.entry.provider}</span>
                     : null}
                   {/* Only the adapter can tell a hand-declared route from a

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeekKontomodellzugriff",
-    "description": "Verwenden Sie das angemeldete DeepSeek-Konto, um eine Verbindung zum Modelldienst herzustellen."
+    "title": "Modellzugang über ein Konto",
+    "description": "Mit dem angemeldeten Konto auf Modelle zugreifen."
   }
 }

@@ -5,9 +5,9 @@ export const NS = 'deepseekChatImport'
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
-  'action.label': '导入 DeepSeek 会话',
-  'dialog.title': '导入 DeepSeek 会话记录',
-  'dialog.description': '选择从 DeepSeek 官网导出的 ZIP 文件（deepseek_data-*.zip），以及接收这些会话的工作区。',
+  'action.label': '导入外部会话',
+  'dialog.title': '导入外部会话记录',
+  'dialog.description': '请选择服务商导出的兼容 ZIP 文件和用于保存会话的工作区。',
   'dialog.file': '导出文件',
   'dialog.chooseFile': '选择文件…',
   'dialog.changeFile': '重新选择',
@@ -26,8 +26,8 @@ export const zh = {
   'result.omitted.other': '{count} 个较早的会话超出导入上限，未导入。',
   'result.skipped.one': '{count} 个会话无法导入。',
   'result.skipped.other': '{count} 个会话无法导入。',
-  'error.missing-manifest': '这不是 DeepSeek 导出数据：缺少 manifest.json。',
-  'error.missing-index': '这不是 DeepSeek 导出数据：缺少 chat_session_index.json，或该文件无法读取。',
+  'error.missing-manifest': '无法识别导出文件：缺少 manifest.json。',
+  'error.missing-index': '无法读取导出索引 chat_session_index.json。',
   'error.unsupported-version': '不支持该导出格式版本。',
   'error.unreadable-archive': '该文件不是可读取的 ZIP 压缩包。',
   'error.no-conversations': '导出数据中没有可导入的会话。',
@@ -43,9 +43,9 @@ export type DeepseekChatImportKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
-  'action.label': 'Import DeepSeek chats',
-  'dialog.title': 'Import DeepSeek chat history',
-  'dialog.description': 'Choose the ZIP file exported from the DeepSeek website (deepseek_data-*.zip) and the workspace that receives the sessions.',
+  'action.label': 'Import external conversations',
+  'dialog.title': 'Import external conversation history',
+  'dialog.description': 'Select a compatible ZIP export and a destination workspace.',
   'dialog.file': 'Export file',
   'dialog.chooseFile': 'Choose file…',
   'dialog.changeFile': 'Change',
@@ -64,8 +64,8 @@ export const en = {
   'result.omitted.other': '{count} older conversations exceeded the import limit and were not imported.',
   'result.skipped.one': '{count} conversation could not be imported.',
   'result.skipped.other': '{count} conversations could not be imported.',
-  'error.missing-manifest': 'This is not a DeepSeek export: manifest.json is missing.',
-  'error.missing-index': 'This is not a DeepSeek export: chat_session_index.json is missing or unreadable.',
+  'error.missing-manifest': 'Unrecognized export: manifest.json is missing.',
+  'error.missing-index': 'Cannot read the export index chat_session_index.json.',
   'error.unsupported-version': 'This export format version is not supported.',
   'error.unreadable-archive': 'The file is not a readable ZIP archive.',
   'error.no-conversations': 'The export contains no conversations that can be imported.',
@@ -78,9 +78,9 @@ export const en = {
 
 /** Japanese dictionary, checked complete against the zh key set. */
 export const ja = {
-  'action.label': 'DeepSeek のチャットをインポート',
-  'dialog.title': 'DeepSeek のチャット履歴をインポート',
-  'dialog.description': 'DeepSeek の Web サイトからエクスポートした ZIP ファイル（deepseek_data-*.zip）と、セッションを受け取るワークスペースを選択してください。',
+  'action.label': 'モデルサービス のチャットをインポート',
+  'dialog.title': 'モデルサービス のチャット履歴をインポート',
+  'dialog.description': 'モデルサービス の Web サイトからエクスポートした ZIP ファイル（*.zip）と、セッションを受け取るワークスペースを選択してください。',
   'dialog.file': 'エクスポートファイル',
   'dialog.chooseFile': 'ファイルを選択…',
   'dialog.changeFile': '変更',
@@ -99,8 +99,8 @@ export const ja = {
   'result.omitted.other': '古い {count} 件の会話はインポート上限を超えたため、インポートされませんでした。',
   'result.skipped.one': '{count} 件の会話をインポートできませんでした。',
   'result.skipped.other': '{count} 件の会話をインポートできませんでした。',
-  'error.missing-manifest': 'DeepSeek のエクスポートではありません: manifest.json がありません。',
-  'error.missing-index': 'DeepSeek のエクスポートではありません: chat_session_index.json がないか、読み取れません。',
+  'error.missing-manifest': 'モデルサービス のエクスポートではありません: manifest.json がありません。',
+  'error.missing-index': 'モデルサービス のエクスポートではありません: chat_session_index.json がないか、読み取れません。',
   'error.unsupported-version': 'このエクスポート形式のバージョンには対応していません。',
   'error.unreadable-archive': 'このファイルは読み取り可能な ZIP アーカイブではありません。',
   'error.no-conversations': 'エクスポートにインポートできる会話がありません。',
@@ -113,9 +113,9 @@ export const ja = {
 
 /** Spanish dictionary, checked complete against the zh key set. */
 export const es = {
-  'action.label': 'Importar chats de DeepSeek',
-  'dialog.title': 'Importar el historial de chats de DeepSeek',
-  'dialog.description': 'Elige el archivo ZIP exportado desde el sitio web de DeepSeek (deepseek_data-*.zip) y el espacio de trabajo que recibirá las sesiones.',
+  'action.label': 'Importar chats de servicio de modelos',
+  'dialog.title': 'Importar el historial de chats de servicio de modelos',
+  'dialog.description': 'Elige el archivo ZIP exportado desde el sitio web de servicio de modelos (*.zip) y el espacio de trabajo que recibirá las sesiones.',
   'dialog.file': 'Archivo exportado',
   'dialog.chooseFile': 'Elegir archivo…',
   'dialog.changeFile': 'Cambiar',
@@ -134,8 +134,8 @@ export const es = {
   'result.omitted.other': '{count} conversaciones más antiguas superaron el límite de importación y no se importaron.',
   'result.skipped.one': 'No se pudo importar {count} conversación.',
   'result.skipped.other': 'No se pudieron importar {count} conversaciones.',
-  'error.missing-manifest': 'No es una exportación de DeepSeek: falta manifest.json.',
-  'error.missing-index': 'No es una exportación de DeepSeek: falta chat_session_index.json o no se puede leer.',
+  'error.missing-manifest': 'No es una exportación de servicio de modelos: falta manifest.json.',
+  'error.missing-index': 'No es una exportación de servicio de modelos: falta chat_session_index.json o no se puede leer.',
   'error.unsupported-version': 'Esta versión del formato de exportación no es compatible.',
   'error.unreadable-archive': 'El archivo no es un ZIP legible.',
   'error.no-conversations': 'La exportación no contiene conversaciones que se puedan importar.',
@@ -148,9 +148,9 @@ export const es = {
 
 /** French dictionary, checked complete against the zh key set. */
 export const fr = {
-  'action.label': 'Importer des discussions DeepSeek',
-  'dialog.title': 'Importer l’historique des discussions DeepSeek',
-  'dialog.description': 'Choisissez le fichier ZIP exporté depuis le site DeepSeek (deepseek_data-*.zip) et l’espace de travail qui recevra les sessions.',
+  'action.label': 'Importer des discussions service de modèles',
+  'dialog.title': 'Importer l’historique des discussions service de modèles',
+  'dialog.description': 'Choisissez le fichier ZIP exporté depuis le site service de modèles (*.zip) et l’espace de travail qui recevra les sessions.',
   'dialog.file': 'Fichier exporté',
   'dialog.chooseFile': 'Choisir un fichier…',
   'dialog.changeFile': 'Changer',
@@ -169,8 +169,8 @@ export const fr = {
   'result.omitted.other': '{count} conversations plus anciennes dépassaient la limite d’importation et n’ont pas été importées.',
   'result.skipped.one': '{count} conversation n’a pas pu être importée.',
   'result.skipped.other': '{count} conversations n’ont pas pu être importées.',
-  'error.missing-manifest': 'Ce n’est pas un export DeepSeek : manifest.json est absent.',
-  'error.missing-index': 'Ce n’est pas un export DeepSeek : chat_session_index.json est absent ou illisible.',
+  'error.missing-manifest': 'Ce n’est pas un export service de modèles : manifest.json est absent.',
+  'error.missing-index': 'Ce n’est pas un export service de modèles : chat_session_index.json est absent ou illisible.',
   'error.unsupported-version': 'Cette version du format d’export n’est pas prise en charge.',
   'error.unreadable-archive': 'Le fichier n’est pas une archive ZIP lisible.',
   'error.no-conversations': 'L’export ne contient aucune conversation importable.',
@@ -183,9 +183,9 @@ export const fr = {
 
 /** German dictionary, checked complete against the zh key set. */
 export const de = {
-  'action.label': 'DeepSeek-Chats importieren',
-  'dialog.title': 'DeepSeek-Chatverlauf importieren',
-  'dialog.description': 'Wähle die von der DeepSeek-Website exportierte ZIP-Datei (deepseek_data-*.zip) und den Arbeitsbereich, der die Sitzungen erhält.',
+  'action.label': 'Modelldienst-Chats importieren',
+  'dialog.title': 'Modelldienst-Chatverlauf importieren',
+  'dialog.description': 'Wähle die von der Modelldienst-Website exportierte ZIP-Datei (*.zip) und den Arbeitsbereich, der die Sitzungen erhält.',
   'dialog.file': 'Exportdatei',
   'dialog.chooseFile': 'Datei auswählen…',
   'dialog.changeFile': 'Ändern',
@@ -204,8 +204,8 @@ export const de = {
   'result.omitted.other': '{count} ältere Unterhaltungen überschritten das Importlimit und wurden nicht importiert.',
   'result.skipped.one': '{count} Unterhaltung konnte nicht importiert werden.',
   'result.skipped.other': '{count} Unterhaltungen konnten nicht importiert werden.',
-  'error.missing-manifest': 'Das ist kein DeepSeek-Export: manifest.json fehlt.',
-  'error.missing-index': 'Das ist kein DeepSeek-Export: chat_session_index.json fehlt oder ist unlesbar.',
+  'error.missing-manifest': 'Das ist kein Modelldienst-Export: manifest.json fehlt.',
+  'error.missing-index': 'Das ist kein Modelldienst-Export: chat_session_index.json fehlt oder ist unlesbar.',
   'error.unsupported-version': 'Diese Version des Exportformats wird nicht unterstützt.',
   'error.unreadable-archive': 'Die Datei ist kein lesbares ZIP-Archiv.',
   'error.no-conversations': 'Der Export enthält keine importierbaren Unterhaltungen.',
@@ -218,9 +218,9 @@ export const de = {
 
 /** Russian dictionary, checked complete against the zh key set. */
 export const ru = {
-  'action.label': 'Импортировать чаты DeepSeek',
-  'dialog.title': 'Импорт истории чатов DeepSeek',
-  'dialog.description': 'Выберите ZIP-файл, экспортированный с сайта DeepSeek (deepseek_data-*.zip), и рабочее пространство, в которое попадут сеансы.',
+  'action.label': 'Импортировать чаты сервис моделей',
+  'dialog.title': 'Импорт истории чатов сервис моделей',
+  'dialog.description': 'Выберите ZIP-файл, экспортированный с сайта сервис моделей (*.zip), и рабочее пространство, в которое попадут сеансы.',
   'dialog.file': 'Файл экспорта',
   'dialog.chooseFile': 'Выбрать файл…',
   'dialog.changeFile': 'Изменить',
@@ -239,8 +239,8 @@ export const ru = {
   'result.omitted.other': 'Более старые беседы ({count}) превысили лимит импорта и не были импортированы.',
   'result.skipped.one': 'Не удалось импортировать бесед: {count}.',
   'result.skipped.other': 'Не удалось импортировать бесед: {count}.',
-  'error.missing-manifest': 'Это не экспорт DeepSeek: отсутствует manifest.json.',
-  'error.missing-index': 'Это не экспорт DeepSeek: chat_session_index.json отсутствует или не читается.',
+  'error.missing-manifest': 'Это не экспорт сервис моделей: отсутствует manifest.json.',
+  'error.missing-index': 'Это не экспорт сервис моделей: chat_session_index.json отсутствует или не читается.',
   'error.unsupported-version': 'Эта версия формата экспорта не поддерживается.',
   'error.unreadable-archive': 'Файл не является читаемым ZIP-архивом.',
   'error.no-conversations': 'В экспорте нет бесед, которые можно импортировать.',
@@ -253,9 +253,9 @@ export const ru = {
 
 /** Portuguese dictionary, checked complete against the zh key set. */
 export const pt = {
-  'action.label': 'Importar conversas do DeepSeek',
-  'dialog.title': 'Importar histórico de conversas do DeepSeek',
-  'dialog.description': 'Escolha o arquivo ZIP exportado do site do DeepSeek (deepseek_data-*.zip) e o espaço de trabalho que receberá as sessões.',
+  'action.label': 'Importar conversas do serviço de modelos',
+  'dialog.title': 'Importar histórico de conversas do serviço de modelos',
+  'dialog.description': 'Escolha o arquivo ZIP exportado do site do serviço de modelos (*.zip) e o espaço de trabalho que receberá as sessões.',
   'dialog.file': 'Arquivo exportado',
   'dialog.chooseFile': 'Escolher arquivo…',
   'dialog.changeFile': 'Alterar',
@@ -274,8 +274,8 @@ export const pt = {
   'result.omitted.other': '{count} conversas mais antigas excederam o limite de importação e não foram importadas.',
   'result.skipped.one': 'Não foi possível importar {count} conversa.',
   'result.skipped.other': 'Não foi possível importar {count} conversas.',
-  'error.missing-manifest': 'Isto não é uma exportação do DeepSeek: falta o manifest.json.',
-  'error.missing-index': 'Isto não é uma exportação do DeepSeek: falta o chat_session_index.json ou ele não pode ser lido.',
+  'error.missing-manifest': 'Isto não é uma exportação do serviço de modelos: falta o manifest.json.',
+  'error.missing-index': 'Isto não é uma exportação do serviço de modelos: falta o chat_session_index.json ou ele não pode ser lido.',
   'error.unsupported-version': 'Esta versão do formato de exportação não é compatível.',
   'error.unreadable-archive': 'O arquivo não é um ZIP legível.',
   'error.no-conversations': 'A exportação não contém conversas que possam ser importadas.',

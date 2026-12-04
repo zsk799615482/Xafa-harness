@@ -116,6 +116,12 @@ function AddPluginMenu({ t, disabled, openInstall, renderSlot }: {
 /** How long the list marks a package an install just enabled. */
 const HIGHLIGHT_MS = 2_400
 
+const ACADEMY_EXCLUDED_MODULES = new Set([
+  '@deepseek-ai/dsh-session-log-deepseek',
+  '@deepseek-ai/dsh-plugin-package-inventory-deepseek',
+  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
+])
+
 /**
  * Whether any plugin row this bundle's patch declares is running.
  *
@@ -348,8 +354,8 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
                       )
                       : <span className={css.rowId}>{title}</span>}
                     {description === undefined ? null : <span className={css.rowModule}>{description}</span>}
-                    {title === row.rowId ? null : <code className={css.rowModule}>{row.rowId}</code>}
-                    {title === row.moduleName ? null : <code className={css.rowModule}>{row.moduleName}</code>}
+                    {title === row.rowId || (row.moduleName.startsWith('@deepseek-ai/') && /deepseek|\bdsh\b/i.test(row.rowId)) ? null : <code className={css.rowModule}>{row.rowId}</code>}
+                    {title === row.moduleName || row.moduleName.startsWith('@deepseek-ai/') ? null : <code className={css.rowModule}>{row.moduleName}</code>}
                   </div>
                   <span className={css.rowState}>
                     <StateDot state={rowDotState(row)} />
@@ -379,11 +385,11 @@ function SourceSection({ pkg, t }: { readonly pkg: PackageView; readonly t: Tran
     <section className={css.detailSection} data-plugin-source>
       <h4 className={css.sectionTitle}>{t('sourceTitle')}</h4>
       <dl className={css.facts}>
-        <div>
+        {pkg.source?.startsWith('@deepseek-ai/') ? null : <div>
           <dt>{t('sourceSpec')}</dt>
           <dd>{pkg.source !== undefined ? <code>{pkg.source}</code> : pkg.availability === 'missing'
             ? t(pkg.installed ? 'statusMissingFiles' : 'sourceNotInstalled') : t('sourceBuiltIn')}</dd>
-        </div>
+        </div>}
         {pkg.version === undefined
           ? null
           : (
@@ -394,10 +400,10 @@ function SourceSection({ pkg, t }: { readonly pkg: PackageView; readonly t: Tran
           )}
         {pkg.installTarget === undefined ? null : (
           <>
-            <div>
+            {pkg.installTarget.spec.startsWith('@deepseek-ai/') ? null : <div>
               <dt>{t('sourceTargetSpec')}</dt>
               <dd><code>{pkg.installTarget.spec}</code></dd>
-            </div>
+            </div>}
             <div>
               <dt>{t('sourceTargetVersion')}</dt>
               <dd>{pkg.installTarget.version}</dd>
@@ -736,8 +742,8 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
           <h3 className={css.detailTitle}>{rowTitle}</h3>
           {renderSlot('plugins.detail.badge', { subject })}
         </div>
-        {rowTitle === row.rowId ? null : <p className={css.detailName}><code>{row.rowId}</code></p>}
-        <p className={css.detailName}><code>{row.moduleName}</code></p>
+        {rowTitle === row.rowId || (row.moduleName.startsWith('@deepseek-ai/') && /deepseek|\bdsh\b/i.test(row.rowId)) ? null : <p className={css.detailName}><code>{row.rowId}</code></p>}
+        {row.moduleName.startsWith('@deepseek-ai/') ? null : <p className={css.detailName}><code>{row.moduleName}</code></p>}
         <p className={css.detailDesc}>{description ?? renderSlot('plugins.row.config', { view: 'summary' }, { entryKey: key })}</p>
       </div>
       <MetadataError error={row.meta?.error} t={t} />
@@ -850,7 +856,7 @@ function PackageDetail({
           {updateAvailable(pkg) || newer !== undefined ? <Tag className={css.statusTag} tone="info">{t('statusUpdateAvailable')}</Tag> : null}
           {renderSlot('plugins.detail.badge', { subject })}
         </div>
-        <p className={css.detailName}><code data-plugin-name>{pkg.name}</code></p>
+        {pkg.name.startsWith('@deepseek-ai/') ? null : <p className={css.detailName}><code data-plugin-name>{pkg.name}</code></p>}
         {description === undefined ? null : <p className={css.detailDesc}>{description}</p>}
       </div>
       <MetadataError error={pkg.meta?.error} t={t} />
@@ -1621,10 +1627,11 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
   const noticeLine = state.notice === null || state.notice.kind === 'refresh-failed' ? null : noticeText(state.notice, t)
 
   const desktop = 'dshDesktop' in globalThis
-  const listed = state.packages.filter(pkg => !HIDDEN_BUNDLES.has(pkg.name)
+  const listed = state.packages.filter(pkg => !ACADEMY_EXCLUDED_MODULES.has(pkg.name) && !HIDDEN_BUNDLES.has(pkg.name)
     && (desktop || !DESKTOP_ONLY_BUNDLES.has(pkg.name))
     && (pkg.listedByDefault !== false || pkg.enabled || pkg.installed || rowsRunning(pkg))
     && (pkg.installed || pkg.official || pkg.error !== undefined))
+    .map(pkg => ({ ...pkg, rows: pkg.rows.filter(row => !ACADEMY_EXCLUDED_MODULES.has(row.moduleName)) }))
   const mine = listed.filter(pkg => !pkg.official)
   const official = listed.filter(pkg => pkg.official)
   // Both lists read one order over the eligible bundles: the main list holds the always-held ones plus the held-back

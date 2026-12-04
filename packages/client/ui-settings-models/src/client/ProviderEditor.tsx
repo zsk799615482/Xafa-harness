@@ -403,7 +403,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   if (node === undefined) {
     // A directory entry addressing a position its schema cannot resolve is a
     // host-side inconsistency; showing it beats a blank card.
-    return <p className={styles['error']}>{props.provider}: {props.t('settingsPathUnresolvable')}</p>
+    return <p className={styles['error']}>{props.displayName}: {props.t('settingsPathUnresolvable')}</p>
   }
 
   /**
@@ -465,10 +465,11 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       ? undefined
       : keyRemoval !== undefined ? keyRemoval.removed === true ? t('keyRemoveApplied') : undefined
         : keyHint === undefined || savedCredential ? undefined
-          : t(detectedRef === undefined ? missingRefs ? 'keyFallbackMissing' : 'keyFallbackUnchecked'
-            : detectedVisibleRef === undefined ? 'keyFallbackDetectedHidden' : 'keyFallbackDetected')
-            .replace('{hint}', () => detectedVisibleRef ?? keyHint)
-    const keyHelp = visibleRefs.length === 0
+          : family === 'deepseek' ? t(detectedRef !== undefined ? 'keyFallbackDetectedHidden' : missingRefs ? 'keyRequired' : 'keyFallbackUnchecked')
+            : t(detectedRef === undefined ? missingRefs ? 'keyFallbackMissing' : 'keyFallbackUnchecked'
+              : detectedVisibleRef === undefined ? 'keyFallbackDetectedHidden' : 'keyFallbackDetected')
+              .replace('{hint}', () => detectedVisibleRef ?? keyHint)
+    const keyHelp = family === 'deepseek' || visibleRefs.length === 0
       ? undefined
       : t('keyHelp').replace('{env}', () => visibleRefs.join(' / '))
     const authHelp = keyHelp === undefined ? null : (
@@ -478,7 +479,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     )
     // A provider with no native key authentication has no key for this field to store.
     const keylessNativeAuth = nativeAuth?.env.length === 0 && nativeAuth.oauth
-    const keyPlaceholder = keyHint === undefined || props.credentialRequired === true
+    const keyPlaceholder = family === 'deepseek' || keyHint === undefined || props.credentialRequired === true
       ? t('keyPlaceholder')
       : t('keyPlaceholderFallback').replace('{hint}', () => keyHint)
     /** What both family editors take: the rows, whose layer owns them, and the two writes. */

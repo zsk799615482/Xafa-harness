@@ -33,7 +33,7 @@ export const zh = {
   'collapse': '收起',
   'expand': '展开',
   'back': '返回',
-  'brand.localBuild': 'DSH 本地构建',
+  'brand.localBuild': 'XAFA 设计 AI',
   'brand.xafaFullName': xafaFullName,
   'workspace.defaultName': '默认工作区',
   'unknown': '未知',

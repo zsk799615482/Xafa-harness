@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Reconnaissance cloud DeepSeek",
-    "description": "Transcrit les enregistrements avec le service cloud DeepSeek via la connexion à un compte DeepSeek ou une clé API DeepSeek."
+    "title": "Reconnaissance cloud service de modèles",
+    "description": "Transcrit les enregistrements avec le service cloud service de modèles via la connexion à un compte service de modèles ou une clé API service de modèles."
   }
 }

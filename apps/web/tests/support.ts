@@ -4,9 +4,14 @@ import { createServer } from 'node:net'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Browser, Locator, Page, Request } from 'playwright'
+import type { Browser, LaunchOptions, Locator, Page, Request } from 'playwright'
 import { expect, vi, type MockInstance } from 'vitest'
 import type { RegionRect } from '@deepseek-ai/dsh-client-web/src/window-drag/regions.ts'
+
+export function chromiumOptions(): LaunchOptions {
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+  return executablePath === undefined ? {} : { executablePath }
+}
 
 /** @param page - Shipped workspace page. @returns The accessible XAFA home heading. */
 export function homeHeading(page: Page): Locator {
@@ -526,8 +531,10 @@ export async function openSettings(page: Page, locale: 'en' | 'zh' | 'ja'): Prom
   })
   await trigger.waitFor({ state: 'attached' })
   await revealNavigationDrawer(page, locale)
+  const openSidebar = page.getByRole('button', { name: { en: 'Open sidebar', zh: '打开侧边栏', ja: 'サイドバーを開く' }[locale], exact: true })
+  await trigger.filter({ visible: true }).or(openSidebar.filter({ visible: true })).first().waitFor()
   if (!await trigger.isVisible()) {
-    await page.getByRole('button', { name: { en: 'Open sidebar', zh: '打开侧边栏', ja: 'サイドバーを開く' }[locale], exact: true }).click()
+    await openSidebar.click()
   }
   await trigger.click()
   await page.getByRole('menuitem', { name: labels[locale][1], exact: true }).click()
