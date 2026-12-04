@@ -10,6 +10,8 @@ English | [中文](README.zh.md)
 
 Desktop runs the Harness workspace in a native application. This reference covers application behavior, development and integration; the packaging, Windows signing and publication guides own build and release operations.
 
+The academy's Windows installer uses the complete Desktop entry point, native integrations and bundled runtime. Its product name is “西安美术学院设计艺术学院AI教学教务系统”, and its icon includes the academy symbol and wordmark. Run `pnpm run package:desktop:win:x64:unsigned` to build the NSIS installer. Unsigned builds run independently without an update service.
+
 ## Table of Contents
 
 - [Application overview](#application-overview)

@@ -10,6 +10,8 @@ description: "Desktop 在原生应用中运行 Harness 工作区。本参考文�
 
 Desktop 在原生应用中运行 Harness 工作区。本参考文档说明应用行为、开发与集成；打包、Windows 签名和发布指南分别维护构建与发布操作。
 
+设计艺术学院 Windows 安装包使用本项目的完整 Desktop 入口、原生集成及内置运行时，产品名称为“西安美术学院设计艺术学院AI教学教务系统”，图标采用含右侧文字的学院完整 Logo。通过 `pnpm run package:desktop:win:x64:unsigned` 生成 NSIS 安装器，未签名构建独立运行，无需配置更新服务。
+
 ## 目录
 
 - [应用概览](#application-overview)

@@ -2,6 +2,7 @@
   "name": "@deepseek-ai/dsh-desktop",
   "description": "Electron desktop shell for a bundled dsh runtime and external plugins",
   "version": "0.2.3-alpha.3",
+  "productName": "西安美术学院设计艺术学院AI教学教务系统",
   "private": true,
   "license": "MIT",
   "author": {
