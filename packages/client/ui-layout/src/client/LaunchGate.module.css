@@ -66,20 +66,36 @@
   background: var(--dsw-alias-border-l2);
 }
 
-.splashLogos .logo {
-  height: 56px;
+.brandLogos {
+  position: absolute;
+  top: calc(var(--logo-height) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .brandLogos .logo {
-  height: clamp(25px, 6.6vw, 40px);
+  height: var(--logo-height);
+}
+
+.gate:is([data-phase='splash'], [data-phase='ready']) .brandLogos {
+  top: calc(50% - 40px);
+  transform: translate(-50%, -50%) scale(var(--opening-scale));
+}
+
+.gate[data-phase='handoff'] .brandLogos {
+  transition: top 420ms var(--ds-ease-in-out) 65ms, transform 420ms var(--ds-ease-in-out) 65ms;
 }
 
 /* Splash */
 .splash {
+  position: absolute;
+  top: calc(50% + 16px);
+  left: 0;
+  right: 0;
   display: grid;
   justify-items: center;
   gap: 28px;
-  animation: gateRise 600ms var(--ds-ease-in-out) both;
+  transition: opacity 150ms ease-out;
 }
 
 .progress {
@@ -103,6 +119,15 @@
   animation-delay: 320ms;
 }
 
+.gate:not([data-phase='splash']) .progress > span {
+  animation: none;
+}
+
+.gate[data-phase='handoff'] .splash {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .splashLabel {
   margin: 0;
   font-size: 13px;
@@ -113,23 +138,48 @@
 /* Sign-in page */
 .login {
   box-sizing: border-box;
-  display: grid;
-  grid-template: minmax(0, 3fr) auto auto minmax(0, 1fr) / minmax(0, 1fr);
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
   min-height: 0;
   padding: max(24px, var(--dsh-frame-top-clearance, 0px)) 16px 24px;
   overflow-y: auto;
-  animation: gateRise 520ms var(--ds-ease-in-out) both;
+}
+
+.stack {
+  --logo-height: clamp(25px, 6.6vw, 40px);
+  --opening-scale: 1.4;
+  position: relative;
+  display: grid;
+  flex: none;
+  justify-items: center;
+  margin-block: auto;
 }
 
 .brand {
-  grid-row: 2;
   display: grid;
   justify-items: center;
   gap: 16px;
   text-align: center;
+}
+
+.brand::before {
+  content: '';
+  height: var(--logo-height);
+}
+
+.gate:is([data-phase='splash'], [data-phase='ready']) :is(.productName, .card) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.gate[data-phase='handoff'] .productName {
+  animation: gateFade 270ms ease-out 250ms both;
+}
+
+.gate[data-phase='handoff'] .card {
+  animation: gateRise 320ms ease-out 280ms both;
 }
 
 .productName {
@@ -144,7 +194,6 @@
 /* Liquid Glass card: the neutral wash over a thick frost so the text holds
    against the moving glyphs, with the highlight ring inside the corner arc. */
 .card {
-  grid-row: 3;
   box-sizing: border-box;
   width: min(100%, 400px);
   margin-block-start: clamp(20px, 3.5vh, 36px);
@@ -340,33 +389,11 @@
   white-space: nowrap;
 }
 
-.notices {
-  text-align: right;
-}
-
-.noticesSummary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.noticesSummary::-webkit-details-marker {
-  display: none;
-}
-
-@media (hover: hover) {
-  .noticesSummary:hover {
-    color: var(--dsw-alias-label-secondary);
-  }
-}
-
-.noticesBody {
-  margin: 8px 0 0;
-  line-height: 1.5;
-  text-align: left;
-  color: var(--dsw-alias-label-tertiary);
-}
-
 @media (max-width: 480px) {
+  .stack {
+    --opening-scale: 1.08;
+  }
+
   .brandLogos {
     gap: 12px;
   }
@@ -381,17 +408,28 @@
     transition-duration: 220ms;
   }
 
-  .splash,
-  .login,
   .progress > span {
     animation: none;
   }
+
+  .gate[data-phase='handoff'] .brandLogos {
+    transition: none;
+  }
+
+  .gate[data-phase='handoff'] :is(.brandLogos, .productName, .card) {
+    animation: gateFade 160ms ease-out both;
+  }
+}
+
+@keyframes gateFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes gateRise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
 
   to {

@@ -3,6 +3,7 @@ const licenses = 'Aero Shards / Gradient ASCII — React Bits © 2026 David Haz 
 /** Launch gate copy shown between process start and the first authenticated screen. */
 export const zh = {
   'splash': '正在载入',
+  'loaded': '加载成功',
   'title': '学院统一身份认证',
   'hint': '使用学号或工号登录，不保留密钥入口',
   'account': '学号或工号',
@@ -36,6 +37,7 @@ export type LaunchKey = keyof typeof zh
 /** English copy, checked against the Chinese keys. */
 export const en: Record<keyof typeof zh, string> = {
   'splash': 'Starting',
+  'loaded': 'Loaded successfully',
   'title': 'Academy single sign-on',
   'hint': 'Sign in with your student or staff number',
   'account': 'Student or staff number',
@@ -63,6 +65,7 @@ export const en: Record<keyof typeof zh, string> = {
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'splash': '起動中',
+  'loaded': '読み込み完了',
   'title': '学院統合認証',
   'hint': '学籍番号または職員番号でログインします',
   'account': '学籍番号・職員番号',
@@ -90,6 +93,7 @@ export const ja = {
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
   'splash': 'Iniciando',
+  'loaded': 'Carga completada',
   'title': 'Acceso único de la academia',
   'hint': 'Inicia sesión con tu número de estudiante o de personal',
   'account': 'Número de estudiante o personal',
@@ -117,6 +121,7 @@ export const es = {
 /** French dictionary, checked against the English keys. */
 export const fr = {
   'splash': 'Démarrage',
+  'loaded': 'Chargement terminé',
   'title': 'Authentification unique de l’académie',
   'hint': 'Connectez-vous avec votre numéro d’étudiant ou de personnel',
   'account': 'Numéro d’étudiant ou de personnel',
@@ -144,6 +149,7 @@ export const fr = {
 /** German dictionary, checked against the English keys. */
 export const de = {
   'splash': 'Wird gestartet',
+  'loaded': 'Erfolgreich geladen',
   'title': 'Zentrale Anmeldung der Akademie',
   'hint': 'Melden Sie sich mit Ihrer Matrikel- oder Personalnummer an',
   'account': 'Matrikel- oder Personalnummer',
@@ -171,6 +177,7 @@ export const de = {
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
   'splash': 'Запуск',
+  'loaded': 'Загрузка завершена',
   'title': 'Единый вход академии',
   'hint': 'Войдите с номером студента или сотрудника',
   'account': 'Номер студента или сотрудника',
@@ -198,6 +205,7 @@ export const ru = {
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
   'splash': 'A iniciar',
+  'loaded': 'Carregamento concluído',
   'title': 'Início de sessão único da academia',
   'hint': 'Inicie sessão com o seu número de estudante ou de funcionário',
   'account': 'Número de estudante ou de funcionário',

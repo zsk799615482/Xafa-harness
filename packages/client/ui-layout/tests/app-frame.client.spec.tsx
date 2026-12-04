@@ -195,6 +195,7 @@ describe('AppFrame', () => {
     expect(document.body.hasAttribute('data-xafa-liquid-edge')).toBe(false)
     const mounted = mountFrame()
     expect(document.getElementById('xafa-glass-edge')).not.toBeNull()
+    expect(document.getElementById('xafa-sidebar-edge')?.querySelector('feDisplacementMap')?.getAttribute('scale')).toBe('32')
     expect(document.body.hasAttribute('data-xafa-liquid-edge')).toBe(true)
     mounted.unmount()
     expect(document.body.hasAttribute('data-xafa-liquid-edge')).toBe(false)

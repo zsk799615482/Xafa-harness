@@ -30,6 +30,7 @@ function atRule(prelude: string): string {
 describe('AppFrame.module.css', () => {
   it('limits optical displacement to documents with a mounted filter and normal transparency', () => {
     expect(rule(':global(body[data-xafa-liquid-edge])')).toContain("url('#xafa-glass-edge')")
+    expect(rule(':global(body[data-xafa-liquid-edge])')).toContain("--dsh-sidebar-optics: url('#xafa-sidebar-edge')")
     expect(atRule('@media (prefers-reduced-transparency: reduce)')).toContain(':global(body[data-xafa-liquid-edge]) { --dsh-liquid-optics: none; }')
   })
 

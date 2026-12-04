@@ -447,7 +447,7 @@ describe('Hero chrome', () => {
     expect(renderSlot.mock.calls[0]?.[0]).toBe('conversation.hero.brand.mark')
     // The occupant receives only the requested edge; it styles its own mark.
     expect(renderSlot.mock.calls[0]?.[1]).toEqual({ size: 34 })
-    expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeTruthy()
+    expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeNull()
   })
 
   it('shows an owner headline instead of the default headline and preview badge', () => {
@@ -948,7 +948,9 @@ describe('ConversationRoot resident composer', () => {
     const b = mount(sessionSnapshotOf({ blank: true }))
     const preset = within(b.view.container).getByTestId('view-conversation.hero.agentPreset')
     const options = within(b.view.container).getByTestId('view-conversation.hero.options')
-    expect(options.parentElement?.previousElementSibling).toBe(preset)
+    const composer = options.parentElement?.previousElementSibling
+    expect(composer?.querySelector('[data-composer-card]')).not.toBeNull()
+    expect(composer?.previousElementSibling).toBe(preset.parentElement)
 
     const cold = mount(sessionSnapshotOf(), [], undefined, { sessionId: undefined })
     expect(cold.slotCalls).toContain('conversation.hero.agentPreset')

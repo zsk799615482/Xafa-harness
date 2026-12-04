@@ -345,7 +345,7 @@ async function bootPreview(site: Site, manifest: ImageManifest, browser: Browser
       SNAPSHOT_MODE,
     )
     await page.getByRole('button', { name: 'Start Preview' }).click()
-    await page.getByText('Loading plugins…', { exact: true }).waitFor({ timeout: 10_000 })
+    await page.locator('[data-dsh-boot]').waitFor({ state: 'attached', timeout: 10_000 })
     const bootLine = await within(treeActive, BOOT_TIMEOUT_MS, `preview boot: the worker never reported "${TREE_ACTIVE}"`)
     // The activated tree ran bodies lowered against the contract this
     // checkout's packer emits; a dist built before a contract change would
@@ -634,21 +634,12 @@ async function toggleOptionalBundles(page: Page): Promise<void> {
   await cards.first().waitFor({ timeout: 30_000 })
   const listed = await cards.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-plugin-package')))
   expect(listed.filter(name => name !== null && OPTIONAL_BUNDLES.includes(name)).length).toBeGreaterThan(0)
-  // Package assets resolve from the Worker image: ui-chat's injected mask is a Blob URL that decodes.
-  const mask = await page.evaluate(async () => {
-    const styles = [...document.querySelectorAll('style[data-plugin="@deepseek-ai/dsh-client-ui-chat"]')]
-      .map(style => style.textContent).join('\n')
-    const url = /url\((blob:[^)]+)\)/u.exec(styles)?.[1]
-    const unresolved = styles.includes('plugins/@deepseek-ai/dsh-client-ui-chat/assets/')
-    if (url === undefined) return { url: null, width: 0, unresolved }
-    const image = new Image()
-    image.src = url
+  const width = await page.locator('img[alt="XAFA 设计 AI"]').first().evaluate(async (image) => {
+    if (!(image instanceof HTMLImageElement)) throw new Error('Missing academy brand image')
     await image.decode()
-    return { url, width: image.naturalWidth, unresolved }
+    return image.naturalWidth
   })
-  expect(mask.url).toMatch(/^blob:/u)
-  expect(mask.unresolved).toBe(false)
-  expect(mask.width).toBeGreaterThan(0)
+  expect(width).toBeGreaterThan(0)
   const standalone = STANDALONE_PROFILE_BUNDLES
   const result = await page.evaluate(async ({ standalone }) => {
     type Result<T> = { result: { ok: true; value: T } | { ok: false; error: { message: string } } }

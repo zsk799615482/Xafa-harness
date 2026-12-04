@@ -1,5 +1,6 @@
 :global(body[data-xafa-liquid-edge]) {
   --dsh-liquid-optics: url('#xafa-glass-edge') blur(3px) saturate(1.08);
+  --dsh-sidebar-optics: url('#xafa-sidebar-edge') blur(3px) saturate(1.08);
 }
 
 .frame {

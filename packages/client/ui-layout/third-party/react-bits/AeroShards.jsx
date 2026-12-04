@@ -8,6 +8,7 @@ const ROOT = 'aero-shards';
 const CANVAS = 'aero-shards-canvas';
 
 const PLACEMENTS = ['full', 'left', 'right', 'center'];
+const DOWN_LEFT_ROLL = 42 * Math.PI / 180;
 const MATERIALS = {
   glass: [0, 0, 0, 0],
   chrome: [1, 0, 0, 0]
@@ -70,6 +71,7 @@ struct Frame {
 struct Layer {
   view: vec4f,
   look: vec4f,
+  framing: vec4f,
 }
 
 struct VertexOut {
@@ -102,7 +104,10 @@ fn project(world: vec3f) -> vec3f {
   let depth = max(dot(offset, scene.forward.xyz), 0.05);
   let x = dot(offset, scene.right.xyz);
   let y = dot(offset, scene.up.xyz);
-  return vec3f(layerInfo.view.x * 0.5 + x * layerInfo.view.z / depth, layerInfo.view.y * 0.5 - y * layerInfo.view.z / depth, depth);
+  let rotation = layerInfo.framing.xy;
+  let origin = layerInfo.view.xy * layerInfo.framing.zw;
+  let rolled = vec2f(rotation.x * x + rotation.y * y, rotation.y * x - rotation.x * y);
+  return vec3f(origin + rolled * layerInfo.view.z / depth, depth);
 }
 
 @vertex
@@ -309,8 +314,10 @@ fn schlick(cosine: f32, f0: f32) -> f32 {
 }
 
 fn rayFor(pixel: vec2f) -> vec3f {
-  let x = pixel.x - layerInfo.view.x * 0.5;
-  let y = layerInfo.view.y * 0.5 - pixel.y;
+  let delta = pixel - layerInfo.view.xy * layerInfo.framing.zw;
+  let rotation = layerInfo.framing.xy;
+  let x = dot(delta, rotation);
+  let y = dot(delta, vec2f(rotation.y, -rotation.x));
   return normalize(scene.forward.xyz * layerInfo.view.z + scene.right.xyz * x + scene.up.xyz * y);
 }
 
@@ -960,6 +967,7 @@ export default function AeroShards({
   backgroundColor = 'transparent',
   lightMode = false,
   placement = 'full',
+  framing,
   material = 'glass',
   count = 1300,
   shardSize = 1,
@@ -997,6 +1005,7 @@ export default function AeroShards({
     paper: parseColor(backgroundColor, null),
     lightMode,
     placement: Math.max(0, PLACEMENTS.indexOf(placement)),
+    framing,
     material: MATERIALS[material] ?? MATERIALS.glass,
     count: Math.round(clamp(count, 100, 6000)),
     shardSize: clamp(shardSize, 0.2, 4),
@@ -1118,7 +1127,7 @@ export default function AeroShards({
         blurred: target(instance, { size: index === 0 ? [1, 1] : groupSize(scale), format: 'rgba16float' }),
         softReady: index !== 0
       }));
-      const params = groups.map(() => uniforms(instance, { view: [1, 1, 1, 0], look: [0.7, 0, 0, 0] }));
+      const params = groups.map(() => uniforms(instance, { view: [1, 1, 1, 0], look: [0.7, 0, 0, 0], framing: [1, 0, 0.5, 0.5] }));
       const shades = groups.map(() => uniforms(instance, { info: [0, 0, 0, 0], more: [0, 0, 0, 0] }));
       const solids = [];
       const edges = [];
@@ -1338,7 +1347,7 @@ export default function AeroShards({
         drift: 0,
         introAt: -1,
         weights: PLACEMENTS.map((_, index) => (index === settingsRef.current.placement ? 1 : 0)),
-        weightVelocity: [0, 0, 0, 0],
+        weightVelocity: PLACEMENTS.map(() => 0),
         shards: createShards(settingsRef.current.count, 1337),
         order: [],
         pointer: [0.5, 0.5],
@@ -1376,7 +1385,7 @@ export default function AeroShards({
             let x = 0;
             let y = 0;
             let z = 0;
-            for (let k = 0; k < 4; k += 1) {
+            for (let k = 0; k < state.weights.length; k += 1) {
               const weight = state.weights[k];
               if (weight < 0.0001) continue;
               ribbonPoint(k, level, s, aspect, point);
@@ -1961,6 +1970,11 @@ export default function AeroShards({
 
         const coc = s.depthOfField * output.size[1] * 0.012;
         const cap = output.size[1] * 0.02;
+        const cosine = Math.cos(DOWN_LEFT_ROLL);
+        const sine = Math.sin(DOWN_LEFT_ROLL);
+        const framing = s.framing === 'down-left'
+          ? [cosine, sine, 0.66 - 0.24 * cosine, 0.48 - 0.24 * (output.size[0] / output.size[1]) * sine]
+          : [1, 0, 0.5, 0.5];
         const plan = DEPTHS.map((depth, level) => {
           const sigma = Math.min(coc * Math.abs(1 - SHARD_FOCUS / depth), cap);
           const groupIndex = sigma >= 2.2 ? 1 : 0;
@@ -1974,7 +1988,8 @@ export default function AeroShards({
           const size = group.layer.size;
           params[groupIndex].set({
             view: [size[0], size[1], cam.focal * (size[0] / output.size[0]), 0],
-            look: [s.lightMode ? 0.5 : 0.7, 0, 0, 0]
+            look: [s.lightMode ? 0.5 : 0.7, 0, 0, 0],
+            framing
           });
           const local = sigma * group.scale;
           spreadX[level].set({ texel: [1 / size[0], 0, local, 0] });
@@ -2033,7 +2048,7 @@ export default function AeroShards({
         const dt = state.last ? Math.min((now - state.last) / 1000, 0.05) : 0;
         state.last = now;
         const reduced = prefersReduced();
-        state.clock += dt;
+        if (!reduced) state.clock += dt;
         if (state.introAt < 0) state.introAt = state.clock;
         if (state.shards.length !== s.count) {
           state.shards = createShards(s.count, 1337);
@@ -2052,7 +2067,7 @@ export default function AeroShards({
         const goal = PLACEMENTS.map((_, index) => (index === s.placement ? 1 : 0));
         let settling = false;
         const decay = Math.exp(-4 * dt);
-        for (let index = 0; index < 4; index += 1) {
+        for (let index = 0; index < goal.length; index += 1) {
           const offset = state.weights[index] - goal[index];
           const momentum = state.weightVelocity[index] + 4 * offset;
           state.weights[index] = goal[index] + (offset + momentum * dt) * decay;
@@ -2061,7 +2076,7 @@ export default function AeroShards({
         }
         if (!settling) {
           state.weights = goal;
-          state.weightVelocity = [0, 0, 0, 0];
+          state.weightVelocity.fill(0);
         }
 
         const engaged = s.mouseInteraction && state.inside && !reduced;
@@ -2201,18 +2216,20 @@ export default function AeroShards({
         state.holding = false;
       };
 
-      window.addEventListener('pointermove', onMove, { passive: true });
-      window.addEventListener('pointerdown', onDown);
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', onUp);
-      document.documentElement.addEventListener('pointerleave', onLeave);
-      cleanups.push(() => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerdown', onDown);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onUp);
-        document.documentElement.removeEventListener('pointerleave', onLeave);
-      });
+      if (mouseInteraction) {
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerdown', onDown);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        document.documentElement.addEventListener('pointerleave', onLeave);
+        cleanups.push(() => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerdown', onDown);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          document.documentElement.removeEventListener('pointerleave', onLeave);
+        });
+      }
 
       const visibility = new IntersectionObserver(entries => {
         state.visible = entries.some(entry => entry.isIntersecting);
@@ -2231,7 +2248,7 @@ export default function AeroShards({
       gpu?.dispose();
       canvas.remove();
     };
-  }, []);
+  }, [mouseInteraction]);
 
   return <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(' ')} style={style} />;
 }

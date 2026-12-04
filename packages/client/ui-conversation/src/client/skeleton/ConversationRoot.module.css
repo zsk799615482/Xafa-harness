@@ -696,14 +696,12 @@
 .heroWorkspaceRow {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   /* Each entry is a glass folder (XAFA design 9.4); the gap keeps their tilt and fanned sheets apart. */
   gap: 10px;
   min-width: 0;
   margin-top: 4px;
-  /* figma drew px 8; left nudged +12 so the chip's folder glyph lines up
-     closer to the card's inner controls below; right keeps the trailing
-     preset seat off the card edge. */
-  padding: 0 16px 0 20px;
+  padding-inline: var(--dsh-composer-side-clearance);
 }
 
 /* Plugin options share the row, pushed to its right edge. */

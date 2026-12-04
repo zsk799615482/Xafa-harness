@@ -44,12 +44,26 @@ function submit(): void {
 describe('LaunchGate', () => {
   it('runs the splash, then the card, then exits and clears the launch attributes', async () => {
     const { container } = render(<LaunchGate {...props} />)
+    const mark = container.querySelector('img')
+    const canvas = container.querySelector('canvas')
     expect(screen.getByRole('status').textContent).toContain(zh.splash)
     expect(root.dataset.xafaLaunch).toBe('splash')
 
     advance(1200)
+    expect(screen.getByRole('status').textContent).toBe(zh.loaded)
+    advance(699)
+    expect(screen.getByRole('status').textContent).toBe(zh.loaded)
+    expect(screen.queryByRole('form')).toBeNull()
+    advance(1)
+    expect(container.querySelector('[data-phase="handoff"]')).not.toBeNull()
+    expect(container.querySelector('form')?.hasAttribute('inert')).toBe(true)
+    advance(600)
+    expect(container.querySelector('img')).toBe(mark)
+    expect(container.querySelector('canvas')).toBe(canvas)
+    expect(screen.getByLabelText(zh.account)).toBe(document.activeElement)
     expect(screen.getByRole('heading', { level: 1, name: commonZh['brand.xafaFullName'] })).toBeTruthy()
     expect(screen.getByRole('form', { name: zh.title })).toBeTruthy()
+    expect(container.querySelector('form footer')?.textContent).toBe(`${zh.version} V0.1.2`)
     expect(root.dataset.xafaLaunch).toBe('login')
 
     submit()
@@ -70,8 +84,7 @@ describe('LaunchGate', () => {
     fireEvent.change(screen.getByLabelText(zh.password), { target: { value: DEMO_CREDENTIALS.password } })
     submit()
     await settleSignIn()
-    // Splash dwell plus two 720ms attempts: the token carries the time the admitted attempt resolved.
-    expect(localStorage.getItem('xafa.session')).toBe(`${DEMO_CREDENTIALS.account}.${(NOW + 1200 + 720 + 720).toString(36)}`)
+    expect(localStorage.getItem('xafa.session')).toBe(`${DEMO_CREDENTIALS.account}.${(NOW + 1200 + 700 + 600 + 720 + 720).toString(36)}`)
     expect(root.dataset.xafaLaunch).toBe('exit')
     expect(root.dataset.xafaEnter).toBe('')
 
@@ -87,6 +100,8 @@ describe('LaunchGate', () => {
   it('shows the locked and unavailable states from the reserved accounts', async () => {
     render(<LaunchGate {...props} />)
     advance(1200)
+    advance(700)
+    advance(600)
     fireEvent.change(screen.getByLabelText(zh.password), { target: { value: 'any' } })
     for (const [account, message] of [['xafaflocked', zh.locked], ['xafaoffline', zh.unavailable]] as const) {
       fireEvent.change(screen.getByLabelText(zh.account), { target: { value: account } })
@@ -113,6 +128,8 @@ describe('LaunchGate', () => {
   it('toggles one help panel at a time', () => {
     render(<LaunchGate {...props} />)
     advance(1200)
+    advance(700)
+    advance(600)
     const forgot = screen.getByRole('button', { name: zh.forgot })
     const firstUse = screen.getByRole('button', { name: zh.firstUse })
     fireEvent.click(forgot)

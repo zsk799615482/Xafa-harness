@@ -17,7 +17,7 @@ const FONT_SCALE = 0.78;
 const DEFAULT_COLORS = ['#1e3fd8', '#f6f8ff', '#a5d8ff', '#38bdf8'];
 const DEFAULT_CHARACTERS = ' =+xX0S8#@';
 const DEFAULT_FONT = '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-const SHAPES = { horizon: 0, pinch: 1, rise: 2, eclipse: 3 };
+const SHAPES = { horizon: 0, pinch: 1, rise: 2, eclipse: 3, tide: 4 };
 const CLICK_EFFECTS = { none: 0, wave: 1, burst: 2 };
 
 const VERTEX = `#version 300 es
@@ -100,6 +100,10 @@ vec3 horizon(vec2 p, float time, out float order) {
   float x = p.x / span;
   float arch = -0.17 - 0.2 * x * x + 0.02 * sin(time * 0.6);
   float soft = mix(0.05, 0.22, uSoftness);
+  if (uShape == 4) {
+    arch += 0.095 * sin(x * 2.7 - time * 0.69) + 0.045 * sin(x * 4.1 + time * 0.37);
+    soft *= 1.4;
+  }
   float edge = p.y - arch;
   float rim = 0.38 * smoothstep(-soft, 0.42, edge);
   vec2 sun = vec2(0.08 * sin(time * 0.31) * span, 0.58);
@@ -161,7 +165,7 @@ void main() {
   q += warp * uFlow * (uShape == 3 ? 0.04 : 0.18);
   float order = 0.0;
   vec3 shape;
-  if (uShape == 0) shape = horizon(q, time, order);
+  if (uShape == 0 || uShape == 4) shape = horizon(q, time, order);
   else if (uShape == 1) shape = pinch(q, time, order);
   else if (uShape == 2) shape = rise(q, time, order);
   else shape = eclipse(q, time, order);
@@ -191,6 +195,10 @@ void main() {
   vec4 mixed = mix(tone(t.x), tone(t.y), shape.z);
   vec3 color = encode(labToRgb(mixed.rgb));
   float alpha = mixed.a * reveal;
+  if (uShape == 4) {
+    float center = exp(-dot(p * vec2(3.0, 2.3), p * vec2(3.0, 2.3)));
+    alpha *= 1.0 - 0.42 * center;
+  }
   float dither = (hash12(gl_FragCoord.xy + uFrame * 13.7) - 0.5) / 255.0;
   outColor = clamp(vec4(color * alpha + dither, alpha + dither), 0.0, 1.0);
   outAux = vec4(reveal, scramble, 0.0, 1.0);
@@ -238,12 +246,12 @@ vec4 glyphAt(vec2 px) {
   float wobble = (hash12(cell * 2.31 + tick * 17.7) - 0.5) * uFlicker * 0.4 + (level - 0.5) * 0.1;
   float tone = clamp(pow(value, 0.75) + wobble, 0.0, 1.0);
   float index = floor(tone * (uCount - 1.0) + 0.5);
+  float present = step(pick, uDensity * mix(1.0, 0.3 + tone * 1.1, 0.55));
   float decode = max(aux.g, 1.0 - aux.r);
   if (decode > 0.02) {
     float frame = floor(uGlyphTime * 20.0);
     if (hash12(cell * 3.7 + frame * 5.3) < decode * 1.25) index = 1.0 + floor(hash12(cell + frame * 1.37) * (uCount - 1.0));
   }
-  float present = step(pick, uDensity * mix(1.0, 0.3 + tone * 1.1, 0.55));
   float cutoff = smoothstep(0.03, 0.1, value);
   float focus = step(hash12(cell * 0.71 + 9.2 + uSeedValue), uDepth);
   float coverage = sampleGlyph(index, local, coord, focus * 1.2);
@@ -351,7 +359,10 @@ const link = (gl, fragmentSource) => {
 };
 
 const resolve = (gl, item) => {
-  if (!gl.getProgramParameter(item.program, gl.LINK_STATUS)) return false;
+  if (!gl.getProgramParameter(item.program, gl.LINK_STATUS)) {
+    console.error('GradientASCII shader initialization failed', gl.getProgramInfoLog(item.program));
+    return false;
+  }
   const count = gl.getProgramParameter(item.program, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(item.program, i);
@@ -457,7 +468,7 @@ const GradientASCII = ({
   const settings = {
     colors: palette.length > 1 ? palette : [palette[0], palette[0]],
     shape: SHAPES[shape] ?? 0,
-    characters: characters || DEFAULT_CHARACTERS,
+    characters: shape === 'tide' ? 'XAFOD' : characters || DEFAULT_CHARACTERS,
     cellSize: clamp(cellSize, 6, 64),
     density: clamp(density, 0, 1),
     glyphOpacity: clamp(glyphOpacity, 0, 1),
@@ -495,14 +506,13 @@ const GradientASCII = ({
     });
     if (!container || !canvas || !gl) return undefined;
 
-    const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const field = link(gl, FIELD);
     const halo = link(gl, HALO);
     const blur = link(gl, BLUR);
     const composite = link(gl, COMPOSITE);
     if (!field || !halo || !blur || !composite) return undefined;
     const programs = [field, halo, blur, composite];
-    if (!parallel && !programs.every(item => resolve(gl, item))) {
+    if (!programs.every(item => resolve(gl, item))) {
       programs.forEach(item => gl.deleteProgram(item.program));
       return undefined;
     }
@@ -552,19 +562,6 @@ const GradientASCII = ({
     let last = 0;
     let visible = true;
     let disposed = false;
-    let ready = !parallel;
-
-    const linked = () =>
-      !parallel || programs.every(item => gl.getProgramParameter(item.program, parallel.COMPLETION_STATUS_KHR));
-
-    const release = () => {
-      if (gl.isContextLost()) return;
-      if (!ready && !linked()) {
-        requestAnimationFrame(release);
-        return;
-      }
-      programs.forEach(item => gl.deleteProgram(item.program));
-    };
 
     const syncAtlas = () => {
       const s = settingsRef.current;
@@ -626,7 +623,6 @@ const GradientASCII = ({
     };
 
     const draw = () => {
-      if (!ready) return;
       const s = settingsRef.current;
       const aspect = view.width / view.height;
       syncAtlas();
@@ -749,17 +745,6 @@ const GradientASCII = ({
     const frame = now => {
       raf = 0;
       if (disposed || !visible || document.hidden) return;
-      if (!ready) {
-        if (!gl.isContextLost() && !linked()) {
-          raf = requestAnimationFrame(frame);
-          return;
-        }
-        if (!programs.every(item => resolve(gl, item))) {
-          dispose();
-          return;
-        }
-        ready = true;
-      }
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
       last = now;
@@ -863,10 +848,8 @@ const GradientASCII = ({
       });
       if (atlas) gl.deleteTexture(atlas.texture);
       gl.deleteVertexArray(vao);
-      if (canvas.isConnected) {
-        release();
-      } else {
-        programs.forEach(item => gl.deleteProgram(item.program));
+      programs.forEach(item => gl.deleteProgram(item.program));
+      if (!canvas.isConnected) {
         gl.getExtension('WEBGL_lose_context')?.loseContext();
       }
     };

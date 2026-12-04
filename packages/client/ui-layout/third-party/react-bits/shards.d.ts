@@ -4,6 +4,7 @@ declare const AeroShards: ComponentType<{
   shardColor: string
   accentColor: string
   placement: 'right'
+  framing?: 'down-left'
   material: 'glass'
   count: number
   spread: number

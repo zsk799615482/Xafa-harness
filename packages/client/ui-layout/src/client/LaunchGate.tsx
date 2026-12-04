@@ -23,11 +23,14 @@ import lockupDark from './assets/xafa-lockup-dark.png'
 import css from './LaunchGate.module.css'
 
 /** Version line on the card. The client has no version channel yet; packaging replaces this with the shipped version. */
-const APP_VERSION = '0.2.3-alpha.3'
+const APP_VERSION = 'V0.1.2'
 
 /** Splash dwell (spec: one to two seconds), and the shorter dwell under reduced motion. */
 const SPLASH_MS = 1200
 const SPLASH_REDUCED_MS = 620
+const SUCCESS_HOLD_MS = 700
+const HANDOFF_MS = 600
+const HANDOFF_REDUCED_MS = 160
 
 /** Exit fade; matches the `.gate` opacity transition in LaunchGate.module.css. */
 const EXIT_MS = 640
@@ -37,7 +40,7 @@ const EXIT_REDUCED_MS = 220
 const ENTER_MS = 1200
 
 /** Gate phase: splash, card, exit fade, or unmounted. */
-type Phase = 'splash' | 'login' | 'exit' | 'done'
+type Phase = 'splash' | 'ready' | 'handoff' | 'login' | 'exit' | 'done'
 
 /** Inline card error; every value is a key of the launch dictionary. */
 type CardError = SignInFailure | 'emptyAccount' | 'emptyPassword'
@@ -80,7 +83,11 @@ function AsciiSurface({ quiet, scatter, reducedMotion }: AsciiSurfaceProps): Rea
     observer.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] })
     return () => observer.disconnect()
   }, [])
-  return <div className={css.field} aria-hidden="true"><GradientASCII lightMode={!dark} density={quiet ? 0.55 : 0.8} speed={quiet ? 0.6 : 1} exiting={scatter && !reducedMotion} dpr={Math.min(window.devicePixelRatio || 1, 2)} /></div>
+  return <div className={css.field} aria-hidden="true"><GradientASCII
+    shape="tide" lightMode={!dark} density={0.55}
+    cellSize={13} grain={0.025} glyphOpacity={0.55}
+    speed={quiet ? 0.85 : 1} exiting={scatter && !reducedMotion} dpr={Math.min(window.devicePixelRatio || 1, 2)}
+  /></div>
 }
 
 /**
@@ -141,9 +148,17 @@ export function LaunchGate({ t }: LaunchGateProps): ReactNode {
       const timer = setTimeout(() => { delete root.dataset.xafaEnter }, ENTER_MS)
       return () => { clearTimeout(timer) }
     }
-    root.dataset.xafaLaunch = phase
+    root.dataset.xafaLaunch = phase === 'ready' || phase === 'handoff' ? 'splash' : phase
     if (phase === 'splash') {
-      const timer = setTimeout(() => { setPhase('login') }, reducedMotion ? SPLASH_REDUCED_MS : SPLASH_MS)
+      const timer = setTimeout(() => { setPhase('ready') }, reducedMotion ? SPLASH_REDUCED_MS : SPLASH_MS)
+      return () => { clearTimeout(timer) }
+    }
+    if (phase === 'ready') {
+      const timer = setTimeout(() => { setPhase('handoff') }, SUCCESS_HOLD_MS)
+      return () => { clearTimeout(timer) }
+    }
+    if (phase === 'handoff') {
+      const timer = setTimeout(() => { setPhase('login') }, reducedMotion ? HANDOFF_REDUCED_MS : HANDOFF_MS)
       return () => { clearTimeout(timer) }
     }
     if (phase === 'exit') {
@@ -182,7 +197,7 @@ export function LaunchGate({ t }: LaunchGateProps): ReactNode {
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault()
-    if (pending) return
+    if (phase !== 'login' || pending) return
     const id = account.trim()
     if (id === '') {
       setError('emptyAccount')
@@ -206,111 +221,107 @@ export function LaunchGate({ t }: LaunchGateProps): ReactNode {
 
   const accountError = error === 'emptyAccount' || error === 'invalid'
   const passwordError = error === 'emptyPassword' || error === 'invalid'
+  const opening = phase === 'splash' || phase === 'ready'
+  const signingIn = phase === 'login' || phase === 'exit'
 
   return (
     <div className={css.gate} data-phase={phase}>
-      <AsciiSurface quiet={phase !== 'splash'} scatter={phase === 'exit'} reducedMotion={reducedMotion} />
-      {phase === 'splash'
-        ? (
-          <div className={css.splash} role="status" aria-live="polite">
-            <Logos className={css.splashLogos} />
-            <div className={css.progress} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <p className={css.splashLabel}>{t('splash')}</p>
-          </div>
-        )
-        : (
-          <div className={css.login}>
-            <header className={css.brand}>
-              <Logos className={css.brandLogos} />
-              <h1 className={css.productName}>{t('brand.xafaFullName')}</h1>
-            </header>
-            <form className={css.card} onSubmit={onSubmit} noValidate aria-labelledby={titleId}>
-              <header className={css.cardHeader}>
-                <h2 id={titleId} className={css.title}>{t('title')}</h2>
-                <p className={css.hint}>{t('hint')}</p>
-              </header>
-              {expired && <p className={css.expired} role="status">{t('expired')}</p>}
-              <label className={css.fieldRow}>
-                <span className={css.label}>{t('account')}</span>
-                <input
-                  ref={accountRef}
-                  className={css.input}
-                  type="text"
-                  name="account"
-                  autoComplete="username"
-                  spellCheck={false}
-                  placeholder={t('accountPlaceholder')}
-                  value={account}
-                  disabled={pending}
-                  aria-invalid={accountError}
-                  aria-describedby={accountError ? errorId : undefined}
-                  onChange={(event) => {
-                    setAccount(event.target.value)
-                    if (error === 'emptyAccount') setError(null)
-                  }}
-                />
-              </label>
-              <label className={css.fieldRow}>
-                <span className={css.label}>{t('password')}</span>
-                <input
-                  ref={passwordRef}
-                  className={css.input}
-                  type="password"
-                  name="password"
-                  autoComplete="current-password"
-                  placeholder={t('passwordPlaceholder')}
-                  value={password}
-                  disabled={pending}
-                  aria-invalid={passwordError}
-                  aria-describedby={passwordError ? errorId : undefined}
-                  onChange={(event) => {
-                    setPassword(event.target.value)
-                    if (error === 'emptyPassword') setError(null)
-                  }}
-                />
-              </label>
-              {error !== null && <p id={errorId} className={css.error} role="alert">{t(error)}</p>}
-              <button type="submit" className={css.submit} disabled={pending} aria-busy={pending}>
-                {pending ? t('submitting') : t('submit')}
-              </button>
-              <div className={css.links}>
-                <button
-                  type="button"
-                  className={css.link}
-                  aria-expanded={panel === 'forgot'}
-                  aria-controls={panelId}
-                  onClick={() => { togglePanel('forgot') }}
-                >
-                  {t('forgot')}
-                </button>
-                <button
-                  type="button"
-                  className={css.link}
-                  aria-expanded={panel === 'firstUse'}
-                  aria-controls={panelId}
-                  onClick={() => { togglePanel('firstUse') }}
-                >
-                  {t('firstUse')}
-                </button>
+      <AsciiSurface quiet={!opening} scatter={phase === 'exit'} reducedMotion={reducedMotion} />
+      <div className={css.login}>
+        <div className={css.stack}>
+          {!signingIn && (
+            <div className={css.splash} role="status" aria-live="polite">
+              <div className={css.progress} aria-hidden="true">
+                <span />
+                <span />
+                <span />
               </div>
-              <p id={panelId} className={css.panel} hidden={panel === null}>
-                {panel === null ? '' : t(panel === 'forgot' ? 'forgotBody' : 'firstUseBody')}
-              </p>
-              <p className={css.demo}>{t('demo')}</p>
-              <footer className={css.footer}>
-                <span className={css.version}>{t('version')} {APP_VERSION}</span>
-                <details className={css.notices}>
-                  <summary className={css.noticesSummary}>{t('license')}</summary>
-                  <p className={css.noticesBody}>{t('noticesBody')}</p>
-                </details>
-              </footer>
-            </form>
-          </div>
-        )}
+              <p className={css.splashLabel}>{t(phase === 'splash' ? 'splash' : 'loaded')}</p>
+            </div>
+          )}
+          <header className={css.brand}>
+            <Logos className={css.brandLogos} />
+            <h1 className={css.productName} aria-hidden={!signingIn}>{t('brand.xafaFullName')}</h1>
+          </header>
+          <form className={css.card} inert={phase !== 'login'} aria-hidden={!signingIn} onSubmit={onSubmit} noValidate aria-labelledby={titleId}>
+            <header className={css.cardHeader}>
+              <h2 id={titleId} className={css.title}>{t('title')}</h2>
+              <p className={css.hint}>{t('hint')}</p>
+            </header>
+            {expired && <p className={css.expired} role="status">{t('expired')}</p>}
+            <label className={css.fieldRow}>
+              <span className={css.label}>{t('account')}</span>
+              <input
+                ref={accountRef}
+                className={css.input}
+                type="text"
+                name="account"
+                autoComplete="username"
+                spellCheck={false}
+                placeholder={t('accountPlaceholder')}
+                value={account}
+                disabled={pending}
+                aria-invalid={accountError}
+                aria-describedby={accountError ? errorId : undefined}
+                onChange={(event) => {
+                  setAccount(event.target.value)
+                  if (error === 'emptyAccount') setError(null)
+                }}
+              />
+            </label>
+            <label className={css.fieldRow}>
+              <span className={css.label}>{t('password')}</span>
+              <input
+                ref={passwordRef}
+                className={css.input}
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                placeholder={t('passwordPlaceholder')}
+                value={password}
+                disabled={pending}
+                aria-invalid={passwordError}
+                aria-describedby={passwordError ? errorId : undefined}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  if (error === 'emptyPassword') setError(null)
+                }}
+              />
+            </label>
+            {error !== null && <p id={errorId} className={css.error} role="alert">{t(error)}</p>}
+            <button type="submit" className={css.submit} disabled={pending} aria-busy={pending}>
+              {pending ? t('submitting') : t('submit')}
+            </button>
+            <div className={css.links}>
+              <button
+                type="button"
+                className={css.link}
+                aria-expanded={panel === 'forgot'}
+                aria-controls={panelId}
+                onClick={() => { togglePanel('forgot') }}
+              >
+                {t('forgot')}
+              </button>
+              <button
+                type="button"
+                className={css.link}
+                aria-expanded={panel === 'firstUse'}
+                aria-controls={panelId}
+                onClick={() => { togglePanel('firstUse') }}
+              >
+                {t('firstUse')}
+              </button>
+            </div>
+            <p id={panelId} className={css.panel} hidden={panel === null}>
+              {panel === null ? '' : t(panel === 'forgot' ? 'forgotBody' : 'firstUseBody')}
+            </p>
+            <p className={css.demo}>{t('demo')}</p>
+            <footer className={css.footer}>
+              <span className={css.version}>{t('version')} {APP_VERSION}</span>
+            </footer>
+          </form>
+        </div>
+      </div>
     </div>
   )
 }
