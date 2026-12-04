@@ -105,16 +105,18 @@ function renderLabel(
 describe('the new-session chip', () => {
   it.each([false, true])('offers Standard, Creator and custom presets with Developer tools %s', (enabled) => {
     const actions = renderSeat({ options: [
-      { id: 'standard' }, { id: 'ptc' }, { id: 'minimal' }, { id: 'cordis' }, { id: 'mine' },
+      { id: 'standard' }, { id: 'ptc' }, { id: 'academic-affairs' }, { id: 'minimal' }, { id: 'design-ideation' }, { id: 'cordis' }, { id: 'mine' },
     ] }, undefined, undefined, enabled)
 
     fireEvent.click(screen.getByRole('button'))
-    expect(screen.getAllByRole('menuitem')).toHaveLength(enabled ? 5 : 3)
+    expect(screen.getAllByRole('menuitem')).toHaveLength(5)
+    expect(screen.getByRole('menuitem', { name: /^Academic affairs/ })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: /^Design ideation/ })).toBeTruthy()
     expect(screen.getByRole('menuitem', { name: /^Standard mode/ })).toBeTruthy()
     expect(screen.getByRole('menuitem', { name: /^mine/ })).toBeTruthy()
-    expect(screen.queryByRole('menuitem', { name: /^PTC mode/ }) !== null).toBe(enabled)
-    expect(screen.queryByRole('menuitem', { name: /^Minimal mode/ }) !== null).toBe(enabled)
-    fireEvent.click(screen.getByRole('menuitem', { name: /^Creator mode/ }))
+    expect(screen.queryByRole('menuitem', { name: /^PTC mode/ })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: /^Minimal mode/ })).toBeNull()
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Workbench customization/ }))
     expect(actions.select).toHaveBeenCalledWith('cordis')
   })
 

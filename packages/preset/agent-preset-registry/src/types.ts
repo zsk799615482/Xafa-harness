@@ -4,6 +4,8 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 /** Dictionary keys carrying one shipped preset's display copy. */
 export type BuiltInPresetCopyKey =
   | 'presetStandardName' | 'presetStandardDescription'
+  | 'presetAcademicName' | 'presetAcademicDescription'
+  | 'presetDesignName' | 'presetDesignDescription'
   | 'presetPtcName' | 'presetPtcDescription'
   | 'presetMinimalName' | 'presetMinimalDescription'
   | 'presetCordisName' | 'presetCordisDescription'

@@ -12,8 +12,8 @@
  * edited where the roster is visible — the settings section's "make default"
  * — so General settings carries no duplicate control for the same field.
  *
- * Coding Tools (General settings) hide PTC and Minimal from the hero menu
- * and Settings roster when off. Hidden saved defaults fall back to Standard;
+ * PTC and Minimal are hidden from the hero menu and Settings roster.
+ * Retired saved defaults fall back to Standard;
  * the existing gate clears staged choices while existing sessions keep their composition.
  */
 
@@ -74,8 +74,6 @@ export function apply(ctx: ClientContext): void {
   const toolsSettings = ctx.configForms.get<{ enabled: boolean }>('ui-settings')
   const presetSettings = ctx.configForms.get(AGENT_PRESET_SETTINGS_NS)
   let active = true
-  // Host preferences start at false before their first accepted document.
-  const codingToolsDisabled = (): boolean => active && toolsSettings.getSnapshot().value?.enabled === false
   const controller = new AgentPresetSettingsController(ctx)
   const staged: AgentPresetStage = { id: undefined, introduce: false }
   const seats = new WeakMapWithValues<SessionBinding, AgentPresetSeatController>()
@@ -141,7 +139,7 @@ export function apply(ctx: ClientContext): void {
         try {
           for (;;) {
             const revision = requested
-            await section.reconcileCodingTools(codingToolsDisabled)
+            await section.reconcileRetiredDefault(() => active)
             if (!active || requested === revision) return
           }
         } finally { pending = undefined }
@@ -159,7 +157,6 @@ export function apply(ctx: ClientContext): void {
       reconcile()
     }
     const disposers = [
-      toolsSettings.subscribe(reconcile),
       presetSettings.subscribe(reconcile),
       ctx.remote.$on('settings/document-updated', (ns) => {
         if (ns !== AGENT_PRESET_SETTINGS_NS) return

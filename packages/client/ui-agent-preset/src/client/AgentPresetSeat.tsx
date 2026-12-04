@@ -24,7 +24,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import type { AgentPresetSeatState } from './seat-store.ts'
 import { presetDisplayText } from './locales.ts'
-import { requiresCodingTools } from './settings-store.ts'
+import { isRetiredPreset } from './settings-store.ts'
 import css from './AgentPresetSeat.module.css'
 
 /** Registration-side business face for the hero chip. */
@@ -106,8 +106,8 @@ export function AgentPresetSeat({
   }, [load])
 
   const options = useMemo(
-    () => state.options.filter(option => developerTools || !requiresCodingTools(option)),
-    [state.options, developerTools],
+    () => state.options.filter(option => !isRetiredPreset(option)),
+    [state.options],
   )
 
   useEffect(() => {
@@ -186,7 +186,8 @@ export function AgentPresetSeat({
           setOpen(false)
           void select(id)
         }}
-        align="start"
+        align="end"
+        side="top"
         portal
         className={css.menuAnchor}
         anchor={(

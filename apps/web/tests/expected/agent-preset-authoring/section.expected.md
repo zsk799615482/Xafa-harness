@@ -1,6 +1,6 @@
 - dialog "设置":
   - text: 设置
-  - navigation:
+  - navigation "设置":
     - button "通用设置"
     - button "模型"
     - button "插件管理"
@@ -9,7 +9,7 @@
   - button "打开配置文件"
   - button "关闭"
   - heading "Agent 预设" [level=2]
-  - paragraph: 选择 Agent 的工具和工作方式。日常任务用「标准模式」，扩展 DSH 的能力用「创造模式」。
+  - paragraph: 为新任务选择工作方式：处理日常任务、协助教学教务、构思设计方案，或定制工作台。
   - heading "内置" [level=3]
   - list:
     - listitem:
@@ -21,28 +21,24 @@
       - 'button "如何使用: 标准模式"': 如何使用
       - 'button "查看配置: 标准模式"': 查看配置
     - listitem:
-      - 'button "设为新任务默认: PTC 模式"':
-        - text: PTC 模式 内置
-        - code: ptc
-        - text: 包含标准模式的所有能力，更适合批量调用工具，并对结果进行筛选、整理、去重、统计或汇总的任务。
-      - 'button "模式说明: PTC 模式"': 模式说明
-      - 'button "如何使用: PTC 模式"': 如何使用
-      - 'button "查看配置: PTC 模式"': 查看配置
+      - 'button "设为新任务默认: 教务模式"':
+        - text: 教务模式 内置
+        - code: academic-affairs
+        - text: 协助备课、编写教案和布置作业，把零散安排整理成教务通知、课程排期或答辩日程。
+      - 'button "查看配置: 教务模式"': 查看配置
     - listitem:
-      - 'button "设为新任务默认: 极简模式"':
-        - text: 极简模式 内置
-        - code: minimal
-        - text: Agent 使用终端和图片读取工具，并支持上下文压缩，适合测试和对比其基础表现。
-      - 'button "模式说明: 极简模式"': 模式说明
-      - 'button "如何使用: 极简模式"': 如何使用
-      - 'button "查看配置: 极简模式"': 查看配置
+      - 'button "设为新任务默认: 设计构思"':
+        - text: 设计构思 内置
+        - code: design-ideation
+        - text: 围绕设计命题发散创意，比较不同方向的受众、视觉表达和可行性，再细化选定的方案。
+      - 'button "查看配置: 设计构思"': 查看配置
     - listitem:
-      - 'button "设为新任务默认: 创造模式"':
-        - text: 创造模式 内置
+      - 'button "设为新任务默认: 工作台定制"':
+        - text: 工作台定制 内置
         - code: cordis
-        - text: 用对话定制 DSH：让 Agent 编写插件，添加新功能或界面；也能组合工具和提示词，创建自己的模式。
-      - 'button "模式说明: 创造模式"': 模式说明
-      - 'button "如何使用: 创造模式"': 如何使用
-      - 'button "查看配置: 创造模式"': 查看配置
+        - text: 用对话定制工作台：让 Agent 编写插件，添加新功能或界面；也能组合工具和提示词，创建自己的模式。
+      - 'button "模式说明: 工作台定制"': 模式说明
+      - 'button "如何使用: 工作台定制"': 如何使用
+      - 'button "查看配置: 工作台定制"': 查看配置
   - heading "自定义" [level=3]
   - button "让 Agent 帮我创建预设模式"

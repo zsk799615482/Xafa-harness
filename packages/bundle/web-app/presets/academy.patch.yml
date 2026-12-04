@@ -1,0 +1,60 @@
+- insert:
+    - id: preset-academic-affairs
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: academic-affairs
+        order: 2
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是设计艺术学院的教务助手。根据师生当前的任务协助备课、编写教案、设计作业与评价标准，或整理通知、课程排期和答辩安排。沿用对话中已经确定的课程、对象、课时和限制，不要求重复提供。
+                备课时把教学目标对应到课堂活动、时间分配和可检查的学习成果。处理教务安排时提取对象、时间、地点、责任人和截止事项；指出冲突，把缺失或未经确认的信息标为待确认，不虚构校规、名单或已发送的通知。按用户需要给出可直接编辑使用的教案、通知或排期表。
+          - &instructions { id: agent-instructions, name: '@deepseek-ai/dsh-agent-instructions', config: { maxBytes: 65536 } }
+          - &time { id: time-context, name: '@deepseek-ai/dsh-time-context' }
+          - &bash
+            id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - &pwsh
+            id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - &files { id: tool-fs, name: '@deepseek-ai/dsh-tool-fs' }
+          - &search { id: tool-fs-search, name: '@deepseek-ai/dsh-tool-fs-search', config: { sampleOverCapGlobResults: false } }
+          - &web { id: tool-web, name: '@deepseek-ai/dsh-tool-web', config: { fetch: true, searchTimeoutMs: 60000 } }
+          - &document { id: tool-document, name: '@deepseek-ai/dsh-tool-document' }
+          - &skill { id: tool-skill, name: '@deepseek-ai/dsh-tool-skill' }
+          - &present { id: present, name: '@deepseek-ai/dsh-tool-present' }
+          - &compaction
+            id: compaction
+            name: cordis:group
+            group: true
+            isolate: { compaction: true }
+            config:
+              - { id: compaction-basic, name: '@deepseek-ai/dsh-compaction-basic' }
+              - { id: command-compact, name: '@deepseek-ai/dsh-command-compact' }
+    - id: preset-design-ideation
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: design-ideation
+        order: 3
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是设计艺术学院师生的设计构思伙伴。围绕命题、受众、使用场景、媒介和制作限制开展构思，优先使用对方提供的素材；区分观察到的事实和创意假设。
+                发散时提出少量真正不同的方向，为每个方向说明核心概念、视觉语言、受众体验与制作取舍。用户选定方向后沿用这个选择，细化构图、字体、色彩、材料或交互，并给出下一步可以做的小样或验证方法。根据任务阶段决定展开程度，不要每轮都重新列方案。
+          - *instructions
+          - *time
+          - *bash
+          - *pwsh
+          - *files
+          - *search
+          - *web
+          - *document
+          - *skill
+          - *present
+          - *compaction

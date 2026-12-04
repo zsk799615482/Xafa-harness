@@ -130,18 +130,18 @@ describe('Coding Tools default reconciliation', () => {
 
   it.each(['ptc', 'minimal'])('saves Standard instead of built-in %s with the accepted revision', async (id) => {
     const f = setup(id)
-    await f.controller.reconcileCodingTools(() => true)
+    await f.controller.reconcileRetiredDefault(() => true)
     expect(f.remote.settings.update).toHaveBeenCalledExactlyOnceWith('agent-preset-registry', { selectedDefault: 'standard' }, 7)
     expect(f.state().rows.find(row => row.isDefault)?.id).toBe('standard')
     expect(f.state().error).toBeNull()
-    await f.controller.reconcileCodingTools(() => true)
+    await f.controller.reconcileRetiredDefault(() => true)
     expect(f.remote.settings.update).toHaveBeenCalledOnce()
   })
 
   it.each([['standard', undefined], ['cordis', undefined], ['custom', 'Custom'], ['ptc', 'My PTC'], ['minimal', 'My Minimal']] as const)(
     'preserves the allowed default %s (%s)', async (id, name) => {
       const f = setup(id, name)
-      await f.controller.reconcileCodingTools(() => true)
+      await f.controller.reconcileRetiredDefault(() => true)
       expect(f.remote.settings.update).not.toHaveBeenCalled()
       expect(f.rows().find(row => row.isDefault)?.id).toBe(id)
     },
@@ -153,7 +153,7 @@ describe('Coding Tools default reconciliation', () => {
   ])('does not write without a writable accepted Host form: %j', async (patch) => {
     const f = setup()
     f.form.set({ ...f.form.getSnapshot(), ...patch })
-    await f.controller.reconcileCodingTools(() => true)
+    await f.controller.reconcileRetiredDefault(() => true)
     expect(f.remote.settings.update).not.toHaveBeenCalled()
   })
 
@@ -168,7 +168,7 @@ describe('Coding Tools default reconciliation', () => {
     })
     const pending = f.controller.makeDefault('minimal')
     let off = true
-    const reconcile = f.controller.reconcileCodingTools(() => off)
+    const reconcile = f.controller.reconcileRetiredDefault(() => off)
     expect(f.remote.settings.update).toHaveBeenCalledOnce()
     if (reEnabled) off = false
     reply.resolve(undefined)
@@ -182,7 +182,7 @@ describe('Coding Tools default reconciliation', () => {
     const roster = Promise.withResolvers<{ ok: true; value: { presets: AgentPresetRow[] } }>()
     f.remote.agentPresets.list.mockImplementationOnce(() => roster.promise)
     let off = true
-    const pending = f.controller.reconcileCodingTools(() => off)
+    const pending = f.controller.reconcileRetiredDefault(() => off)
     off = false
     roster.resolve({ ok: true, value: { presets: f.rows() } })
     await pending
@@ -192,7 +192,7 @@ describe('Coding Tools default reconciliation', () => {
   it.each([false, true])('reports unavailable Standard without a default write (broken: %s)', async (broken) => {
     const f = setup()
     f.setRows([{ id: 'minimal', isDefault: true }, ...(broken ? [{ id: 'standard', isDefault: false, broken: 'Missing plugin' }] : [])])
-    await f.controller.reconcileCodingTools(() => true)
+    await f.controller.reconcileRetiredDefault(() => true)
     expect(f.remote.settings.update).not.toHaveBeenCalled()
     expect(f.state().error).toBe(en.standardUnavailable)
     expect(f.state().rows.find(row => row.isDefault)?.id).toBe('minimal')
@@ -201,7 +201,7 @@ describe('Coding Tools default reconciliation', () => {
   it('reports one refused reset without hiding the actual default or retrying itself', async () => {
     const f = setup()
     f.remote.settings.update.mockResolvedValueOnce({ ok: false, error: { message: 'Revision changed' } } as never)
-    await f.controller.reconcileCodingTools(() => true)
+    await f.controller.reconcileRetiredDefault(() => true)
     expect(f.remote.settings.update).toHaveBeenCalledOnce()
     expect(f.state()).toMatchObject({ saving: false, error: 'Revision changed' })
     expect(f.state().rows.find(row => row.isDefault)?.id).toBe('minimal')

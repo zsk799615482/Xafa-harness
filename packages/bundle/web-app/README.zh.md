@@ -29,6 +29,8 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
+`academic-affairs`（教务模式）与 `design-ideation`（设计构思）分别按教学教务和设计构思的要求持续处理对话。两者支持工作区文件、Office 技能和上下文压缩。标准模式仍是默认值；已有 PTC 和极简会话仍可加载原配置。
+
 启动 GUI、打开浏览器，然后开始与 agent（智能体）对话。flag 用于微调本次调用。
 
 [Agent Teams UI](../../client/ui-agent-team/README.zh.md) 随本 bundle 加载。在模型与推理等级菜单中按 Session 开启；通过 Subagent 控件打开成员树，下方显示共享任务。

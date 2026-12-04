@@ -1,5 +1,5 @@
 - menu:
   - menuitem "Standard mode Work with code, files, and information. Suitable for most tasks, with search, editing, terminal commands, and other tools available as needed."
-  - menuitem "PTC mode Includes all Standard mode capabilities. Better suited to tasks that call tools in batches and then filter, organize, deduplicate, count, or summarize the results."
-  - menuitem "Minimal mode The agent uses a terminal and image reading, with context compaction. Useful for testing and comparing its basic performance."
-  - menuitem "Creator mode Customize DSH through conversation. Let the agent write plugins that add features or UI, or combine tools and prompts to create your own mode."
+  - menuitem "Academic affairs Prepare lessons, assignments and rubrics, or turn scattered arrangements into notices, course schedules and defense timetables."
+  - menuitem "Design ideation Explore distinct concepts for a brief, compare audiences, visual approaches and feasibility, then develop the chosen direction."
+  - menuitem "Workbench customization Customize XAFA Design AI through conversation. Let the agent write plugins that add features or UI, or combine tools and prompts to create your own mode."

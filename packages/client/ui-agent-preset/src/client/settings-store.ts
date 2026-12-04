@@ -46,11 +46,11 @@ export interface AgentPresetOption {
   description?: string
 }
 
-/** Whether a shipped preset requires the Coding Tools preference.
+/** Whether a shipped preset remains available only to existing sessions.
  * @param preset Roster entry; named custom overrides keep their own behavior.
  * @returns True only for the built-in PTC and Minimal presets.
  */
-export function requiresCodingTools(preset: AgentPresetOption | undefined): boolean {
+export function isRetiredPreset(preset: AgentPresetOption | undefined): boolean {
   return preset !== undefined && isBuiltInPreset(preset) && (preset.id === 'ptc' || preset.id === 'minimal')
 }
 

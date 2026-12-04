@@ -15,6 +15,8 @@ export type AgentPresetSettingsKey =
   | 'view'
   | 'presetStandardName'
   | 'presetStandardDescription'
+  | 'presetAcademicName' | 'presetAcademicDescription'
+  | 'presetDesignName' | 'presetDesignDescription'
   | 'presetPtcName'
   | 'presetPtcDescription'
   | 'presetMinimalName'
@@ -37,8 +39,10 @@ export type AgentPresetSettingsKey =
 /** English copy. */
 export const en: Record<AgentPresetSettingsKey, string> = {
   ...guideEn,
+  presetAcademicName: 'Academic affairs', presetAcademicDescription: 'Prepare lessons, assignments and rubrics, or turn scattered arrangements into notices, course schedules and defense timetables.',
+  presetDesignName: 'Design ideation', presetDesignDescription: 'Explore distinct concepts for a brief, compare audiences, visual approaches and feasibility, then develop the chosen direction.',
   builtInGroup: 'Built-in', customGroup: 'Custom',
-  sectionIntro: 'Choose the agent’s tools and how it works. Use Standard mode for everyday tasks, or Creator mode to add capabilities to DSH.',
+  sectionIntro: 'Choose how to approach new tasks: general work, academic affairs, design ideation or workbench customization.',
 
   seatHint: 'Choose the agent preset for your new task',
   headerHint: 'The agent preset chosen when this task started',
@@ -56,9 +60,9 @@ export const en: Record<AgentPresetSettingsKey, string> = {
   presetMinimalName: 'Minimal mode',
   presetMinimalDescription:
     'The agent uses a terminal and image reading, with context compaction. Useful for testing and comparing its basic performance.',
-  presetCordisName: 'Creator mode',
+  presetCordisName: 'Workbench customization',
   presetCordisDescription:
-    'Customize DSH through conversation. Let the agent write plugins that add features or UI, or combine tools and prompts to create your own mode.',
+    'Customize XAFA Design AI through conversation. Let the agent write plugins that add features or UI, or combine tools and prompts to create your own mode.',
 
   inUse: 'New task default',
 
@@ -72,21 +76,23 @@ export const en: Record<AgentPresetSettingsKey, string> = {
 
   creatorDraft: 'Let the agent help me create a preset',
   createPlugin: 'Let the agent create a plugin',
-  createPluginDescription: 'Enter Creator mode and make your own DSH plugin',
-  createPluginChecking: 'Checking whether Creator mode is available',
+  createPluginDescription: 'Open Workbench customization to create your own XAFA Design AI plugin',
+  createPluginChecking: 'Checking whether Workbench customization is available',
   createPluginUnavailable: 'Temporarily unavailable. Reopen this menu to retry',
-  createPluginMissing: 'Creator mode is not included in this configuration',
+  createPluginMissing: 'Workbench customization is not included in this configuration',
 
 }
 
 /** Simplified Chinese copy. */
 export const zh: Record<AgentPresetSettingsKey, string> = {
   ...guideZh,
+  presetAcademicName: '教务模式', presetAcademicDescription: '协助备课、编写教案和布置作业，把零散安排整理成教务通知、课程排期或答辩日程。',
+  presetDesignName: '设计构思', presetDesignDescription: '围绕设计命题发散创意，比较不同方向的受众、视觉表达和可行性，再细化选定的方案。',
   builtInGroup: '内置', customGroup: '自定义',
-  sectionIntro: '选择 Agent 的工具和工作方式。日常任务用「标准模式」，扩展 DSH 的能力用「创造模式」。',
+  sectionIntro: '为新任务选择工作方式：处理日常任务、协助教学教务、构思设计方案，或定制工作台。',
 
-  seatHint: '选择新任务使用的 Agent 预设',
-  headerHint: '本任务的 Agent 预设，在任务开始时确定',
+  seatHint: '选择新任务的工作模式',
+  headerHint: '本任务的工作模式，在任务开始时确定',
   nav: 'Agent 预设',
 
   setDefault: '设为新任务默认',
@@ -98,8 +104,8 @@ export const zh: Record<AgentPresetSettingsKey, string> = {
   presetPtcDescription: '包含标准模式的所有能力，更适合批量调用工具，并对结果进行筛选、整理、去重、统计或汇总的任务。',
   presetMinimalName: '极简模式',
   presetMinimalDescription: 'Agent 使用终端和图片读取工具，并支持上下文压缩，适合测试和对比其基础表现。',
-  presetCordisName: '创造模式',
-  presetCordisDescription: '用对话定制 DSH：让 Agent 编写插件，添加新功能或界面；也能组合工具和提示词，创建自己的模式。',
+  presetCordisName: '工作台定制',
+  presetCordisDescription: '用对话定制工作台：让 Agent 编写插件，添加新功能或界面；也能组合工具和提示词，创建自己的模式。',
 
   inUse: '新任务默认',
 
@@ -113,10 +119,10 @@ export const zh: Record<AgentPresetSettingsKey, string> = {
 
   creatorDraft: '让 Agent 帮我创建预设模式',
   createPlugin: '让 Agent 创建插件',
-  createPluginDescription: '进入创造模式，制作属于你的 DSH 插件',
-  createPluginChecking: '正在确认创造模式是否可用',
+  createPluginDescription: '进入「工作台定制」，制作自己的工作台插件',
+  createPluginChecking: '正在确认「工作台定制」是否可用',
   createPluginUnavailable: '暂时不可用，请重新打开菜单重试',
-  createPluginMissing: '当前配置未提供创造模式',
+  createPluginMissing: '当前配置未提供「工作台定制」',
 
 }
 
@@ -129,9 +135,11 @@ export type { PresetDisplaySource, PresetDisplayText } from '@deepseek-ai/dsh-ag
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   ...guideJa,
+  presetAcademicName: '教務', presetAcademicDescription: '授業や課題を準備し、連絡事項、授業日程、審査日程を整理します。',
+  presetDesignName: 'デザイン構想', presetDesignDescription: '対象者や表現、実現性を比較し、選んだコンセプトを具体化します。',
   'builtInGroup': '組み込み',
   'customGroup': 'カスタム',
-  'sectionIntro': 'エージェントのツールと動作を選択します。日々のタスクには標準モードを、DSH に機能を追加するにはクリエイターモードを使用してください。',
+  'sectionIntro': 'エージェントのツールと動作を選択します。日々のタスクには標準モードを、XAFA Design AI に機能を追加するにはクリエイターモードを使用してください。',
   'seatHint': '新しいタスクで使用するエージェントプリセットを選択',
   'headerHint': 'このタスクの開始時に選択されたエージェントプリセット',
   'nav': 'エージェントプリセット',
@@ -144,7 +152,7 @@ export const ja = {
   'presetMinimalName': '最小モード',
   'presetMinimalDescription': 'エージェントはターミナルと画像読み取りを使用し、コンテキスト圧縮にも対応します。基本的な性能のテストや比較に役立ちます。',
   'presetCordisName': 'クリエイターモード',
-  'presetCordisDescription': '会話を通じて DSH をカスタマイズします。機能や UI を追加するプラグインをエージェントに書かせたり、ツールとプロンプトを組み合わせて独自のモードを作成したりできます。',
+  'presetCordisDescription': '会話を通じて XAFA Design AI をカスタマイズします。機能や UI を追加するプラグインをエージェントに書かせたり、ツールとプロンプトを組み合わせて独自のモードを作成したりできます。',
   'inUse': '新しいタスクの既定',
   'noDescription': '説明はありません。',
   'brokenBadge': '読み込みに失敗',
@@ -153,7 +161,7 @@ export const ja = {
   'close': '閉じる',
   'creatorDraft': 'エージェントにプリセット作成を手伝ってもらう',
   'createPlugin': 'エージェントにプラグインを作成してもらう',
-  'createPluginDescription': 'クリエイターモードに入り、独自の DSH プラグインを作成',
+  'createPluginDescription': 'クリエイターモードに入り、独自の XAFA Design AI プラグインを作成',
   'createPluginChecking': 'クリエイターモードが利用可能か確認中',
   'createPluginUnavailable': '一時的に利用できません。このメニューを開き直して再試行してください',
   'createPluginMissing': 'この構成にはクリエイターモードが含まれていません',
@@ -162,8 +170,10 @@ export const ja = {
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
   ...guideEs,
+  presetAcademicName: 'Gestión académica', presetAcademicDescription: 'Prepara clases y tareas u organiza avisos, horarios y defensas.',
+  presetDesignName: 'Ideación de diseño', presetDesignDescription: 'Explora conceptos, compara públicos, lenguajes visuales y viabilidad, y desarrolla la dirección elegida.',
   builtInGroup: 'Incorporado', customGroup: 'personalizado',
-  sectionIntro: 'Elija las herramientas del agente y cómo funciona. Utilice el modo Estándar para las tareas diarias o el modo Creador para agregar capacidades a DSH.',
+  sectionIntro: 'Elija las herramientas del agente y cómo funciona. Utilice el modo Estándar para las tareas diarias o el modo Creador para agregar capacidades a XAFA.',
 
   seatHint: 'Elija el agente preestablecido para su nueva tarea',
   headerHint: 'El agente preestablecido elegido cuando comenzó esta tarea',
@@ -183,7 +193,7 @@ export const es = {
     'El agente utiliza un terminal y lectura de imágenes, con compactación de contexto. Útil para probar y comparar su rendimiento básico.',
   presetCordisName: 'Modo creador',
   presetCordisDescription:
-    'Personaliza DSH a través de la conversación. Deje que el agente escriba complementos que agreguen funciones o interfaz de usuario, o combine herramientas e indicaciones para crear su propio modo.',
+    'Personaliza XAFA Design AI a través de la conversación. Deje que el agente escriba complementos que agreguen funciones o interfaz de usuario, o combine herramientas e indicaciones para crear su propio modo.',
 
   inUse: 'Nueva tarea predeterminada',
 
@@ -197,7 +207,7 @@ export const es = {
 
   creatorDraft: 'Deja que el agente me ayude a crear un preset',
   createPlugin: 'Deje que el agente cree un complemento',
-  createPluginDescription: 'Ingrese al modo Creador y cree su propio complemento DSH',
+  createPluginDescription: 'Ingrese al modo Creador y cree su propio complemento XAFA Design AI',
   createPluginChecking: 'Comprobando si el modo Creador está disponible',
   createPluginUnavailable: 'Temporalmente no disponible. Vuelve a abrir este menú para volver a intentarlo.',
   createPluginMissing: 'El modo creador no está incluido en esta configuración.',
@@ -207,8 +217,10 @@ export const es = {
 /** French dictionary, checked against the English keys. */
 export const fr = {
   ...guideFr,
+  presetAcademicName: 'Affaires pédagogiques', presetAcademicDescription: 'Préparez les cours et les devoirs, organisez les annonces, les emplois du temps et les soutenances.',
+  presetDesignName: 'Idéation en design', presetDesignDescription: 'Explorez des concepts, comparez leurs publics, leurs langages visuels et leur faisabilité, puis développez la piste choisie.',
   builtInGroup: 'Intégré', customGroup: 'Personnalisé',
-  sectionIntro: 'Choisissez les outils de l’agent et son fonctionnement. Utilisez le mode Standard pour les tâches quotidiennes ou le mode Créateur pour ajouter des fonctionnalités à DSH.',
+  sectionIntro: 'Choisissez les outils de l’agent et son fonctionnement. Utilisez le mode Standard pour les tâches quotidiennes ou le mode Créateur pour ajouter des fonctionnalités à XAFA.',
 
   seatHint: "Choisissez le préréglage d'agent pour votre nouvelle tâche",
   headerHint: "Le préréglage d'agent choisi au démarrage de cette tâche",
@@ -228,7 +240,7 @@ export const fr = {
     "L'agent utilise un terminal et une lecture d'image, avec compactage du contexte. Utile pour tester et comparer ses performances de base.",
   presetCordisName: 'Mode Créateur',
   presetCordisDescription:
-    "Personnalisez DSH via la conversation. Laissez l'agent écrire des plugins qui ajoutent des fonctionnalités ou une interface utilisateur, ou combinez des outils et des invites pour créer votre propre mode.",
+    "Personnalisez XAFA Design AI via la conversation. Laissez l'agent écrire des plugins qui ajoutent des fonctionnalités ou une interface utilisateur, ou combinez des outils et des invites pour créer votre propre mode.",
 
   inUse: 'Nouvelle tâche par défaut',
 
@@ -242,7 +254,7 @@ export const fr = {
 
   creatorDraft: "Laissez l'agent m'aider à créer un préréglage",
   createPlugin: "Laissez l'agent créer un plugin",
-  createPluginDescription: 'Entrez en mode Créateur et créez votre propre plugin DSH',
+  createPluginDescription: 'Entrez en mode Créateur et créez votre propre plugin XAFA Design AI',
   createPluginChecking: 'Vérifier si le mode Créateur est disponible',
   createPluginUnavailable: 'Temporairement indisponible. Rouvrez ce menu pour réessayer',
   createPluginMissing: "Le mode Créateur n'est pas inclus dans cette configuration",
@@ -252,8 +264,10 @@ export const fr = {
 /** German dictionary, checked against the English keys. */
 export const de = {
   ...guideDe,
+  presetAcademicName: 'Lehre und Organisation', presetAcademicDescription: 'Unterricht und Aufgaben vorbereiten sowie Mitteilungen, Stundenpläne und Prüfungstermine organisieren.',
+  presetDesignName: 'Designkonzeption', presetDesignDescription: 'Konzepte entwickeln, Zielgruppen, Bildsprache und Machbarkeit vergleichen und den gewählten Ansatz ausarbeiten.',
   builtInGroup: 'Eingebaut', customGroup: 'Benutzerdefiniert',
-  sectionIntro: 'Wählen Sie die Tools des Agenten und deren Funktionsweise aus. Verwenden Sie den Standardmodus für alltägliche Aufgaben oder den Creator-Modus, um DSH Funktionen hinzuzufügen.',
+  sectionIntro: 'Wählen Sie die Tools des Agenten und deren Funktionsweise aus. Verwenden Sie den Standardmodus für alltägliche Aufgaben oder den Creator-Modus, um XAFA Design AI Funktionen hinzuzufügen.',
 
   seatHint: 'Wählen Sie die Agentenvoreinstellung für Ihre neue Aufgabe',
   headerHint: 'Die Agentenvoreinstellung, die beim Start dieser Aufgabe ausgewählt wurde',
@@ -273,7 +287,7 @@ export const de = {
     'Der Agent verwendet ein Terminal und das Lesen von Bildern mit Kontextkomprimierung. Nützlich zum Testen und Vergleichen der Grundleistung.',
   presetCordisName: 'Erstellermodus',
   presetCordisDescription:
-    'Passen Sie DSH durch Gespräche an. Lassen Sie den Agenten Plugins schreiben, die Funktionen oder Benutzeroberflächen hinzufügen, oder kombinieren Sie Tools und Eingabeaufforderungen, um Ihren eigenen Modus zu erstellen.',
+    'Passen Sie XAFA Design AI durch Gespräche an. Lassen Sie den Agenten Plugins schreiben, die Funktionen oder Benutzeroberflächen hinzufügen, oder kombinieren Sie Tools und Eingabeaufforderungen, um Ihren eigenen Modus zu erstellen.',
 
   inUse: 'Neuer Aufgabenstandard',
 
@@ -287,7 +301,7 @@ export const de = {
 
   creatorDraft: 'Lassen Sie sich vom Agenten beim Erstellen einer Voreinstellung helfen',
   createPlugin: 'Lassen Sie den Agenten ein Plugin erstellen',
-  createPluginDescription: 'Wechseln Sie in den Erstellermodus und erstellen Sie Ihr eigenes DSH-Plugin',
+  createPluginDescription: 'Wechseln Sie in den Erstellermodus und erstellen Sie Ihr eigenes XAFA-Plugin',
   createPluginChecking: 'Prüfen, ob der Creator-Modus verfügbar ist',
   createPluginUnavailable: 'Vorübergehend nicht verfügbar. Öffnen Sie dieses Menü erneut, um es erneut zu versuchen',
   createPluginMissing: 'Der Creator-Modus ist in dieser Konfiguration nicht enthalten',
@@ -297,8 +311,10 @@ export const de = {
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
   ...guideRu,
+  presetAcademicName: 'Учебная работа', presetAcademicDescription: 'Готовьте занятия и задания, составляйте объявления, расписания и графики защит.',
+  presetDesignName: 'Дизайн-концепции', presetDesignDescription: 'Предлагайте идеи, сравнивайте аудитории, визуальные подходы и реализуемость, затем развивайте выбранное направление.',
   builtInGroup: 'Встроенный', customGroup: 'Пользовательский',
-  sectionIntro: 'Выбирайте инструменты агента и то, как они работают. Используйте стандартный режим для повседневных задач или режим Creator, чтобы расширить возможности DSH.',
+  sectionIntro: 'Выбирайте инструменты агента и то, как они работают. Используйте стандартный режим для повседневных задач или режим Creator, чтобы расширить возможности XAFA.',
 
   seatHint: 'Выберите предустановку агента для вашей новой задачи',
   headerHint: 'Предварительная настройка агента, выбранная при запуске этой задачи',
@@ -318,7 +334,7 @@ export const ru = {
     'Агент использует терминал и чтение изображений со сжатием контекста. Полезно для тестирования и сравнения его базовой производительности.',
   presetCordisName: 'Режим автора',
   presetCordisDescription:
-    'Настройте DSH через разговор. Позвольте агенту писать плагины, которые добавляют функции или пользовательский интерфейс, или комбинируйте инструменты и подсказки для создания собственного режима.',
+    'Настройте XAFA Design AI через разговор. Позвольте агенту писать плагины, которые добавляют функции или пользовательский интерфейс, или комбинируйте инструменты и подсказки для создания собственного режима.',
 
   inUse: 'Новая задача по умолчанию',
 
@@ -332,7 +348,7 @@ export const ru = {
 
   creatorDraft: 'Позвольте агенту помочь мне создать пресет',
   createPlugin: 'Позвольте агенту создать плагин',
-  createPluginDescription: 'Войдите в режим Creator и создайте свой собственный плагин DSH.',
+  createPluginDescription: 'Войдите в режим Creator и создайте свой собственный плагин XAFA.',
   createPluginChecking: 'Проверка доступности режима Creator',
   createPluginUnavailable: 'Временно недоступен. Откройте это меню еще раз, чтобы повторить попытку.',
   createPluginMissing: 'Режим Creator не включен в эту конфигурацию.',
@@ -342,8 +358,10 @@ export const ru = {
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
   ...guidePt,
+  presetAcademicName: 'Gestão acadêmica', presetAcademicDescription: 'Prepare aulas e atividades ou organize avisos, horários e bancas.',
+  presetDesignName: 'Ideação de design', presetDesignDescription: 'Explore conceitos, compare públicos, expressão visual e viabilidade e desenvolva a direção escolhida.',
   builtInGroup: 'Integrado', customGroup: 'Personalizado',
-  sectionIntro: 'Escolha as ferramentas do agente e como funciona. Use o modo Padrão para tarefas diárias ou o modo Criador para adicionar recursos ao DSH.',
+  sectionIntro: 'Escolha as ferramentas do agente e como funciona. Use o modo Padrão para tarefas diárias ou o modo Criador para adicionar recursos ao XAFA.',
 
   seatHint: 'Escolha a predefinição de agente para sua nova tarefa',
   headerHint: 'A predefinição do agente escolhida quando esta tarefa foi iniciada',
@@ -363,7 +381,7 @@ export const pt = {
     'O agente utiliza terminal e leitura de imagens, com compactação de contexto. Útil para testar e comparar seu desempenho básico.',
   presetCordisName: 'Modo criador',
   presetCordisDescription:
-    'Personalize DSH por meio de conversa. Deixe o agente escrever plug-ins que adicionem recursos ou UI, ou combine ferramentas e prompts para criar seu próprio modo.',
+    'Personalize XAFA Design AI por meio de conversa. Deixe o agente escrever plug-ins que adicionem recursos ou UI, ou combine ferramentas e prompts para criar seu próprio modo.',
 
   inUse: 'Novo padrão de tarefa',
 
@@ -377,7 +395,7 @@ export const pt = {
 
   creatorDraft: 'Deixe o agente me ajudar a criar uma predefinição',
   createPlugin: 'Deixe o agente criar um plugin',
-  createPluginDescription: 'Entre no modo Criador e crie seu próprio plug-in DSH',
+  createPluginDescription: 'Entre no modo Criador e crie seu próprio plug-in XAFA Design AI',
   createPluginChecking: 'Verificando se o modo Criador está disponível',
   createPluginUnavailable: 'Temporariamente indisponível. Reabra este menu para tentar novamente',
   createPluginMissing: 'O modo criador não está incluído nesta configuração',

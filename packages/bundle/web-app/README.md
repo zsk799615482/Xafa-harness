@@ -29,6 +29,8 @@ Run `dsh --profile web` for browser chat, model and settings management, and ses
 <a id="use-this-package"></a>
 ## Use this package
 
+The `academic-affairs` and `design-ideation` presets provide persistent personas for academic planning and design exploration, respectively. Both include workspace files, Office skill access and context compaction. Standard remains the default; PTC and Minimal declarations remain available to existing sessions.
+
 Start the GUI, open your browser, and start talking to the agent. The flags fine-tune the invocation.
 
 [Agent Teams UI](../../client/ui-agent-team/README.md) loads with this bundle. Enable it per Session in the model and reasoning menu; shared tasks open below the member tree from the Subagent control.

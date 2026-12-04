@@ -34,6 +34,9 @@ describe('web e2e: preset roster guidance', () => {
     await compareOrRefreshGolden(join(EXPECTED, 'section.expected.md'), snapshot, mode)
     expect(snapshot).toContain('让 Agent 帮我创建预设模式')
     expect(snapshot).toContain('查看配置: 标准模式')
+    expect(snapshot).toContain('查看配置: 教务模式')
+    expect(snapshot).toContain('查看配置: 设计构思')
+    expect(snapshot).not.toMatch(/PTC 模式|极简模式/)
     expect(snapshot).not.toContain('复制预设')
     expect(snapshot).not.toContain('编辑插件')
     expect(snapshot).not.toContain('打开目录')
@@ -43,22 +46,22 @@ describe('web e2e: preset roster guidance', () => {
   it('reads mode details and examples without changing the new-task default', async () => {
     onTestFailed(() => saveFailureShot(page, 'preset-roster-guide'))
     const settings = page.getByRole('dialog', { name: '设置' })
-    for (const name of ['标准模式', '创造模式']) {
+    for (const name of ['标准模式', '工作台定制']) {
       const sharedTrigger = settings.getByRole('button', { name: `模式说明: ${name}`, exact: true })
       await sharedTrigger.click()
       const sharedGuide = page.getByRole('dialog', { name, exact: true })
       await sharedGuide.getByText(/只读运行时检查/).waitFor()
       expect(await sharedGuide.innerText()).not.toContain('增加了运行时检查')
-      if (name === '创造模式') expect(await sharedGuide.innerText()).toContain('创造模式专注于定制 DSH')
+      if (name === '工作台定制') expect(await sharedGuide.innerText()).toContain('创建自己的工作模式')
       await page.keyboard.press('Escape')
       await sharedGuide.waitFor({ state: 'detached' })
     }
-    const trigger = settings.getByRole('button', { name: '模式说明: PTC 模式', exact: true })
+    const trigger = settings.getByRole('button', { name: '模式说明: 工作台定制', exact: true })
     await trigger.click()
-    const guide = page.getByRole('dialog', { name: 'PTC 模式', exact: true })
-    await guide.getByRole('heading', { name: '怎样调用工具', exact: true }).waitFor()
+    const guide = page.getByRole('dialog', { name: '工作台定制', exact: true })
+    await guide.getByRole('heading', { name: '可以创造什么', exact: true }).waitFor()
     await guide.getByRole('tab', { name: '如何使用', exact: true }).click()
-    await guide.getByRole('heading', { name: '批量检查配置文件', exact: true }).waitFor()
+    await guide.getByRole('heading', { name: '添加一个工具', exact: true }).waitFor()
     await guide.getByRole('tab', { name: '如何使用', exact: true }).press('Escape')
     await guide.waitFor({ state: 'detached' })
     expect(await trigger.evaluate(element => document.activeElement === element)).toBe(true)
@@ -68,16 +71,16 @@ describe('web e2e: preset roster guidance', () => {
   it('views a shipped composition read-only', async () => {
     onTestFailed(() => saveFailureShot(page, 'preset-roster-view'))
     const settings = page.getByRole('dialog', { name: '设置' })
-    await settings.getByRole('button', { name: '查看配置: PTC 模式', exact: true }).click()
-    const viewer = page.getByRole('dialog', { name: '查看配置 · PTC 模式', exact: true })
+    await settings.getByRole('button', { name: '查看配置: 教务模式', exact: true }).click()
+    const viewer = page.getByRole('dialog', { name: '查看配置 · 教务模式', exact: true })
     await viewer.waitFor({ timeout: 10_000 })
     // The real shipped declaration, not a golden: the viewer shows whatever
     // the deployment ships, and this lane only asserts it is shown read-only
     // in the Loader's own dialect.
     const shown = await viewer.locator('pre').textContent()
     expect(shown).toContain("- id: persona\n  name: '@deepseek-ai/dsh-persona'\n")
-    expect(shown).toContain('- id: workflow-ptc\n')
-    expect(shown).toContain("disabled: !!js process.platform === 'win32'\n")
+    expect(shown).toContain('教务助手')
+    expect(shown).toContain('- id: tool-document\n')
     expect(shown).not.toContain('__jsExpr')
     expect(await viewer.getByRole('textbox').count()).toBe(0)
     // The header X and the footer button share the 关闭 name; the footer one is last.

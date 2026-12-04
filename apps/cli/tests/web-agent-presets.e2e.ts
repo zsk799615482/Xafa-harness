@@ -289,12 +289,28 @@ describe('the shipped Web composition', () => {
     }
   })
 
-  it('supplies both shipped presets, and only those, from the system root', async () => {
+  it('supplies the four workbench modes and both legacy presets from the system root', async () => {
     const listed = await ctx.agentPresets.list()
 
-    expect(listed.map(preset => preset.id).sort()).toEqual(['cordis', 'minimal', 'ptc', 'standard'])
+    expect(listed.map(preset => preset.id).sort()).toEqual(['academic-affairs', 'cordis', 'design-ideation', 'minimal', 'ptc', 'standard'])
     expect(listed.every(preset => !('path' in preset))).toBe(true)
     expect(ctx.agentPresets.defaultId).toBe('standard')
+  })
+
+  it.each([['academic-affairs', '教务助手'], ['design-ideation', '设计构思伙伴']])('mounts the %s persona and document tools', async (preset, role) => {
+    const handle = await ctx.agents.create({
+      sessionId: brandString<SessionId>(`academy-${preset}`),
+      setup: agentCtx => ctx.agentPresets.mount(agentCtx, preset).then(() => undefined),
+    })
+    try {
+      const prompt = await ctx.systemPrompt.assemble({ scope: handle.agent })
+      expect(prompt.sections.find(section => section.name === 'deployment:persona-prefix')?.text).toContain(role)
+      const office = await executeToolFixture(ctx, {
+        agent: handle.agent, callId: brandString<ToolCallId>(`${preset}-office`), name: 'skill', arguments: { name: 'office' }, signal: new AbortController().signal,
+      })
+      expect(office.isError).toBe(false)
+      expect(await toolNames(ctx, handle.agent)).toEqual(expect.arrayContaining(['read', 'document_render']))
+    } finally { await handle.dispose() }
   })
 
   it.each(['standard', 'cordis', 'ptc'] as const)('keeps interruption disabled in %s with Team mode off or on', async (preset) => {

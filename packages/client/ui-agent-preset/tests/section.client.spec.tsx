@@ -44,10 +44,11 @@ it.each([false, true])('offers Standard, Creator and custom defaults with Coding
     { id: 'standard', isDefault: false }, { id: 'ptc', isDefault: false },
     { id: 'minimal', isDefault: true }, { id: 'cordis', isDefault: false },
     { id: 'mine', name: 'Mine', isDefault: false },
+    { id: 'academic-affairs', isDefault: false }, { id: 'design-ideation', isDefault: false },
   ] }, vi.fn(), undefined, enabled)
-  expect(screen.queryByRole('button', { name: `${en.setDefault}: ${en.presetPtcName}` }) !== null).toBe(enabled)
-  expect(screen.queryByRole('button', { name: `${en.inUse}: ${en.presetMinimalName}` }) !== null).toBe(enabled)
-  for (const [id, name] of [['standard', en.presetStandardName], ['cordis', en.presetCordisName], ['mine', 'Mine']]) {
+  expect(screen.queryByRole('button', { name: `${en.setDefault}: ${en.presetPtcName}` })).toBeNull()
+  expect(screen.queryByRole('button', { name: `${en.inUse}: ${en.presetMinimalName}` })).toBeNull()
+  for (const [id, name] of [['standard', en.presetStandardName], ['academic-affairs', en.presetAcademicName], ['design-ideation', en.presetDesignName], ['cordis', en.presetCordisName], ['mine', 'Mine']]) {
     const button = screen.getByRole<HTMLButtonElement>('button', { name: `${en.setDefault}: ${name}` })
     expect(button.disabled).toBe(false)
     fireEvent.click(button)
@@ -69,8 +70,8 @@ it('updates visible settings choices without writing defaults from the renderer'
   expect(actions.makeDefault).not.toHaveBeenCalled()
   expect(actions.store.getSnapshot().rows).toBe(rows)
   act(() => { actions.developerTools.set(true) })
-  expect(screen.getByRole('button', { name: `${en.inUse}: ${en.presetMinimalName}` })).toBeTruthy()
-  expect(rowFor('ptc')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: `${en.inUse}: ${en.presetMinimalName}` })).toBeNull()
+  expect(document.querySelector('[data-agent-preset-id="ptc"]')).toBeNull()
 })
 it.each(['ptc', 'minimal'])('keeps a named custom %s override selectable with Coding Tools off', (id) => {
   const actions = view({ rows: [{ id, name: 'My mode', isDefault: false }] }, undefined, undefined, false)
@@ -192,8 +193,6 @@ it('keeps a broken card focusable for diagnostics and refuses to select it', () 
 })
 it.each([
   ['standard', en.presetStandardName, 'How it works', 'Fix a bug'],
-  ['ptc', en.presetPtcName, 'How tools are called', 'Check a set of configuration files'],
-  ['minimal', en.presetMinimalName, 'What is included', 'Compare performance on a small bug fix'],
   ['cordis', en.presetCordisName, 'What you can create', 'Add a UI'],
 ])('opens both help sections for %s without changing the default', (id, name, heading, exampleTitle) => {
   const actions = view({ rows: [{ id, isDefault: false }] })

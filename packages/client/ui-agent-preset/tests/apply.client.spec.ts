@@ -883,7 +883,7 @@ describe('ui-agent-preset apply', () => {
     }
   })
 
-  it('does not reset a default during bootstrap or after accepting Coding Tools on', async () => {
+  it('waits for accepted settings before resetting a retired default', async () => {
     const described = Promise.withResolvers<undefined>()
     const b = await bench({ describeGate: described.promise, presets: ROSTER_MOVED.value.presets })
     b.ctx.provide('sessions', sessionsDouble(b.ctx, { byId: {} }) as never)
@@ -894,7 +894,7 @@ describe('ui-agent-preset apply', () => {
     expect(b.calls.filter(call => call.startsWith('settings:'))).toEqual([])
     described.resolve(undefined)
     await vi.waitFor(() => { expect(b.ctx.configForms.developerTools.enabled.getSnapshot()).toBe(true) })
-    expect(b.calls.filter(call => call.startsWith('settings:'))).toEqual([])
+    await vi.waitFor(() => { expect(b.calls.filter(call => call.startsWith('settings:'))).toEqual(['settings:{"selectedDefault":"standard"}']) })
     await b.ctx.fiber.dispose()
   })
 
@@ -932,13 +932,11 @@ describe('ui-agent-preset apply', () => {
     },
   )
 
-  it('resets an existing hidden default when the accepted preference turns off', async () => {
+  it('resets a retired default even with Coding Tools enabled', async () => {
     const b = await bench({ presets: ROSTER_MOVED.value.presets })
     b.ctx.provide('sessions', sessionsDouble(b.ctx, { byId: {} }) as never)
     declareRoot(b.slots)
     await b.ctx.plugin({ inject: [...inject], apply }).await()
-    expect(b.calls.filter(call => call.startsWith('settings:'))).toEqual([])
-    await b.setDeveloperTools(false)
     await vi.waitFor(() => { expect(b.calls.filter(call => call.startsWith('settings:'))).toEqual(['settings:{"selectedDefault":"standard"}']) })
     await b.ctx.fiber.dispose()
   })
@@ -955,10 +953,10 @@ describe('ui-agent-preset apply', () => {
         ? { ...row, value: { enabled: false } } : row) },
     })
     const disabled = Promise.withResolvers<undefined>()
-    const reconcile = vi.spyOn(AgentPresetSectionController.prototype, 'reconcileCodingTools')
+    const reconcile = vi.spyOn(AgentPresetSectionController.prototype, 'reconcileRetiredDefault')
       .mockImplementationOnce(function (this: AgentPresetSectionController, shouldReset) {
         reconcile.mockRestore()
-        const result = this.reconcileCodingTools(shouldReset)
+        const result = this.reconcileRetiredDefault(shouldReset)
         // The real settings mirror publishes its already-answered read while
         // the prior reconciliation's promise is settling.
         void result.then(() => { void b.setDeveloperTools(false).then(() => { disabled.resolve(undefined) }, disabled.reject) })
