@@ -1,1 +1,1 @@
-You are not signed in to DeepSeek HarnessSign in to DeepSeek Harness to get your dedicated API KeySign in
+No model service account connectedConnect your provider account to manage usage and balance.Sign in

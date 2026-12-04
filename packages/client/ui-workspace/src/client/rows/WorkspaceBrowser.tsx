@@ -40,6 +40,7 @@ import {
 import { ProjectRowItem, SearchResultItem, SessionNodeItem } from './Rows.tsx'
 import { FLAT_SESSION_ORDER_KEY, type SessionGroupBy } from '../stores.ts'
 import { WorkspacePickFlow } from '../WorkspacePicker.tsx'
+import { recentWorkspace } from '../navigation.ts'
 import css from './WorkspaceBrowser.module.css'
 
 /**
@@ -262,6 +263,7 @@ type SessionTreeProps = Pick<
   | 'sidebar.session.row.hover'
 > & {
   shortcuts: readonly import('@deepseek-ai/dsh-client-shortcuts/client').ShortcutCatalogEntry[]
+  featuredWorkspace?: WorkspaceId | undefined
   /** Always-mounted Session list snapshot. */
   list: SessionListState
   /** Host account home for POSIX hover-path abbreviation. */
@@ -320,7 +322,7 @@ function SessionTree({
   insertWorkspaceBefore,
   nestWorkspaces, groupExpansion, setGroupExpanded,
   setSessionOrder, home, t,
-  revealSessionId, onSessionRevealed, shortcuts,
+  revealSessionId, onSessionRevealed, shortcuts, featuredWorkspace,
 }: SessionTreeProps) {
   const panelActive = usePanelInfo(info => info.activePanelId !== null)
   const statuses = useSessionStatus(s => s)
@@ -367,8 +369,8 @@ function SessionTree({
   const expandedGroups = useMemo(() => {
     const ancestorKeys = new Set<string | undefined>(parents.values())
     return [...workspaces.map(workspace => workspace.workspaceId), UNGROUPED_KEY]
-      .filter(key => groupExpansion[key] ?? ancestorKeys.has(key))
-  }, [groupExpansion, parents, workspaces])
+      .filter(key => groupExpansion[key] ?? (key === featuredWorkspace || ancestorKeys.has(key)))
+  }, [groupExpansion, parents, workspaces, featuredWorkspace])
   const groups = useMemo(
     () => deriveGroups(list, workspaces, rowState, statuses, {
       expandedGroups,
@@ -463,7 +465,9 @@ function SessionTree({
     }
     return children
   }, [groups, parents])
-  const rootGroups = childrenByParent.get(undefined) ?? []
+  const roots = childrenByParent.get(undefined) ?? []
+  const featured = featuredWorkspace === undefined ? undefined : roots.find(group => group.workspaceId === featuredWorkspace)
+  const rootGroups = featured ? [featured, ...roots.filter(group => group !== featured)] : roots
   const workspaceDropAtListStart = rootGroups[0]?.workspaceId !== undefined
     && workspaceDrag?.over?.id === rootGroups[0].workspaceId
     && workspaceDrag.over.half === 'before'
@@ -551,7 +555,9 @@ function SessionTree({
             }
           }}
       >
+        {featured && group === rootGroups[1] && <div className={css.otherWorkspaces}>{t('section.otherWorkspaces')}</div>}
         <ProjectRowItem
+          displayLabel={featured && group === featured ? t('section.recent') : undefined}
           newShortcut={shortcuts.find(row => row.id === 'session.new')}
           group={group}
           renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu} useContextMenuOpener={useContextMenuOpener}
@@ -905,6 +911,7 @@ function SearchResults({
  */
 export function WorkspaceBrowser({
   wide,
+  islands = false,
   usePanelInfo,
   expandSidebar,
   useSectionScroller,
@@ -1121,6 +1128,11 @@ export function WorkspaceBrowser({
   // states; the menu anchors on this button).
   const wsPickerOpen = shortcutState.addRequested
   const wsPlusRef = useRef<HTMLButtonElement>(null)
+  const workspaceTitleRef = useRef<HTMLButtonElement>(null)
+  const [switchingWorkspace, setSwitchingWorkspace] = useState(false)
+  const recentWorkspaceId = useMemo(() => islands ? recentWorkspace(workspaces, list.byId) : undefined, [islands, workspaces, list.byId])
+  const currentWorkspace = islands ? workspaces.find(workspace => currentRowId !== undefined && workspace.sessionIds.includes(currentRowId))
+    ?? workspaces.find(workspace => workspace.workspaceId === recentWorkspaceId) : undefined
   const workspaceActionRequest = useWorkspaceActionRequest(value => value)
 
   const openSearchResult = (sessionId: SessionId): void => {
@@ -1174,6 +1186,7 @@ export function WorkspaceBrowser({
   useEffect(() => {
     if (!wide || !searchExpanded || searchOnExpand) return
     const onClick = (event: MouseEvent): void => {
+      if (event.target instanceof Element && event.target.closest('[data-sidebar-search-launcher]')) return
       if (searchRoot.current?.contains(event.target as Node) === true) return
       searchInput.current?.blur()
       if (normalizedQuery !== '') return
@@ -1236,7 +1249,7 @@ export function WorkspaceBrowser({
     />
   )
   return (
-    <div className={clsx(css.root, !wide && css.rail)}>
+    <div className={clsx(css.root, !wide && css.rail, islands && css.directoryIsland)}>
       <Modal open={shortcutState.searchDialogOpen} headless title={t('search.sessions.aria')}
         className={css.searchDialog ?? ''} onClose={() => { setQuery(''); closeSearchDialog() }}>
         <Input data-modal-autofocus icon={<IconSearchOutlineRegular size={16} />}
@@ -1245,10 +1258,19 @@ export function WorkspaceBrowser({
           onChange={(event) => { setQuery(sanitizeSearchQuery(event.target.value)) }} />
         {searchResults && <div className={css.dialogResults}>{searchResults}</div>}
       </Modal>
+      {islands && <div className={css.workspaceHeading}>
+        <span>{t('section.workspaces')}</span>
+        <button ref={workspaceTitleRef} type="button" aria-haspopup="menu" aria-expanded={switchingWorkspace}
+          disabled={workspaces.length === 0 && !directoryFlowAvailable}
+          onClick={() => { closeAddWorkspace(); setSwitchingWorkspace(!switchingWorkspace) }}>
+          <strong>{currentWorkspace?.title ?? t('picker.choose')}</strong><IconChevronsUpDownOutlineRegular size={15} />
+        </button>
+      </div>}
       <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion)} data-sidebar-workspace-header="">
         {wide && (
           <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
-            {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
+            {islands && groupBy === 'workspace' && orderBy === 'updated' && currentWorkspace ? null
+              : islands || groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
           </span>
         )}
         {wide && (
@@ -1343,20 +1365,22 @@ export function WorkspaceBrowser({
         {/* Add flow + its error dialog (same package — direct composition). */}
         <WorkspacePickFlow
           t={t}
-          open={wsPickerOpen}
-          anchorRef={wsPlusRef}
+          open={wsPickerOpen || (islands && switchingWorkspace)}
+          anchorRef={islands && switchingWorkspace && !wsPickerOpen ? workspaceTitleRef : wsPlusRef}
           useWorkspaces={useWorkspaces}
           createWorkspace={createWorkspace}
           useDirectoryFlow={useDirectoryFlow}
           renderDirectoryFlow={owner => renderSlot('sidebar.workspaces.directoryFlow', owner)}
-          addOnly
+          addOnly={!islands || !switchingWorkspace || wsPickerOpen}
+          selectedId={islands ? currentWorkspace?.workspaceId : undefined}
           onBusyChange={setDirectoryBusy}
-          side="right"
+          side={islands && switchingWorkspace && !wsPickerOpen ? 'bottom' : 'right'}
           onPick={(workspaceId) => {
             closeAddWorkspace()
+            setSwitchingWorkspace(false)
             startSession(workspaceId, { clearPreviousDraft: false })
           }}
-          onClose={() => { closeAddWorkspace() }}
+          onClose={() => { closeAddWorkspace(); setSwitchingWorkspace(false) }}
         />
       </div>
 
@@ -1408,6 +1432,7 @@ export function WorkspaceBrowser({
             )
             : (
               <SessionTree
+                featuredWorkspace={islands && groupBy === 'workspace' && orderBy === 'updated' ? currentWorkspace?.workspaceId : undefined}
                 useSessionAccess={useSessionAccess}
                 useWorkspaceAccess={useWorkspaceAccess}
                 usePanelInfo={usePanelInfo}

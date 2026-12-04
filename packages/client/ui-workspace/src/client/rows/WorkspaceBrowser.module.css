@@ -25,6 +25,15 @@
   height: 100cqh;
 }
 
+.workspaceHeading { padding: 14px 9px 12px; border-bottom: 1px solid var(--dsw-alias-border-l3); }
+.workspaceHeading > span { display: block; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.workspaceHeading > button { display: flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 5px; border: 0; background: none; color: inherit; padding: 2px 0; cursor: pointer; }
+.workspaceHeading strong { font-size: 18px; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.workspaceHeading svg { flex: none; }
+.otherWorkspaces { margin: 19px 9px 6px; font-size: 12px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+.directoryIsland .searchSlot:not(.searchSlotExpanded) { display: none; }
+.directoryIsland .sectionHeader { margin-top: 6px; }
+
 .iconButton {
   flex: none;
   display: inline-flex;

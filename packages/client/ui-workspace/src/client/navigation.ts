@@ -606,7 +606,7 @@ function creationFailureMessage(error: unknown): string {
 }
 
 /** Stable tie-breaking follows Host Workspace order. */
-function recentWorkspace(
+export function recentWorkspace(
   workspaces: readonly WorkspaceView[],
   sessions: SessionListState['byId'],
 ): WorkspaceId | undefined {

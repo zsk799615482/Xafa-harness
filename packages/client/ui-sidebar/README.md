@@ -27,7 +27,9 @@ The dsh web client sidebar lets users recognize the active build, start a new se
 <a id="use-this-package"></a>
 ## Use this package
 
-The expanded sidebar uses the shell's glass edge displacement when available; without it, the sidebar uses its own blur.
+The expanded sidebar and drawer have a lightly frosted, fine-grained surface. The shell bends the backdrop along a wider band around their edges. Standalone sidebars use a blur fallback. Reduced transparency turns off the refraction and grain.
+
+With session search registered, Web and Windows desktop use the grouped New Session, schedule, and search actions above the Workspace list. Windows keeps its caption controls when collapsed and restores the grouped actions when expanded.
 
 The sidebar is the navigation shell: users see the brand, start new sessions, collapse the rail, and reach Settings. Feature plugins fill its seats — ui-workspace fills `sidebar.workspaces`, ui-settings registers the trigger row and settings panel at `sidebar.settings`.
 

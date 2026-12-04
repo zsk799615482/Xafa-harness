@@ -267,11 +267,11 @@ export function WorkspacePickFlow({
  */
 type PickerSurfaceProps = Pick<
   WorkspacePickFlowProps,
-  't' | 'open' | 'anchorRef' | 'useWorkspaces' | 'createWorkspace' | 'useDirectoryFlow' | 'selectedId' | 'onPick' | 'onClose'
+  't' | 'open' | 'anchorRef' | 'side' | 'useWorkspaces' | 'createWorkspace' | 'useDirectoryFlow' | 'selectedId' | 'onPick' | 'onClose'
 >
 
 function surfaceFlow(
-  { t, open, anchorRef, useWorkspaces, createWorkspace, useDirectoryFlow, selectedId, onPick, onClose }: PickerSurfaceProps,
+  { t, open, anchorRef, side = 'bottom', useWorkspaces, createWorkspace, useDirectoryFlow, selectedId, onPick, onClose }: PickerSurfaceProps,
   renderDirectoryFlow: WorkspacePickFlowProps['renderDirectoryFlow'],
 ): ReactElement {
   return (
@@ -279,6 +279,7 @@ function surfaceFlow(
       t={t}
       open={open}
       anchorRef={anchorRef}
+      side={side}
       useWorkspaces={useWorkspaces}
       createWorkspace={createWorkspace}
       useDirectoryFlow={useDirectoryFlow}
@@ -298,7 +299,7 @@ function surfaceFlow(
  */
 export function WorkspacePicker(props: WorkspacePickerProps) {
   const { renderSlot } = props
-  return surfaceFlow(props, owner => renderSlot('conversation.hero.workspace.directoryFlow', owner))
+  return surfaceFlow({ ...props, side: 'top' }, owner => renderSlot('conversation.hero.workspace.directoryFlow', owner))
 }
 
 /**

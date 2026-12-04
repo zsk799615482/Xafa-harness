@@ -70,9 +70,20 @@
     ),
     var(--dsw-specific-sidebar-fill);
   box-shadow: inset 0 0 0 1px var(--dsw-liquid-edge);
-  backdrop-filter: var(--dsh-liquid-optics, blur(var(--dsw-liquid-blur)));
+  backdrop-filter: var(--dsh-sidebar-optics, blur(var(--dsw-liquid-blur)));
   pointer-events: none;
   transition: --dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+.root:not(.collapsed)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--dsw-material-grain-texture), var(--dsw-material-fill-f1);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* macOS desktop: window vibrancy shows through the docked panel, which keeps
@@ -105,6 +116,9 @@
    solid grey, so the thin tint and washes read washed-out over it. Replace
    them with a 90%-opaque fill of the same token in both themes. */
 @media (prefers-reduced-transparency: reduce) {
+  .root:not(.collapsed)::before { backdrop-filter: none; }
+  .root:not(.collapsed)::after { content: none; }
+
   :global([data-platform='darwin']) .root:not(.collapsed):not([role='dialog'])::before {
     background:
       linear-gradient(var(--dsh-sidebar-fullscreen-fill), var(--dsh-sidebar-fullscreen-fill)),
@@ -117,6 +131,108 @@
    the whale's box (24px to the 24-wide whale glyph itself). */
 .root.collapsed {
   padding: 18px 10px 6px;
+}
+
+.root[data-sidebar-islands] {
+  gap: 10px;
+  --island-glass-sheen: radial-gradient(ellipse 110% 75% at 4% -48%, var(--dsw-liquid-edge), transparent 92%), radial-gradient(ellipse 85% 70% at 110% 145%, var(--dsw-liquid-edge), transparent 90%);
+  --island-glass-rim: inset 0 1px 1px var(--dsw-liquid-edge), inset 1px 0 2px var(--dsw-material-stroke-f1), inset -1px -2px 2px var(--dsw-material-stroke-f1), inset 0 0 6px var(--dsw-liquid-fill);
+}
+.root[data-sidebar-islands], .root[data-sidebar-islands] :where(*) {
+  font-weight: 400;
+  font-synthesis-weight: none;
+}
+.root[data-sidebar-islands] .logoRow { height: clamp(44px,7vh,62px); padding: 3px 5px; }
+.commandIsland { position: relative; flex: none; height: clamp(84px,14vh,123px); }
+.commandIsland .newSessionRow,.scheduleShard,.searchShard { position: absolute; margin: 0; box-sizing: border-box; }
+.commandIsland .newSessionRow { inset: 0 42% 0 0; display: flex; }
+.commandIsland .newSessionRow :global([data-slot='sidebar.session.action']),.commandIsland .newSessionRow :global([data-slot-children='sidebar.session.action']) { flex: 1; }
+.commandIsland .newSession { height: 100%; width: 100%; padding: 0 0 0 14%; border-radius: 14px 0 0 14px; justify-content: flex-start; clip-path: polygon(0 0,100% 0,78% 100%,0 100%); }
+.commandIsland .newSessionContent { width: auto; align-items: flex-start; flex-direction: column; font-size: 18px; gap: 6px; }
+.commandIsland .newSessionLabel { font-size: inherit; }
+.commandIsland .newSessionShortcut { display: none; }
+.scheduleShard,.searchShard button { display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 13px; line-height: 1.2; border: .5px solid var(--dsw-alias-border-l3); color: var(--dsw-alias-label-primary); background: var(--dsw-alias-button-elevated-fill); cursor: pointer; }
+.scheduleShard { inset: 0 0 49% 45.24%; padding: 0 3px 3px 13%; border-radius: 0 14px 0 0; clip-path: polygon(calc(23.3017% + 3px) 0,100% 0,100% 100%,calc(12.844% + 3px) 88%); }
+.searchShard { inset: 44.88% 0 0 45.24%; pointer-events: none; }
+.searchShard button { width: 100%; height: 100%; padding: 5px 2px 0 16%; pointer-events: auto; border-radius: 0 0 14px 0; clip-path: polygon(calc(12.844% + 3px) 3px,100% calc(11.103% + 3px),100% 100%,3px 100%); }
+.scheduleShard svg,.searchShard svg { flex: none; }
+.scheduleShard > span { min-width: 0; overflow-wrap: anywhere; }
+@media (hover: hover) {
+  .scheduleShard:hover,.searchShard button:hover { background: var(--dsw-alias-button-floating-hover); }
+}
+.commandIsland button:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.commandIsland:not([data-new-action]) .scheduleShard { inset: 0 50.5% 0 0; padding: 4px; clip-path: none; border-radius: 12px 4px 4px 12px; }
+.commandIsland:not([data-new-action]) .searchShard { inset: 0 0 0 50.5%; }
+.commandIsland:not([data-new-action]) .searchShard button,.commandIsland:not([data-schedule-action]) .searchShard button { padding: 4px; clip-path: none; border-radius: 4px 12px 12px 4px; }
+.commandIsland:not([data-schedule-action]) .searchShard { inset: 0 0 0 58.8%; }
+.commandIsland:not([data-schedule-action]) .newSession { clip-path: none; }
+.commandIsland:not([data-new-action]):not([data-schedule-action]) .searchShard { inset: 0; }
+.root[data-sidebar-islands] .scrollRegion,.root[data-sidebar-islands] .footArea { border: 1px solid transparent; border-radius: var(--dsw-radius-xl); }
+.root[data-sidebar-islands] .scrollRegion { margin: 0; padding: 0 7px; }
+.root[data-sidebar-islands] .scrollArea { margin: 0; grid-template-columns: 0 minmax(0,1fr) 0; grid-template-rows: 0 max-content 0 max-content; }
+.root[data-sidebar-islands] .scrollFade { display: none; }
+.root[data-sidebar-islands] .footArea { flex-flow: row wrap; align-items: center; padding: 5px; min-height: 43px; }
+.root[data-sidebar-islands] .footArea .moreAnchor,.root[data-sidebar-islands] .settingsArea { flex: 1 1 0; width: auto; }
+.root[data-sidebar-islands] .footArea .panelRow { justify-content: center; }
+.root[data-sidebar-islands] .footArea .moreAnchor ~ .settingsArea { border-left: 1px solid var(--dsw-alias-border-l3); }
+.root[data-sidebar-islands] .footerActions { width: auto; }
+
+.root[data-sidebar-islands] :is(.commandIsland .newSession, .scheduleShard, .searchShard button),
+.root[data-sidebar-islands] :is(.scrollRegion, .footArea)::before {
+  background: var(--island-glass-sheen), color-mix(in srgb, var(--dsw-liquid-fill) 35%, transparent);
+  backdrop-filter: var(--island-optics, url('#xafa-glass-edge')) blur(.45px);
+  box-shadow: var(--island-glass-rim);
+}
+
+.commandIsland[data-new-action][data-schedule-action] .newSession {
+  --island-optics: url('#xafa-shard-primary');
+  --cut-rim: polygon(100% 0, 78% 100%, calc(78% - 3px) 100%, calc(100% - 3px) 0);
+}
+.commandIsland[data-new-action][data-schedule-action] .scheduleShard {
+  --island-optics: url('#xafa-shard-schedule');
+  --cut-rim: polygon(calc(23.3017% + 3px) 0, calc(23.3017% + 6px) 0, calc(12.844% + 6px) calc(88% - 2px), 100% calc(100% - 2px), 100% 100%, calc(12.844% + 3px) 88%);
+}
+.commandIsland[data-new-action][data-schedule-action] .searchShard button {
+  position: relative;
+  --island-optics: url('#xafa-shard-search');
+  --cut-rim: polygon(calc(12.844% + 3px) 3px, 100% calc(11.103% + 3px), 100% calc(11.103% + 5px), calc(12.844% + 6px) 5px, 6px 100%, 3px 100%);
+}
+.commandIsland[data-new-action][data-schedule-action] :is(.newSession, .scheduleShard, .searchShard button)::after {
+  content: '';
+  position: absolute;
+  inset: -0.5px;
+  pointer-events: none;
+  clip-path: var(--cut-rim);
+  background: linear-gradient(130deg, var(--dsw-liquid-edge), var(--dsw-liquid-fill) 38%, var(--dsw-material-stroke-f2) 70%, var(--dsw-liquid-fill));
+}
+
+.root[data-sidebar-islands] :is(.scrollRegion, .footArea) {
+  position: relative;
+  isolation: isolate;
+}
+
+.root[data-sidebar-islands] :is(.scrollRegion, .footArea)::before {
+  --island-optics: url('#xafa-shard-panel');
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .root[data-sidebar-islands] :is(.commandIsland .newSession, .scheduleShard, .searchShard button):hover {
+    background-color: color-mix(in srgb, var(--dsw-liquid-edge) 18%, var(--dsw-liquid-fill));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .root[data-sidebar-islands] :is(.commandIsland .newSession, .scheduleShard, .searchShard button),
+  .root[data-sidebar-islands] :is(.scrollRegion, .footArea)::before {
+    background: var(--dsw-liquid-fill);
+    backdrop-filter: none;
+  }
 }
 
 /* The brand stays in the sidebar; fixed caption controls survive zero-width collapse. */
@@ -160,6 +276,10 @@
 
 :global([data-windows-titlebar]) .root:not(.collapsed) .newSessionRow {
   margin-top: 6px;
+}
+
+:global([data-windows-titlebar]) .root[data-sidebar-islands] .newSessionRow {
+  margin-top: 0;
 }
 
 :global([data-windows-titlebar]) .collapsed .panelList,

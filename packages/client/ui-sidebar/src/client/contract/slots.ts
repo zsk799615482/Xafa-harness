@@ -33,6 +33,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     }
   }
   interface SlotMap {
+    /** Workspace-owned search launcher for the expanded Web sidebar. */
+    'sidebar.search.action': { kind: 'single'; scope: 'root'; owner: Record<never, never> }
     /** Non-interactive notification inside the collapsed sidebar expand button. */
     'sidebar.toggle.badge': { kind: 'single'; scope: 'root'; owner: Record<never, never> }
     /**
@@ -174,6 +176,8 @@ export interface SidebarPanelActionsOwnerProps {
  * boundary. Business data and actions arrive through the region's own inject.
  */
 export interface SidebarSectionOwnerProps {
+  /** Use the independent workspace island and its external search launcher. */
+  islands?: boolean
   /** Shell fold-state output: wide renders the full browser, rail the icon column. */
   wide: boolean
   /** Ensure the sidebar is visible; safe to call while already expanded. */
@@ -211,6 +215,7 @@ export interface SidebarSectionInjected {
  * occupant's trigger row must render against (wide row vs rail icon).
  */
 export interface SidebarSettingsOwnerProps {
+  directSettings?: boolean
   /** Whether the sidebar renders wide content (false = 56px rail). */
   wide: boolean
 }
@@ -277,5 +282,6 @@ export type SidebarRootComponentProps =
     | 'sidebar.settings'
     | 'sidebar.footer.action'
     | 'sidebar.session.action'
+    | 'sidebar.search.action'
   >
   & PropsRenderFactories & InjectFace<SidebarRootInjected> & PropsLocale<'sidebar'>

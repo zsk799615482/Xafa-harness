@@ -202,6 +202,7 @@ export interface SettingsNoticeOwnerProps {
 
 /** Sidebar launcher geometry and settings navigation. */
 export interface SettingsLauncherOwnerProps {
+  directSettings?: boolean
   /** Whether the sidebar shows labels. */
   wide: boolean
   /** Whether the settings dialog covers the sidebar; a launcher may treat a false-to-true edge as one Settings entry. */

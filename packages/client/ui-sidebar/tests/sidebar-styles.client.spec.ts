@@ -199,9 +199,20 @@ describe('SidebarRoot.module.css', () => {
     expect(panel?.get('box-shadow')).toBe('var(--dsw-elevation-glass)')
     const layer = declarations('.root:not(.collapsed)::before')
     expect(layer?.get('z-index')).toBe('-1')
-    expect(layer?.get('backdrop-filter')).toBe('blur(var(--dsw-liquid-blur)) saturate(var(--dsw-material-saturate))')
+    expect(layer?.get('backdrop-filter')).toBe('var(--dsh-sidebar-optics, blur(var(--dsw-liquid-blur)))')
     expect(layer?.get('background')).toMatch(/^linear-gradient\(var\(--dsh-sidebar-fullscreen-fill\), var\(--dsh-sidebar-fullscreen-fill\)\), .*var\(--dsw-specific-sidebar-fill\)$/u)
     expect(layer?.get('transition')).toBe('--dsh-sidebar-fullscreen-fill var(--ds-transition-duration) var(--ds-ease-in-out)')
+  })
+
+  it('paints a faint non-interactive grain below the controls at normal transparency', () => {
+    const surface = declarations('.root:not(.collapsed)::after')
+    expect(surface?.get('background')).toBe('var(--dsw-material-grain-texture), var(--dsw-material-fill-f1)')
+    expect(surface?.get('opacity')).toBe('0.5')
+    expect(surface?.get('z-index')).toBe('-1')
+    expect(surface?.get('pointer-events')).toBe('none')
+    const reduced = css.match(/@media \(prefers-reduced-transparency: reduce\) \{([\s\S]*?)\n\}/u)?.[1]
+    expect(reduced).toContain('.root:not(.collapsed)::before { backdrop-filter: none; }')
+    expect(reduced).toContain('.root:not(.collapsed)::after { content: none; }')
   })
 
   it('tints the docked macOS panel over window vibrancy and fades to the opaque fill in fullscreen', () => {
@@ -224,7 +235,7 @@ describe('SidebarRoot.module.css', () => {
 
   it('keeps full-size brand artwork with a compact mark-to-name gap', () => {
     expect(declarations('.brandIdentity')?.get('gap')).toBe('5px')
-    expect(declarations('.brandIdentity')?.get('height')).toBe('24px')
+    expect(declarations('.brandIdentity')?.get('min-height')).toBe('24px')
     expect(declarations('.brandName')?.get('height')).toBe('24px')
     expect(declarations('.brandName')?.get('line-height')).toBe('24px')
     expect(declarations('.brandName')?.get('font-size')).toBe('18px')

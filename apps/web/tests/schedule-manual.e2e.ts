@@ -102,6 +102,7 @@ async function recommendationColumns(recommendations: Locator): Promise<number> 
 
 it.each([
   { locale: 'en', panel: 'Automation tasks', title: 'Daily brief' },
+  { locale: 'zh', panel: '自动化任务', title: '每日简报' },
   { locale: 'de', panel: 'Automatisierungsaufgaben', title: 'Tagesüberblick' },
 ] as const)('shows every recommendation title and description in full on phone and desktop widths in $locale', async (copy) => {
   const scaffold = await launchWebScaffold({ firstUse: true })
@@ -125,10 +126,13 @@ it.each([
       expect(await recommendations.getByRole('button').evaluateAll(buttons => buttons.flatMap((button) => {
         const name = button.getAttribute('aria-label')!
         const title = [...button.querySelectorAll('span')].find(span => span.textContent === name)!
-        const description = document.getElementById(button.getAttribute('aria-describedby')!.split(' ')[0]!)!
+        const [descriptionId, scheduleId] = button.getAttribute('aria-describedby')!.split(' ')
+        const description = document.getElementById(descriptionId!)!
+        const schedule = document.getElementById(scheduleId!)!
         return [
           ...title.scrollWidth > title.clientWidth ? [`title: ${name}`] : [],
           ...description.scrollHeight > description.clientHeight ? [`description: ${name}`] : [],
+          ...schedule.getBoundingClientRect().bottom > button.getBoundingClientRect().bottom ? [`schedule outside card: ${name}`] : [],
         ]
       }))).toEqual([])
       expect(tripwire.pageErrors).toEqual([])
